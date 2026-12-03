@@ -1,79 +1,734 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Shanshan Luo — Associate Professor in the Department of Applied Statistics at Beijing Technology and Business University.">
-<link rel="shortcut icon" href="BTBU_logo.png">
-<title>Shanshan Luo's Homepage</title>
-<link rel="stylesheet" href="homepage.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shanshan Luo's Homepage - Associate Professor at Beijing Technology and Business University">
+    <link rel="shortcut icon" href="BTBU_logo.png">
+    <title>Shanshan Luo's Homepage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3d6a99;
+            --primary-light: #4a7eb3;
+            --accent: #c05621;
+            --bg: #fafafa;
+            --bg-section: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --nav-height: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: var(--nav-height);
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 17px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--nav-height);
+            background: var(--primary);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links { display: flex; gap: 8px; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.97rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        main { padding-top: var(--nav-height); }
+
+        .hero {
+            background: linear-gradient(135deg, #3d6a99 0%, #4a7eb3 100%);
+            color: #fff;
+            padding: 60px 24px 80px;
+        }
+
+        .hero-content {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 70px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 80px;
+        }
+
+        .hero-text { flex: 0 0 580px; }
+
+        .hero-text h1 {
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 2.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.18rem;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        .hero-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .hero-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-size: 0.97rem;
+            transition: color 0.2s;
+        }
+
+        .hero-links a:hover { color: #fff; text-decoration: underline; }
+
+        .hero-info {
+            font-size: 0.97rem;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.8;
+        }
+
+        .hero-info strong { color: #fff; }
+        .hero-photo { flex-shrink: 0; transform: translateX(-30px); }
+
+        .hero-photo img {
+            width: 240px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 4px solid rgba(255,255,255,0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        section { padding: 60px 24px; }
+        section:nth-child(even) { background: var(--bg-section); }
+
+        .section-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 70px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .section-header h2 {
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 1.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .biography-content {
+            font-size: 1.07rem;
+            line-height: 1.9;
+            color: var(--text);
+        }
+
+        .biography-content a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .biography-content a:hover { text-decoration: underline; }
+
+        /* ============ News ============ */
+        .news-intro {
+            font-size: 0.97rem;
+            color: var(--text-light);
+            margin-bottom: 18px;
+            font-style: italic;
+        }
+
+        .news-scroll {
+            max-height: 140px;
+            overflow-y: auto;
+            padding: 4px 24px 4px 4px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-light) transparent;
+        }
+
+        .news-scroll::-webkit-scrollbar { width: 6px; }
+        .news-scroll::-webkit-scrollbar-track { background: transparent; }
+        .news-scroll::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+            opacity: 0.5;
+        }
+
+        .news-list {
+            list-style: none;
+            border-left: 2px solid var(--border);
+            padding-left: 24px;
+        }
+
+        .news-list li {
+            padding: 12px 0;
+            position: relative;
+            font-size: 0.98rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .news-list li + li {
+            border-top: 1px dashed var(--border);
+        }
+
+        .news-list li::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 22px;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.6;
+            border: 2px solid var(--bg-section);
+            box-sizing: content-box;
+        }
+
+        .news-date {
+            font-weight: 600;
+            color: var(--primary);
+            margin-right: 4px;
+        }
+
+        .news-list li a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .news-list li a:hover { text-decoration: underline; }
+
+        /* ============ Research ============ */
+        .research-intro {
+            font-size: 1.07rem;
+            line-height: 1.9;
+            margin-bottom: 24px;
+        }
+
+        .research-topics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .research-topic {
+            background: var(--bg);
+            padding: 20px 24px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .research-topic h4 {
+            color: var(--primary);
+            font-size: 1.02rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .research-topic p {
+            color: var(--text-light);
+            font-size: 0.97rem;
+            line-height: 1.6;
+        }
+
+        .pub-list {
+            list-style: none;
+            counter-reset: pub-counter;
+        }
+
+        .pub-list li {
+            counter-increment: pub-counter;
+            padding: 20px 0 20px 48px;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .pub-list li:last-child { border-bottom: none; }
+
+        .pub-list li::before {
+            content: counter(pub-counter);
+            position: absolute;
+            left: 0; top: 20px;
+            width: 32px; height: 32px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.87rem;
+            font-weight: 600;
+        }
+
+        .pub-list li p { margin: 0; line-height: 1.75; }
+
+        .pub-list li a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .pub-list li a:hover { text-decoration: underline; }
+        .pub-list li i { color: var(--text-light); }
+
+        .pub-highlight {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        .teaching-list { list-style: none; }
+
+        .teaching-list li {
+            padding: 16px 24px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .teaching-course { font-weight: 600; color: var(--primary); }
+        .teaching-time { color: var(--text-light); font-size: 0.92rem; }
+
+        footer {
+            background: var(--bg);
+            padding: 56px 24px 48px;
+            text-align: center;
+        }
+
+        .footer-ornament {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .footer-ornament::before,
+        .footer-ornament::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary) 40%, var(--primary) 60%, transparent);
+            opacity: 0.35;
+        }
+
+        .footer-ornament span {
+            font-family: 'EB Garamond', Georgia, serif;
+            font-size: 1.15rem;
+            font-style: italic;
+            color: var(--text-light);
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+        }
+
+        .footer-diamond {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 8px;
+        }
+
+        .footer-diamond span {
+            width: 5px; height: 5px;
+            background: var(--primary);
+            opacity: 0.3;
+            transform: rotate(45deg);
+        }
+
+        .footer-diamond span:nth-child(2) { opacity: 0.5; }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: var(--nav-height);
+                left: 0; right: 0;
+                background: var(--primary);
+                flex-direction: column;
+                padding: 16px;
+                gap: 4px;
+            }
+
+            .nav-links.active { display: flex; }
+            .mobile-menu-btn { display: block; }
+
+            .hero-content {
+                flex-direction: column-reverse;
+                text-align: center;
+                padding: 0 16px;
+            }
+
+            .hero-text h1 { font-size: 2rem; }
+            .hero-links { justify-content: center; }
+            .hero-photo { transform: none; }
+            .hero-photo img { width: 180px; height: 230px; }
+
+            .section-container { padding: 0 16px; }
+
+            .pub-list li { padding-left: 0; padding-top: 48px; }
+            .pub-list li::before { top: 0; }
+
+            .news-scroll { max-height: 130px; }
+            .news-list { padding-left: 20px; }
+            .news-list li::before { left: -26px; }
+        }
+    </style>
 </head>
-<body class="home-page">
-<header class="site-header">
-<div class="site-header-inner">
-<a href="index.html" class="site-brand">Shanshan Luo</a>
-<button type="button" class="mobile-menu-btn" id="mobileMenuButton" aria-label="Open navigation menu" aria-controls="mobileNav" aria-expanded="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-</button>
-</div>
-</header>
-<nav class="desktop-sidebar" aria-label="Section navigation">
-<a href="biography.html" aria-label="Biography">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.8-3.1 3.3-5 7-5s6.2 1.9 7 5"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">Biography</span>
-</a>
-<a href="research.html" aria-label="Research">
-<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"></circle><circle cx="5" cy="18" r="2.5"></circle><circle cx="19" cy="18" r="2.5"></circle><path d="M10.8 7.2 6.3 15.7M13.2 7.2l4.5 8.5M7.5 18h9"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">Research</span>
-</a>
-<a href="publications.html" aria-label="Publications">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v13M12 7c-2-2-5-2.5-9-2v13c4-.5 7-.1 9 2M12 7c2-2 5-2.5 9-2v13c-4-.5-7-.1-9 2"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">Publications</span>
-</a>
-<a href="preprints.html" aria-label="Preprints">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V21H6z"></path><path d="M14 3.5V8h4M9 12h6M9 16h6"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">Preprints</span>
-</a>
-<a href="teaching.html" aria-label="Teaching">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"></path><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">Teaching</span>
-</a>
-<a href="news.html" aria-label="News">
-<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"></rect><path d="M7 9h5v4H7zM15 9h3M15 13h3M7 16h11"></path></svg>
-<span class="nav-tooltip" aria-hidden="true">News</span>
-</a>
-</nav>
-<nav class="mobile-nav" id="mobileNav" aria-label="Main navigation" aria-hidden="true">
-<a href="biography.html">Biography</a>
-<a href="research.html">Research</a>
-<a href="publications.html">Publications</a>
-<a href="preprints.html">Preprints</a>
-<a href="teaching.html">Teaching</a>
-<a href="news.html">News</a>
-</nav>
-<main class="home-main">
-<section class="hero" id="home" aria-labelledby="home-title">
-<div class="hero-content">
-<div class="hero-text">
-<h1 id="home-title">Shanshan Luo</h1>
-<p class="hero-subtitle">Associate Professor</p>
-<div class="hero-links">
-<a href="https://stxy.btbu.edu.cn/szdw/yytjxsz/fjsyytjx/f2b6f2f3aa534c90975f2fcff01622c7.htm" target="_blank" rel="noopener noreferrer">Department of Applied Statistics</a>
-</div>
-<div class="hero-info">
-<p>School of Mathematics and Statistics<br>
-Beijing Technology and Business University<br>
-Beijing, China. 102488.</p>
-<p><strong>Office:</strong> Room 209, Shutong Building, Higher Education Garden, Liangxiang<br>
-<strong>Email:</strong> <a href="mailto:shanshanluo@btbu.edu.cn">shanshanluo@btbu.edu.cn</a></p>
-</div>
-</div>
-<div class="hero-photo">
-<img src="photos/luoshanshan_20251024_2.jpg" alt="Shanshan Luo">
-</div>
-</div>
-</section>
-</main>
-<script src="homepage.js" defer></script>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="nav-brand">Shanshan Luo</a>
+            <button type="button" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false" onclick="toggleMenu()">☰</button>
+            <div class="nav-links" id="navLinks">
+                <a href="#biography">Biography</a>
+                <a href="#research">Research</a>
+                <a href="#publications">Publications</a>
+                <a href="#preprints">Preprints</a>
+                <a href="#teaching">Teaching</a>
+                <a href="#news">News</a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Shanshan Luo</h1>
+                    <p class="hero-subtitle">Associate Professor</p>
+                    <div class="hero-links">
+                        <a href="https://stxy.btbu.edu.cn/szdw/yytjxsz/fjsyytjx/f2b6f2f3aa534c90975f2fcff01622c7.htm" target="_blank">Department of Applied Statistics</a>
+                        <!-- <span style="color: rgba(255,255,255,0.5);">•</span> -->
+                        <!-- <a href="https://btbu-causality.group/" target="_blank">Causal Inference Group</a> -->
+                    </div>
+                    <div class="hero-info">
+                        <p>School of Mathematics and Statistics<br>
+                        Beijing Technology and Business University<br>
+                        Beijing, China. 102488.</p>
+                        <p style="margin-top: 12px;">
+                            <strong>Office:</strong> Room 209, Shutong Building, Higher Education Garden, Liangxiang<br>
+                            <strong>Email:</strong> shanshanluo@btbu.edu.cn
+                        </p>
+                    </div>
+                </div>
+                <div class="hero-photo">
+                    <img src="photos/luoshanshan_20251024_2.jpg" alt="Shanshan Luo">
+                </div>
+            </div>
+        </section>
+
+        <section id="biography">
+            <div class="section-container">
+                <div class="section-header"><h2>Biography</h2></div>
+                <div class="biography-content">
+                    <p>I am an Associate Professor in the Department of Applied Statistics, School of Mathematics and Statistics, Beijing Technology and Business University (January 2026 – present). </p> 
+                    <p style="margin-top: 16px;">I obtained my Ph.D. from the School of Mathematical Sciences at Peking University (September 2017 – July 2022) under the supervision of Prof. Yangbo He, and my B.S. from the School of Mathematical Sciences at Capital Normal University (September 2013 – July 2017). 
+              </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="research">
+            <div class="section-container">
+                <div class="section-header"><h2>Research Interests</h2></div>
+                <p class="research-intro">My primary research focuses on causal inference, particularly causal mechanisms and the interpretability of causal relationships. Over the past two years, I have been interested in attribution problems, especially retrospective causal analysis and questions of responsibility fairness. I am interested in exploring the statistical assumptions necessary to establish the identifiability of key causal parameters, as well as methods for partial identification. Additionally, I am also interested in developing more flexible and robust estimation methods. I have worked on the following topics:</p>
+                <div class="research-topics">
+                    <div class="research-topic"><h4>Causal Effect</h4><p>covariate adjustment, data fusion, instrumental variable, measurement error, principal stratification, propensity score, spillover effect, truncation by death</p></div>
+                    <div class="research-topic"><h4>Causal Attribution</h4><p>Causes of effects, individual attribution analysis, continuous outcome attribution, interaction/synergistic attribution</p></div>
+                    <div class="research-topic"><h4>Causal Discovery</h4><p>Bayesian network, causal mechanism of latent confounders, proximal variable selection</p></div>
+                    <div class="research-topic"><h4>Missing Data</h4><p>nonignorable missing data</p></div>
+                    <div class="research-topic"><h4>Applications</h4><p>environmental protection,   oil price forecasting, and cancer causation</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="publications">
+            <div class="section-container">
+                <div class="section-header"><h2>Publications</h2></div>
+                <ol class="pub-list">
+
+                  <li>
+    <p>
+        <b>Shanshan Luo</b>, Yingying Wang, Mengchen Shi, and Yue Zhang.
+        <a href="https://doi.org/10.1177/09622802261507295"
+           target="_blank" rel="noopener noreferrer">Improved inverse probability weighting estimation and its application to predictive covariates</a>.
+        To appear in <i>Statistical Methods in Medical Research</i>, 2026.
+    </p>
+</li>
+                           <li><p>Yafang Deng, Kang Shuai, and <b>Shanshan Luo</b>. <a href="https://www3.stat.sinica.edu.tw/ss_newpaper/SS-2025-0374_na.pdf" target="_blank">Bidirectional causal inference for binary outcomes in the presence of unmeasured confounding</a>. To appear in <i>Statistica Sinica</i>, 2026.</p></li>
+              
+                    <li><p><b>Shanshan Luo</b>, Wei Li, Xueli Wang, Shaojie Wei, and Zhi Geng. <a href="https://doi.org/10.1093/biomtc/ujag100" target="_blank">Assessing interactive causes of an occurred outcome due to two binary exposures</a>. <i>Biometrics</i>, 2026; 82(2): ujag100. (<a href="./CausalFall/Interaction_slide.pdf" target="blank">slides</a>)</p></li>
+                    <li><p>Jiaqi Min, Xueyue Zhang, and <b>Shanshan Luo</b>. <a href="https://doi.org/10.1093/jrsssa/qnag031" target="_blank">A regression-based approach for bidirectional proximal causal inference</a>. To appear in <i>Journal of the Royal Statistical Society: Series A</i>, 2026.</p></li>
+                    <li><p><b>Shanshan Luo</b>, Mengchen Shi, Wei Li, Xueli Wang, and Zhi Geng. <a href="https://doi.org/10.1214/25-EJS2424" target="_blank">Efficiency-improved doubly robust estimation with non-confounding predictive covariates</a>. <i>Electronic Journal of Statistics</i>, 2025; 19(2): 3723-3742.</p></li>
+                    <li><p><b>Shanshan Luo</b> and Zhi Geng. <a href="https://doi.org/10.5705/ss.202025.0152" target="_blank">Discussion on “Causal and Counterfactual Views of Missing Data Models”</a>. <i>Statistica Sinica</i>, 2026; 36, Online Special Issue I: S55–S60.</p></li>
+                    <li><p>Wei Li, Yuan Liu, <b>Shanshan Luo</b>, and Zhi Geng. <a href="https://doi.org/10.1002/sim.70126" target="_blank">Causal inference with outcomes truncated by death and missing not at random</a>. To appear in <i>Statistics in Medicine</i>, 2025.</p></li>
+                    <li><p><b>Shanshan Luo</b>, Yixuan Yu, Chunchen Liu, Feng Xie, and Zhi Geng. <a href="https://openreview.net/forum?id=Lie2rOCgkh" target="_blank">Causal attribution analysis for continuous outcomes</a>. <i>ICML</i>, Vancouver, Canada, 2025. <span class="pub-highlight">spotlight, top 2.6%</span></p></li>
+                    <li><p><b>Shanshan Luo</b>, Yechi Zhang, Wei Li, and Zhi Geng. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167947325000519" target="_blank">Multiply robust estimation of causal effects using linked data</a>. <i>Computational Statistics & Data Analysis</i>, 2025; 209: 108175</p></li>
+                    <li><p>Peng Wu, <b>Shanshan Luo</b>, and Zhi Geng. <a href="https://doi.org/10.1080/01621459.2024.2435656" target="_blank">On the comparative analysis of average treatment effects estimation via data combination</a>. <i>Journal of the American Statistical Association</i>, 2025; 120(552), 2250–2261.</p></li>
+                    <li><p><b>Shanshan Luo</b>, Jiaqi Min, Wei Li, Xueli Wang, and Zhi Geng. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167947324001634" target="_blank">A comparative analysis of different adjustment sets using propensity score based estimators</a>. <i>Computational Statistics & Data Analysis</i>, 2025; 203: 108079.</p></li>
+                    <li><p>Shaojie Wei, Chao Zhang, Zhi Geng, and <b>Shanshan Luo</b>. <a href="https://doi.org/10.3390/math12182801" target="_blank">Identifiability and estimation for potential-outcome means with misclassified outcomes</a>. <i>Mathematics</i>, 2024; 12(18):2801.</p></li>
+                    <li><p><b>Shanshan Luo</b>, Wei Li, Wang Miao, and Yangbo He. <a href="http://doi.org/10.1002/sim.10175" target="_blank">Identification and estimation of causal effects in the presence of confounded principal strata</a>. <i>Statistics in Medicine</i>, 2024; 43(22): 4372-4387.</p></li>
+                    <li><p>Kang Shuai, <b>Shanshan Luo</b>, Wei Li, and Yangbo He. <a href="https://doi.org/10.5705/ss.202024.0006" target="_blank">Identifying Causal Effects Using Instrumental Variables From the Auxiliary Dataset</a>. <i>Statistica Sinica</i>, 2026; 36(3): 1347–1366.</p></li>
+                    <li><p>Kang Shuai, <b>Shanshan Luo</b>, Yue Zhang, Feng Xie, and Yangbo He. <a href="https://doi.org/10.5705/ss.202023.0315" target="_blank">Identifiability and Estimation of Causal Effects With Non-Gaussianity and Auxiliary Covariates</a>. <i>Statistica Sinica</i>, 2026; 36(3): 1193–1212.</p></li>
+                    <li><p>Feng Xie, Zhengming Chen, <b>Shanshan Luo</b>, Wang Miao, Ruichu Cai, and Zhi Geng. <a href="https://dl.acm.org/doi/10.5555/3692070.3694308" target="_blank">Automating the selection of proxy variables of unmeasured confounders</a>. <i>ICML</i>, Vienna, Austria, 2024. <span class="pub-highlight">spotlight, top 3.5%</span></p></li>
+                    <li><p>Honglei Zhang, Shuyi Wang, Haoxuan Li, Chunyuan Zheng, Xu Chen, Li Liu, <b>Shanshan Luo</b>, and Peng Wu. <a href="https://ieeexplore.ieee.org/abstract/document/10597923/authors#authors" target="_blank">Uncovering the limitations of eliminating selection bias for recommendation: missing mechanisms, disentanglement, and identifiability</a>. <i>ICDE</i>, Utrecht, Netherlands, 2024.</p></li>
+                    <li><p>Wei Li, <b>Shanshan Luo</b>, and Wangli Xu. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0167947323001822" target="_blank">Calibrated regression estimation using empirical likelihood under data fusion</a>. <i>Computational Statistics & Data Analysis</i>, 2024; 190: 107871.</p></li>
+                    <li><p>Wei Li, <b>Shanshan Luo</b>, Yangbo He, and Zhi Geng. <a href="https://doi.org/10.1002/sim.9883" target="_blank">Subgroup analysis using Bernoulli-gated hierarchical mixtures of experts models</a>. <i>Statistics in Medicine</i>, 2023; 42(26): 4681–4695.</p></li>
+                    <li><p><b>Shanshan Luo</b>, Wei Li, and Yangbo He. <a href="https://doi.org/10.1111/biom.13554" target="_blank">Causal inference with outcomes truncated by death in multiarm studies</a>. <i>Biometrics</i>, 2023; 79(1): 502-513.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="preprints">
+            <div class="section-container">
+                <div class="section-header"><h2>Preprints</h2></div>
+                <ol class="pub-list">
+                                        <li>
+    <p>
+        <b>Shanshan Luo</b>, Martina Scauda, and Qingyuan Zhao.
+        <a href="https://www.statslab.cam.ac.uk/~qz280/publication/beyond-marginal/commentary.pdf"
+           target="_blank" rel="noopener noreferrer">Beyond marginal recovery: weighing benefit and harm at the bedside and in policy</a>.
+        <i>Commentary</i>, 2026.
+    </p>
+</li>
+                   <li><p><b>Shanshan Luo</b>, Yafang Deng, Qingyuan Zhao, and Zhi Geng. <a href="  http://arxiv.org/abs/2606.18459  " target="_blank">Apportioning causal responsibility of two risk factors for an adverse outcome via counterfactual attribution</a>. <i>arXiv</i>, 2026.   (<a href="./CausalFall/ppt2_online_seminar.pdf" target="blank">slides</a>)</p></li>
+                              <li><p><b>Shanshan Luo</b>, Kang Shuai, Yechi Zhang, Wei Li, and Yangbo He. <a href="http://arxiv.org/abs/2504.05658" target="_blank">Identification and estimation of causal peer effects using instrumental variables</a>. <i>arXiv</i>, 2025. <span class="pub-highlight">poster award, ICSA 2025</span></p></li>
+           
+                     <li><p><b>Shanshan Luo</b>, Peng Wu, and Zhi Geng. <a href="http://arxiv.org/abs/2511.20318" target="_blank">Policy learning with pseudo-type classification</a>. <i>arXiv</i>, 2025.</p></li>
+        <li><p>Yue Zhang, <b>Shanshan Luo</b>, Zhi Geng, and Yangbo He. <a href="https://arxiv.org/abs/2510.12321" target="_blank">Optimal treatment rules under missing predictive covariates: a covariate-balancing doubly robust approach</a>. <i>arXiv</i>, 2025.</p></li>
+                    <li><p>Naiwen Ying, Ping Zhang, <b>Shanshan Luo</b>, and Wang Miao. <a href="https://arxiv.org/abs/2504.14173" target="_blank">A generalized tetrad constraint for testing conditional independence given a latent variable</a>. <i>arXiv</i>, 2025.</p></li>
+                    <li><p>Peng Wu, Qing Jiang, <b>Shanshan Luo</b>, and Zhi Geng. <a href="https://arxiv.org/abs/2505.05308v2" target="_blank" rel="noopener noreferrer">Safe individualized treatment rules with controllable harm rates</a>. <i>arXiv</i>, 2025.</p></li>
+                 <li><p>Yue Zhang, <b>Shanshan Luo</b>, and Yangbo He. <a href="https://arxiv.org/abs/2609.22637" target="_blank">Orthogonal policy learning with ordinal outcomes</a>. <i>arXiv</i>, 2026.</p></li>
+                                 <li><p>Yingying Wang, Yuan Liu, and <b>Shanshan Luo</b>. <a href="https://arxiv.org/pdf/2608.09026" target="_blank">Selecting among missingness models for sequential
+outcomes with nonignorable nonresponse</a>. <i>arXiv</i>, 2026.</p></li>
+      <li><p>Yi Qin and <b>Shanshan Luo</b>.    <a href="https://shanshanluo.cn/"
+           target="_blank" rel="noopener noreferrer">Partial identification and inference for the probability of necessity using instrumental variables (in Chinese)</a>, 2026. Submitted.</p></li>
+                             <li><p>Wenshuo Xu and <b>Shanshan Luo</b>.    <a href="https://shanshanluo.cn/"
+           target="_blank" rel="noopener noreferrer">Sharp bounds for the posterior synergistic probability under different monotonicity assumptions</a>, 2026. Submitted.</p></li>
+             
+                </ol>
+            </div>
+        </section>
+
+        <section id="teaching">
+            <div class="section-container">
+                <div class="section-header"><h2>Teaching</h2></div>
+                <ul class="teaching-list">
+                    <li><span class="teaching-course">Applied Stochastic Processes</span><span class="teaching-time">Fall 2022</span></li>
+                    <li><span class="teaching-course">Multivariate Statistical Analysis</span><span class="teaching-time">Spring (2023, 2024, 2025), Fall (2023, 2024, 2025)</span></li>
+                    <li><span class="teaching-course">Causal Inference</span><span class="teaching-time">Spring (2023, 2025), Fall (2023, 2024, 2025, 2026)</span></li>
+                    <li><span class="teaching-course">Mathematical Statistics</span><span class="teaching-time">Fall 2026</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- News -->
+        <section id="news">
+            <div class="section-container">
+                <div class="section-header"><h2>News</h2></div>
+                <p class="news-intro">Scroll down for older news 😊.</p>
+                <div class="news-scroll">
+<ul class="news-list">
+<li>
+    <span class="news-date">Oct 2026:</span>
+    I'm happy to help organize our group's regular research meetings
+    <!-- <a href="https://my.feishu.cn/wiki/BfGmwAQrmibsIhkqa5CcS6ETnKg?from=from_copylink"
+       target="_blank" rel="noopener noreferrer">regular research meetings</a> -->
+    this semester (Sep–Dec). If you're interested in joining our discussions
+    or sharing your research, please feel free to email me.
+    I'd be more than happy to chat!
+</li>
+    <li><span class="news-date">Aug 2026:</span> I gave a talk at Bear Club, Online Seminar.</li>
+    <li><span class="news-date">Jul 2026:</span> I   gave a talk at the Chinese Causal Inference Conference, Changchun, China.</li>
+    <li><span class="news-date">Jul 2026:</span> I  gave a talk at the International Biometric Conference (IBC), Seoul, South Korea.</li>
+    <li><span class="news-date">Jul 2026:</span> I  gave a flash talk at the Young Scholars Workshop (JCSDS 2026), Guiyang, China.</li>
+    <li><span class="news-date">June 2026:</span> I finished my wonderful six-month visit at Cambridge, UK. Many thanks to all the friends I met there 😊.</li>
+    <li><span class="news-date">May 2026:</span> My four Master's students — Jiaqi Min, Yafang Deng, Taiyan Liu, and Zhiqiang Li — all successfully defended their theses. Congratulations to all of them! </li>
+  
+      <li><span class="news-date">May 2026:</span> Special congratulations to Jiaqi Min, whose thesis was recognized as an Outstanding Master's Thesis by Beijing Technology and Business University.</li>
+  <li><span class="news-date">Mar 2026:</span> I gave a talk on causal attribution for two causes at the CIFW02 workshop, Isaac Newton Institute, Cambridge, UK.</li>
+    <li><span class="news-date">Jan 2026:</span> Excited to begin a six-month visit at the Isaac Newton Institute, University of Cambridge.</li>
+    <li><span class="news-date">Jan 2026:</span> Promoted to Associate Professor at Beijing Technology and Business University.</li>
+    <li><span class="news-date">Jul 2025:</span> A special moment — my first Master's student, Xueyue Zhang, graduated.</li>
+    <li><span class="news-date">Jul 2022:</span> Successfully defended my Ph.D. thesis at the School of Mathematical Sciences, Peking University.</li>
+</ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-ornament"><span>Less is More</span></div>
+        <div class="footer-diamond"><span></span><span></span><span></span></div>
+    </footer>
+
+    <script>
+        const menuButton = document.querySelector('.mobile-menu-btn');
+        const menu = document.getElementById('navLinks');
+
+        function setMenuOpen(open) {
+            menu.classList.toggle('active', open);
+            menuButton.setAttribute('aria-expanded', String(open));
+        }
+
+        function toggleMenu() {
+            setMenuOpen(!menu.classList.contains('active'));
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menu.classList.contains('active')) {
+                setMenuOpen(false);
+                if (getComputedStyle(menuButton).display !== 'none') {
+                    menuButton.focus();
+                }
+            }
+        });
+
+        // Reset the mobile disclosure when switching to the desktop layout.
+        window.matchMedia('(max-width: 768px)').addEventListener('change', event => {
+            if (!event.matches) {
+                const buttonHadFocus = document.activeElement === menuButton;
+                setMenuOpen(false);
+                if (buttonHadFocus) menu.querySelector('a').focus();
+            } else if (!menu.classList.contains('active') && menu.contains(document.activeElement)) {
+                menuButton.focus();
+            }
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a');
+
+        let clickLock = false;
+let clickLockTimer = null;
+
+navLinks.forEach(link => {
+    link.addEventListener('click', function() {
+        navLinks.forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        if (menu.classList.contains('active')) {
+            setMenuOpen(false);
+            if (getComputedStyle(menuButton).display !== 'none') {
+                menuButton.focus();
+            }
+        }
+
+        // 锁住高亮，避免 scroll 监听在动画过程中抢占
+        clickLock = true;
+        clearTimeout(clickLockTimer);
+        clickLockTimer = setTimeout(() => { clickLock = false; }, 800);
+    });
+});
+
+window.addEventListener('scroll', () => {
+    if (clickLock) return;
+
+    let current = '';
+    const sectionTop120 = scrollY + 130; // 与 scroll-padding-top 对齐
+
+    sections.forEach(section => {
+        if (sectionTop120 >= section.offsetTop) {
+            current = section.getAttribute('id');
+        }
+    });
+
+    // 仅在真正滚到页面最底部时才强制选中最后一个 section
+    if (Math.ceil(scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2) {
+        current = sections[sections.length - 1].getAttribute('id');
+    }
+
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+            link.classList.add('active');
+        }
+    });
+});
+    </script>
 </body>
 </html>
