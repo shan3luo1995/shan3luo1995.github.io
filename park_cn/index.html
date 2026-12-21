@@ -52,10 +52,10 @@ main{position:relative;flex:1;min-height:0;isolation:isolate}
 .hintbubble b{display:block;font-size:.9em;color:var(--ink2);margin-bottom:2px}
 @media(hover:hover){.place:hover .hintbubble{opacity:1;transform:translate(-50%,0)}}
 .place:focus-visible .hintbubble{opacity:1;transform:translate(-50%,0)}
-.study,.entry{position:absolute;z-index:6;box-shadow:0 3px 0 #70321e,0 5px 13px #562b166b;transition:scale .2s}
-.terrain button.study{left:16%;top:25.8%;transform:translate(-50%,-50%) rotate(-3deg);background:#a8284b;color:#fff9ed;font-size:clamp(.85rem,1.02cqw,1.22rem);border-radius:20px;border:2px solid #fff9e9;font-weight:650;padding:.4em .92em .41em .7em;gap:.32em}
-.study:after{position:absolute;content:'';height:.85em;width:.85em;background:#a8284b;bottom:-.51em;left:76%;transform:rotate(45deg);border-bottom:2px solid #fff9e9;border-right:2px solid #fff9e9}
-.entry:hover,.study:hover{scale:1.04}
+.entry{position:absolute;z-index:6;box-shadow:0 3px 0 #70321e,0 5px 13px #562b166b;transition:scale .2s}
+
+
+.entry:hover{scale:1.04}
 .terrain button.entry{left:6.9%;top:73.8%;transform:translate(-50%,-50%) rotate(-3deg);padding:.51em .84em .55em .61em;border-radius:24px;border:2px solid #77421e;color:#58341c;font-size:clamp(.94rem,1.18cqw,1.42rem);font-weight:780;background:linear-gradient(#fff298,#ffc547);box-shadow:inset 0 0 0 2px #fff6bf,0 3px 0 #77411b,0 6px 14px #562b1680;gap:4px}
 .entry .ico{width:1em;height:1em}
 .guide{position:absolute;z-index:6;width:clamp(90px,8.9cqw,178px);transform:translate(-50%,-100%);aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 4px 2px #55341966)}
@@ -221,7 +221,7 @@ nav{gap:12px}.sheet{min-width:0;width:100%}.room{padding:16px}.spread{gap:25px}.
  .viewport.fit{display:flex;align-items:center;justify-content:center;position:relative;isolation:isolate;background:#214e3b}
  .viewport.fit:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--land) center/cover;opacity:.58;filter:blur(8px)}
  .fit .terrain{width:100%;height:auto;aspect-ratio:1.63;min-height:0;max-height:100%;box-shadow:0 2px 14px #153520a8}
- .fit .plaque{font-size:clamp(.77rem,1.7vw,1rem)}.fit .guide{width:9cqw}.fit button.study{font-size:1.55cqw}.fit button.entry{font-size:1.6cqw}.fit .hintbubble{display:none}
+ .fit .plaque{font-size:clamp(.77rem,1.7vw,1rem)}.fit .guide{width:9cqw}.fit button.entry{font-size:1.6cqw}.fit .hintbubble{display:none}
  .switch .opt{font-size:.91rem;padding:8px 6px}
 }
 @media(max-width:890px){
@@ -246,7 +246,7 @@ nav{gap:12px}.sheet{min-width:0;width:100%}.room{padding:16px}.spread{gap:25px}.
  nav{gap:4px}nav button,nav .mapbtn{width:32px}
  nav .ico{height:22px!important;width:22px!important}.mobilebar{padding-inline:11px}.mobilebar span{font-size:.82rem}
  .fit .plaque{background:none;border:0;box-shadow:none;padding:0;font-size:1rem}.fit .plaque span,.fit .entry{display:none}
- .fit .plaque b{box-shadow:0 0 0 2px #fff3c8,0 2px 5px #381f05e0}.fit .guide{display:none}.fit button.study{font-size:0;left:18%;border:none;box-shadow:0 0 0 2px #fff;border-radius:50%;padding:2px}.fit .study .ico{height:16px;width:16px}
+ .fit .plaque b{box-shadow:0 0 0 2px #fff3c8,0 2px 5px #381f05e0}.fit .guide{display:none}
  .fit .terrain{height:62%;max-height:90vw;aspect-ratio:unset}
  .sheet{padding:0 17px}.spread{gap:14px}.back,.trackname{font-size:.86rem}.trackname{max-width:46%;overflow:hidden;text-overflow:ellipsis}.ticket-top{gap:10px}
  .caption h1{font-size:1.2rem}.caption p{font-size:.82rem}.smallnav{gap:6px 12px}.smallnav .paperbtn{font-size:.85rem}
@@ -258,7 +258,7 @@ nav{gap:12px}.sheet{min-width:0;width:100%}.room{padding:16px}.spread{gap:25px}.
 }
 @media(max-width:360px){.brand{font-size:.98rem}nav{gap:1px}.bookbtn{display:none}.beads{gap:3px}.thumb{display:none}.ticket-top .ico:not(.xbtn .ico){display:none}.innerfoot{justify-content:center}.mobilebar span{display:none}}
 @media(max-height:560px) and (orientation:landscape){
- :root{--top:49px}.brand{font-size:1.08rem}.terrain{height:max(100%,340px);width:100%;min-height:0}.viewport{height:100%}.mobilebar{display:none}.plaque{font-size:clamp(.73rem,1.5vw,1rem)}.guide{width:7.4vw}.terrain button.study,.terrain button.entry{font-size:1.3vw}.entry{left:8%!important}
+ :root{--top:49px}.brand{font-size:1.08rem}.terrain{height:max(100%,340px);width:100%;min-height:0}.viewport{height:100%}.mobilebar{display:none}.plaque{font-size:clamp(.73rem,1.5vw,1rem)}.guide{width:7.4vw}.terrain button.entry{font-size:1.3vw}.entry{left:8%!important}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{@page{size:A4 landscape;margin:4mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header{height:55px}main{overflow:visible}nav,.mobilebar,.entry,.xbtn,.ticket-top,.smallnav,.ticket-bottom .primary,.hintbubble,dialog{display:none!important}.terrain{width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1.73}.room{padding:15px}.sheet{width:96%;min-width:0}.spread{grid-template-columns:36% 1fr}.viewport{overflow:visible}body{height:initial}}
@@ -266,12 +266,12 @@ nav{gap:12px}.sheet{min-width:0;width:100%}.room{padding:16px}.spread{gap:25px}.
 
 .gatehit{position:absolute;width:11.4%;height:22%;left:0;bottom:1%;border-radius:20% 20% 40% 40%!important;z-index:5}
 .terrain:has(.gatehit:hover) .entry{background:linear-gradient(#fffee3,#ffde80);scale:1.04}
-.terrain .study{transition:filter .18s}.terrain .study:hover{filter:brightness(1.13)}
+
 @media(max-width:420px){.mobilebar span{font-size:.79rem}.routelist button .thumb{max-width:70px}.routename small{font-size:.84rem}.beads i{width:18px;line-height:18px;height:18px;font-size:.76rem}.beads:before{top:8px}}
 
 
 .observatory{position:absolute;top:1.1%;left:0.45%;width:20.2%;height:22.3%;background:var(--tower) bottom center/contain no-repeat;pointer-events:none;filter:drop-shadow(0 4px 3px #193c3480)}
-.terrain button.study{top:33%;left:17.5%}
+
 .terrain button.entry{left:7.55%;top:73.6%}
 .p9 .hintbubble{left:20%;top:calc(100% + 18px);bottom:auto;transform:translate(0,6px)!important}
 .p9 .hintbubble:after{top:-7px;left:20%}
@@ -324,12 +324,12 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
  .directory h2{font:700 1.25rem var(--serif);display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.directory h2 small{font:600 .8rem var(--ui);display:flex;align-items:center;gap:5px;color:#77451f}
  .directory button{flex-direction:column;white-space:normal;gap:6px;min-width:0;font-size:clamp(.81rem,3.4vw,.95rem);font-weight:600;line-height:1.2;padding:9px 2px;background:var(--wash);border:1px solid #d8c8a3;color:var(--ink2);min-height:clamp(58px,9dvh,86px)}.directory button b{font-size:1rem}
  .stamplist{grid-template-columns:1fr}.passhead{gap:15px}.sheet{min-width:0}.junction{gap:8px 6px}.connector{font-size:.82rem;padding:6px 8px 6px 5px;gap:5px}.tryrow{gap:12px}.linebar .paperbtn{font-size:.84rem;padding:7px 10px}
- .hintbubble{display:none}.fit .terrain button.study{top:37%;left:19%}.fit .study span,.fit .plaque span,.fit .entry{display:none}.fit .plaque{padding:0;border:0;background:none;box-shadow:none}.fit .guide.moving{display:block;width:12%;min-width:0;max-width:63px}.fit .stamp{right:-8px;top:-7px;font-size:.66rem;padding:1px 3px}
+ .hintbubble{display:none}.fit .plaque span,.fit .entry{display:none}.fit .plaque{padding:0;border:0;background:none;box-shadow:none}.fit .guide.moving{display:block;width:12%;min-width:0;max-width:63px}.fit .stamp{right:-8px;top:-7px;font-size:.66rem;padding:1px 3px}
  .mobilebar span{font-size:.82rem}.caption h1{font-size:1.18rem}html[lang=en] .ticket-top .trackname{max-width:47%;white-space:normal}html[lang=en] .caption p{font-size:.83rem}.bill span,.note{font-size:.9rem}.dtop h2{font-size:1.15rem}.ticket-top{gap:5px}
  .ans,.bill>div{flex-wrap:wrap}.ans b{font-size:1.45rem}#pn{margin-top:9px}#playbox>p{font-size:.97rem;line-height:1.55}.message p{font-size:.9rem}.stamplist button{padding:8px}.innerfoot{gap:12px;flex-wrap:wrap}.smallnav{gap:6px 12px}#pn{font-size:.96rem}
 }
 @media(max-width:375px){.directory>div{gap:6px}.routename b{font-size:.94rem}.directory button{font-size:.78rem}nav .coin{font-size:.9rem}nav .wallet{gap:3px;padding-inline:6px}nav{gap:0}.brand svg{width:1.43em}.brand{font-size:.95rem}.quizline strong{font-size:.9rem}.ticket-top .trackname .ico{display:none}.junction{padding-top:9px}.guide-small{width:39px}}
-@media(max-height:560px) and (orientation:landscape){html[lang=en] .plaque{font-size:clamp(.69rem,1.5vw,1rem)}.viewport.fit{display:flex}.fit .directory{display:none}.fit .terrain{height:100%;width:100%}.room{padding:10px}.terrain{height:100%;min-height:0}.fit .terrain button.study{font-size:1.38cqw}}
+@media(max-height:560px) and (orientation:landscape){html[lang=en] .plaque{font-size:clamp(.69rem,1.5vw,1rem)}.viewport.fit{display:flex}.fit .directory{display:none}.fit .terrain{height:100%;width:100%}.room{padding:10px}.terrain{height:100%;min-height:0}}
 
 .quickplay{display:none}.lucky,.quickplay{background:#ffdf86;color:#68411b;border:1px solid #bc822e;box-shadow:0 2px #aa6a1a;font-weight:650;padding:8px 12px}
 .passport .lucky{margin:0 0 14px}.lucky:hover,.quickplay:hover{background:#ffe9a4}.randomrow{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 -2px;padding:clamp(10px,2dvh,24px) 0 0}
@@ -377,9 +377,9 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
  <span class="hintbubble"><b>未测混杂</b>漏掉一个因素，结论会变吗？</span></button><button class="place p5 " style="--ink2:#18697c;--wash:#18697c0e;left:54.785%;top:56.536%" data-go="5" aria-label="工具变量钟楼 · 工具变量">
  <span class="landmark" style="width:24.641148325358852cqw;height:26.461211477151966cqh;left:calc(50% + -13.516746411483254cqw);top:calc(50% + -28.692879914984058cqh)"></span>
  <span class="plaque"><b>5</b><span>工具变量钟楼</span></span>
- <span class="hintbubble"><b>工具变量</b>随机发邀请，能看出辅导有用吗？</span></button><button class="place p6 " style="--ink2:#b33159;--wash:#b331590e;left:23.983%;top:56.748%" data-go="6" aria-label="中介城堡 · 主分层与中介分析">
+ <span class="hintbubble"><b>工具变量</b>随机发邀请，能看出辅导有用吗？</span></button><button class="place p6 " style="--ink2:#b33159;--wash:#b331590e;left:23.983%;top:56.748%" data-go="6" aria-label="中介分析 · 主分层与中介分析">
  <span class="landmark" style="width:24.820574162679428cqw;height:25.079702444208287cqh;left:calc(50% + -13.098086124401915cqw);top:calc(50% + -28.586609989373006cqh)"></span>
- <span class="plaque"><b>6</b><span>中介城堡</span></span>
+ <span class="plaque"><b>6</b><span>中介分析</span></span>
  <span class="hintbubble"><b>主分层与中介分析</b>发券怎样影响实付金额？</span></button><button class="place p7 " style="--ink2:#684897;--wash:#6848970e;left:36.364%;top:29.543%" data-go="7" aria-label="负对照魔法塔 · 负对照与近端因果推断">
  <span class="landmark" style="width:24.760765550239235cqw;height:26.56748140276302cqh;left:calc(50% + -12.320574162679426cqw);top:calc(50% + -29.330499468650373cqh)"></span>
  <span class="plaque"><b>7</b><span>负对照魔法塔</span></span>
@@ -390,7 +390,6 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
  <span class="landmark" style="width:17.523923444976077cqw;height:20.722635494155153cqh;left:calc(50% + -8.433014354066986cqw);top:calc(50% + -21.572794899043572cqh)"></span>
  <span class="plaque"><b>9</b><span>归因天文台</span></span>
  <span class="hintbubble"><b>因果归因分析</b>这位学生已经通过了考试，没参加辅导还会通过吗？</span></button>
- <button class="study" data-go="6"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>课堂位置 · 中介分析</span></button>
  <button class="gatehit" tabindex="-1" aria-hidden="true" data-do="tour"></button><button class="entry" data-do="tour"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 2v2m0 5v3m0 5v5M4 4h14l3 2.5L18 9H4zm16 8H6l-3 2.5L6 17h14z"/></svg>选条路线</button>
  <div class="guide " id="guide" aria-hidden="true" style="left:7.057%;top:97.875%"><i></i></div>
  <span class="flicker f1"></span><span class="flicker f2"></span><span class="flicker f3"></span><span class="flicker f4"></span></div>
@@ -450,14 +449,14 @@ const captions=t([
 ['Observation Mill','Selection','Observational studies','Can the comparison reverse?'],
 ['Bias Maze','Hidden bias','Unmeasured confounding','Could a hidden factor explain the gap?'],
 ['IV Clock Tower','Instruments','Instrumental variables','Can invitations tell us if tutoring works?'],
-['Mediation Castle','Mediation','Causal pathways','How does a voucher change the amount paid?'],
+['Mediation','Mediation','Causal pathways','How does a voucher change the amount paid?'],
 ['Negative Controls','Negative controls','Negative controls and proxies','Can today’s voucher change yesterday?'],
 ['Research Wheel','Research','Research in 2026','What are researchers asking now?'],
 ['Attribution','Attribution','Causal attribution','Would this pupil have passed without tutoring?']
 ],[
 ['入园'],['因果城堡','因果基础','潜在结果','一个学生，能走两条路吗？'],['随机旋转木马','随机试验','随机试验','今天，谁会收到邀请？'],
 ['观察风车','观察研究','观察性研究','分开看，结论会反过来吗？'],['混杂迷宫','未测混杂','未测混杂','漏掉一个因素，结论会变吗？'],
-['工具变量钟楼','工具变量','工具变量','随机发邀请，能看出辅导有用吗？'],['中介城堡','中介分析','主分层与中介分析','发券怎样影响实付金额？'],
+['工具变量钟楼','工具变量','工具变量','随机发邀请，能看出辅导有用吗？'],['中介分析','中介分析','主分层与中介分析','发券怎样影响实付金额？'],
 ['负对照魔法塔','负对照','负对照与近端因果推断','今天发的券，能改变昨天吗？'],['研究摩天轮','研究前沿','2026 年研究选题','研究者还在追问什么？'],
 ['归因天文台','因果归因','因果归因分析','这位学生已经通过了考试，没参加辅导还会通过吗？']]);
 const PARK=scenes.map(([id,x,y,c,img,hot],i)=>{let [name,label,theme,q]=captions[i];return {name,label,theme,q,x,y,c,img,hot,id}});
@@ -535,7 +534,6 @@ function makeMap(){
  <svg class="trails" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
  <g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${roads.map(r=>r[2]).join(' ')}" stroke="#fff5c9" stroke-opacity=".95" stroke-width="11"/>
  <g stroke-dasharray="9 13" stroke-width="5.5">${routeLine}</g></g></svg>${labels}
- <button class="study" data-go="6">${ic('pin')}<span>${t('In class · Mediation','课堂位置 · 中介分析')}</span></button>
  <button class="gatehit" tabindex="-1" aria-hidden="true" data-do="tour"></button><button class="entry" data-do="tour">${ic('sign')}${t('Pick a trail','选条路线')}</button>
  <div class="guide ${where?'visiting':''}" id="guide" aria-hidden="true" style="${stand}"><i></i></div>
  <span class="flicker f1"></span><span class="flicker f2"></span><span class="flicker f3"></span><span class="flicker f4"></span></div>
@@ -810,7 +808,7 @@ function show(k,reset=true){
  else if(k==='time')result=[t('Time train','时光列车'),timeline()];
  else if(k==='counts')result=[t('Research topics','会议选题'),countView()];
  else if(k==='passport')result=[t('My passport','我的护照'),passport()];
- else if(k==='menu')result=[t('Visitor centre','游客服务'),`<div class="service">${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.6',ic('pin')+t('In class · Mediation','回到课堂 · 中介分析'))}${ctrl('visit.9',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research in 2026','2026 年会议选题'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
+ else if(k==='menu')result=[t('Visitor centre','游客服务'),`<div class="service">${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.6',ic('route')+PARK[6].name)}${ctrl('visit.9',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research in 2026','2026 年会议选题'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
  else if(k==='paper'){
  let story=stories[s.wheel],u=s.wheel===3?src.epost:s.wheel===4?src.clear+'sato26a.html':s.wheel===5?src.clear+'spindler26a.html':src.euro+'talk-abstracts.html';
  result=[story[0],'<div class="prose"><h3>'+story[1]+'</h3><p>'+story[2]+'</p><p>'+link(story[3]+' 2026 ↗',u)+'</p></div>'+dlgfoot([1,5,6,7,1,3][s.wheel],ctrl('counts',t('Topics','会议选题'),'paperbtn'))]
