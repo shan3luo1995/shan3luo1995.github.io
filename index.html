@@ -274,36 +274,6 @@
 
         .news-list li a:hover { text-decoration: underline; }
 
-        .news-reactions {
-            display: inline-flex;
-            gap: 2px;
-            vertical-align: middle;
-            margin: -3px 0 -3px 4px;
-        }
-        .news-reactions button {
-            display: grid;
-            place-items: center;
-            width: 32px;
-            height: 32px;
-            color: var(--primary);
-            border: none;
-            border-radius: 50%;
-            background: none;
-            cursor: pointer;
-            touch-action: manipulation;
-        }
-        .news-reactions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-        .news-reactions button:enabled:hover { background: #edf5fb; }
-        .news-reactions button:focus-visible { outline: 2px solid var(--primary); }
-        .news-reactions button[aria-pressed="true"] { background: #e2eef9; }
-        .news-reactions button[aria-pressed="true"] svg { fill: currentColor; }
-        .news-reactions button:disabled { color: #a3adb9; cursor: not-allowed; }
-        .news-reactions button:disabled svg { transform: rotate(180deg); }
-        @media (prefers-reduced-motion: no-preference) {
-            .news-reactions button[aria-pressed="true"] svg { animation: news-like .3s ease-out; }
-            @keyframes news-like { 50% { transform: translateY(-2px) rotate(-12deg) scale(1.16); } }
-        }
-
         /* ============ Research ============ */
         .research-intro {
             font-size: 1.07rem;
@@ -649,14 +619,6 @@ outcomes with nonignorable nonresponse</a>. <i>arXiv</i>, 2026.</p></li>
     <span class="news-date">Dec 2026:</span>
     I built <a href="/park/">Causal Park</a> to help students revise causal inference for their final exams.
     Basic undergraduate probability and mathematical statistics should be enough to get started.
-    <span class="news-reactions" role="group" aria-label="Causal Park announcement">
-        <button type="button" id="like-park-news" aria-label="Like this update" aria-pressed="false" title="Like this update">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path id="news-thumb" d="M3 10h4v11H3zM7 11l4-5 1-4c2.5 0 3.7 1.8 3.2 4L14.5 9h5.1a2 2 0 0 1 2 2.5L20 19a2.5 2.5 0 0 1-2.4 2H12l-5-1.5z"/></svg>
-        </button>
-        <button type="button" disabled aria-label="Dislike" title="Dislike unavailable">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#news-thumb"/></svg>
-        </button>
-    </span>
 </li>
 <li>
     <span class="news-date">Oct 2026:</span>
@@ -722,25 +684,6 @@ outcomes with nonignorable nonresponse</a>. <i>arXiv</i>, 2026.</p></li>
             } else if (!menu.classList.contains('active') && menu.contains(document.activeElement)) {
                 menuButton.focus();
             }
-        });
-
-        const likeButton = document.getElementById('like-park-news');
-        const likeKey = 'news.causal-park.like';
-        function showLike(liked) {
-            likeButton.setAttribute('aria-pressed', String(liked));
-            likeButton.title = liked ? 'Undo like' : 'Like this update';
-        }
-        try { showLike(localStorage.getItem(likeKey) === '1'); } catch {}
-        likeButton.addEventListener('click', () => {
-            const liked = likeButton.getAttribute('aria-pressed') !== 'true';
-            showLike(liked);
-            try {
-                if (liked) localStorage.setItem(likeKey, '1');
-                else localStorage.removeItem(likeKey);
-            } catch {}
-        });
-        window.addEventListener('storage', event => {
-            if (event.key === likeKey || event.key === null) showLike(event.newValue === '1');
         });
 
         const sections = document.querySelectorAll('section[id]');
