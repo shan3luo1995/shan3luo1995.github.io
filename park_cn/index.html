@@ -1373,6 +1373,25 @@ dialog .fresh .nc-reading a{color:#446456}
  .notejump button,.notejump small{font-size:.87rem}
 }
 
+.pupils{margin:14px 0 18px;container-type:inline-size}
+.pupils figcaption{font-weight:650;color:#21594d;margin-bottom:9px;font-size:.96rem}
+.pupils>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pupils button{display:flex;gap:12px;background:#fffaf0;padding:10px;border:1px solid #d8caab;line-height:1.5;text-align:left;color:#283e35;min-width:0}
+.pupils button:hover{border-color:#749b84}
+.pupils button[aria-pressed=true]{background:#e8f4e7;box-shadow:inset 0 0 0 1px #257160;border-color:#257160}
+.pupils button svg{width:56px;height:auto;flex:none;color:#5075ac}
+.pupils button:nth-child(2) svg{color:#19906c}
+.pupils button:nth-child(3) svg{color:#c9593d}
+.pupils button:nth-child(4) svg{color:#8956a9}
+.pupils button>span{width:100%;max-width:182px;font-size:.92rem}
+.pupils button b{font-size:1rem;display:block;margin-bottom:3px}
+.pupils button small{font:normal 1em Georgia,serif;white-space:nowrap}
+.pupils button span span{display:flex;justify-content:space-between;gap:3px;align-items:baseline}
+.pupils strong{color:#125e50}.pupils .bit0{color:#79503e}
+.pupils p{padding:9px 1px 3px;font-size:.96rem}.pupils p b{color:#165a4e}
+.pupils>small{display:block;font-size:.85rem;color:#5c675b}
+@container (max-width:535px){.pupils button{flex-direction:column;gap:3px;padding:7px}.pupils button svg{width:39px}.pupils button b{text-align:center;font-size:.9rem}.pupils button>span{font-size:.86rem}}
+@container (max-width:302px){.pupils>div{gap:5px}.pupils button{padding:6px 4px}.pupils button>span,.pupils button b{font-size:.79rem}.pupils button small{display:block}}
 </style>
 </head>
 <body>
@@ -2303,6 +2322,48 @@ function turnPage(){
  return '<div class="notejump">'+shiftBy(-1)+'<small>'+(noteN+1)+' / '+count+'</small>'+shiftBy(1)+'</div>'
 }
 
+// Four response patterns. Only the open lesson creates these four sprites.
+function typePupil(i){
+ const hat=[
+ 'M4 7V4H6V2H14V4H16V7H18V9H2V7Z',
+ 'M2 8V6H5V3H7V2H13V3H15V6H18V8Z',
+ 'M3 9V5H5V3H8V2H14V3H16V7H13V9Z',
+ 'M4 8V4H6V2H9V1H11V2H14V4H16V8Z'
+ ][i];
+ return `<svg viewBox="0 0 20 27" shape-rendering="crispEdges" aria-hidden="true">
+ <ellipse cx="10" cy="25" rx="8" ry="1.3" fill="#2f5236" opacity=".17"/>
+ <path fill="#39282c" d="M5 5H15V7H17V13H15V15H13V16H15V17H16V22H14V25H10V23H9V25H5V22H4V17H5V16H7V15H5V13H3V7H5Z"/>
+ <path fill="#ffd19c" d="M6 8H14V10H15V13H13V14H7V13H5V10H6ZM5 19H7V21H5ZM13 19H15V21H13Z"/>
+ <path fill="#322634" d="M7 10H8V12H7ZM12 10H13V12H12ZM9 12H11V13H9Z"/>
+ <path fill="#f48f75" d="M5 12H7V13H5ZM13 12H15V13H13Z"/>
+ <path fill="currentColor" stroke="#38232a" stroke-width="1.2" d="${hat}"/>
+ <path fill="#fff0b4" d="M6 4H9V5H6ZM4 7H16V8H4Z"/>
+ <path fill="currentColor" d="M7 16H13V17H15V19H13V21H7V19H5V17H7Z"/>
+ <path fill="#fff9d4" d="M8 16H12V17H11V18H9V17H8ZM11 19H13V20H11Z"/>
+ <path fill="#4a6681" d="M6 21H13V23H11V22H8V23H6Z"/>
+ ${['<path fill="#f2ad30" d="M5 6H15V7H5Z"/>','<path fill="#f9c53d" d="M12 4H15V7H12Z"/><path fill="#b9422a" d="M6 6H12V7H6Z"/>','<path fill="#503847" d="M5 10H15V11H5ZM6 11H7V13H6ZM9 11H10V13H9ZM13 11H14V13H13ZM7 12H9V13H7ZM11 12H13V13H11Z"/>','<path fill="#faac61" d="M9 0H11V2H9ZM7 17H13V18H7V21H6V17Z"/>'][i]}</svg>`
+}
+function typeGallery(g,j){
+ if(g!==8&&g!==9)return '';
+ const a=g===8,s=!a&&j===3;
+ const names=a?t(['Always fail','Helped','Harmed','Always pass'],['始终不通过','受益者','受损者','始终通过']):s?t(['Never survive','Protected','Harmed','Always survive'],['均不存活','受保护者','受损者','始终存活']):t(['Never-taker','Complier','Defier','Always-taker'],['从不参加者','依从者','违抗者','始终参加者']);
+ const key=a?'Y':s?'S':'D',conditions=a?t(['No tutoring','Tutoring'],['未参加','参加']):s?t(['Control','Treatment'],['对照','处理']):t(['Not invited','Invited'],['未受邀','受邀']);
+ const status=a?t(['Fail','Pass'],['不通过','通过']):s?t(['Dies','Survives'],['死亡','存活']):t(['Absent','Attends'],['不参加','参加']);
+ const why=a?t(['This pupil fails either way. A tutored passer cannot be this type.','Only tutoring leads to a pass. Among tutored passers, this is the type counted in the numerator of PN.','This pupil would pass only without tutoring. Monotonicity rules out this type.','This pupil passes either way. A tutored passer of this type counts in the denominator of PN only.'],['无论是否参加都不通过。已参加且通过的学生不可能属于这一类。','只有参加才会通过。在已参加且通过的人中，只有这一类计入必要性概率 PN 的分子。','不参加会通过，参加反而不通过。“辅导不会使人从通过变为不通过”的单调性假设排除了这一类。','即使不参加也会通过。实际参加的这类人计入 PN 的分母，不计入分子。']):s?t(['The outcome is undefined in both arms.','The outcome is defined only under treatment.','The outcome is defined only under control.','Both potential outcomes are defined. SACE targets this stratum.'],['两种状态下都不存活，两个潜在评分均无定义。','只有接受处理才存活，只有处理下的评分有定义。','只在对照下存活，只有对照下的评分有定义。','两种状态下都存活，两个潜在评分都有定义。SACE 就是这一层的平均因果效应。']):t(['This student never attends. An invitation does not change attendance.','This student attends only if invited. LATE measures the effect of attendance in this group.','This student attends only if not invited. Monotonicity rules out this type.','This student attends either way. Seeing an invited attendee alone cannot distinguish this type from a complier.'],['无论是否受邀都不参加。邀请不会改变这类人的参加状态。','未受邀就不参加，受邀才参加。LATE 衡量的就是这类人参加辅导的平均效应。','没有邀请时会参加，收到邀请反而不参加。单调性假设排除了这一类。','没有邀请也会参加。只看到一个人受邀且参加，无法判断他是始终参加者还是依从者。']);
+ const sel=s?3:a&&j===2?2:1;
+ return '<figure class="pupils"><figcaption>'+t('Select a person to compare','点小人看两种情形')+' · '+noteRich('§('+key+'_0,'+key+'_1)§')+'</figcaption><div>'+names.map((name,i)=>{
+  let bits=[i>>1,i%2];
+  return `<button type="button" aria-pressed="${i===sel}" data-pupil="${i}">${typePupil(i)}<span><b>${name} <small>(${bits.join(',')})</small></b>${bits.map((v,k)=>'<span>'+conditions[k]+'<strong class="bit'+v+'">'+status[v]+'</strong></span>').join('')}</span></button>`
+ }).join('')+'</div><p aria-live="polite">'+why.map((x,i)=>'<span'+(i===sel?'':' hidden')+'><b>'+names[i]+' · </b>'+x+'</span>').join('')+'</p><small>'+t('One person illustrates each type. The icons do not represent population shares.','每个小人代表一种类型，图中人数不代表各类所占比例。')+'</small></figure>'
+}
+modal.addEventListener('click',e=>{
+ const hit=e.target.closest('[data-pupil]');if(!hit)return;
+ const fig=hit.closest('.pupils');
+ fig.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===hit)));
+ fig.querySelectorAll('p>span').forEach((el,i)=>el.hidden=i!==+hit.dataset.pupil)
+});
+
+
 function ncArticle(g,j,lab=false){
  if(g===2||g===6)return freshCards[g+'.'+j][+!CN];
  const id=g+'.'+j,[,q,d]=ideas[g][j],entry=courseNoteData[id];
@@ -2332,7 +2393,7 @@ function ncArticle(g,j,lab=false){
   }
   assumptions=(items.length===1?'<div class="nc-assumptions">'+items[0]+'</div>':'<ol class="nc-assumptions"><li>'+items.join('</li><li>')+'</li></ol>')+ncMath(entry.ae,'nc-assume');
  }
- return '<article class="nc-sheet" data-study="'+id+'">'+head+def+para(entry.d)+causalPicture(id)+para(entry.moreDef)+ncMath(entry.df,'nc-notation')+para(entry.moreDef2)+ncMath(entry.df2,'nc-notation')+
+ return '<article class="nc-sheet" data-study="'+id+'">'+head+def+para(entry.d)+typeGallery(g,j)+causalPicture(id)+para(entry.moreDef)+ncMath(entry.df,'nc-notation')+para(entry.moreDef2)+ncMath(entry.df2,'nc-notation')+
   (assumptions?'<section>'+label('Assumptions','假设')+assumptions+'</section>':'')+
   '<section>'+formula+ncMath(entry.f)+para(entry.fc)+ncMath(entry.ff)+'</section>'+
   '<section class="nc-example">'+ex+para(entry.x)+ncMath(entry.c,'nc-numeric')+para(entry.after)+ncMath(entry.cf,'nc-numeric')+para(entry.finish)+'</section>'+
