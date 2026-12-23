@@ -806,15 +806,24 @@ button.rvback{font-weight:650;color:#206348;font-size:.96rem;min-height:32px;tex
 .has-coffee .takeout,.with-bun[data-rest] .roll-hand{display:block}
 .has-coffee .carried{transform:translate(9px,18px) rotate(-10deg) scale(.42)}
 .carrying .sleeve,.has-coffee .sleeve{animation:none}
-.roll-hand{transform:translate(32px,26px) rotate(-7deg)}
+.roll-hand{transform:translate(44px,30px) rotate(-7deg)}
 @media(prefers-reduced-motion:no-preference){
+ .terrain:not(.still).with-bun[data-rest] .coffee-arm{animation-name:breakfast-arm}
  .terrain:not(.still).with-bun[data-rest] .roll-hand{animation:little-bite var(--beat) ease-in-out infinite}
 }
+/* One sleeve and one hand. Put the cup down before picking up the roll. */
+@keyframes breakfast-arm{
+ 0%,5%,61%,94%,100%{transform:rotate(36deg) scaleX(.65)}
+ 15%,54%{transform:rotate(0deg) scaleX(1)}
+ 22%,46%{transform:rotate(-9deg) scaleX(.82)}
+ 30%,39%{transform:rotate(-12deg) scaleX(.585)}
+ 70%,78%{transform:rotate(-18deg) scaleX(.55)}
+ 74%{transform:rotate(-12deg) scaleX(.55)}
+}
 @keyframes little-bite{
- 0%,52%,96%,100%{transform:translate(32px,26px) rotate(-7deg)}
- 62%,86%{transform:translate(36px,22px) rotate(-12deg)}
- 70%,78%{transform:translate(41px,15px) rotate(-20deg)}
- 74%{transform:translate(40px,17px) rotate(-14deg)}
+ 0%,61%,94%,100%{transform:translate(44px,30px) rotate(-7deg)}
+ 70%,78%{transform:translate(42px,16px) rotate(-20deg)}
+ 74%{transform:translate(42px,18px) rotate(-14deg)}
 }
 
 
@@ -1764,8 +1773,31 @@ function hutIcon(i){
  ];
  return `<svg class="hutpic" viewBox="0 0 24 24" aria-hidden="true" stroke="#633514" stroke-width="1.45" stroke-linejoin="round">${paths[i]}</svg>`
 }
+const orchardHouse=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 122" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" stroke="#402317" stroke-width="2.6" stroke-linejoin="round">
+<defs>
+<linearGradient id="sunroom" x2="0" y2="1"><stop stop-color="#fffbc1"/><stop offset=".28" stop-color="#80ede0"/><stop offset=".67" stop-color="#28a7a7"/><stop offset="1" stop-color="#074a51"/></linearGradient>
+<linearGradient id="sunbrass" x2="0" y2="1"><stop stop-color="#fffa92"/><stop offset=".55" stop-color="#ffb836"/><stop offset="1" stop-color="#bc5319"/></linearGradient>
+<g id="orchardPot" stroke-width="1.5"><path fill="#c95322" d="M-7 0H7L5 10H-5Z"/><path fill="#ffaa37" d="M-8 0H8V3H-8Z"/><path fill="#86c720" stroke="#193915" d="M-5 0Q-16-6-6-6Q-6-17 1-10Q9-15 7-6Q15-4 5 0Z"/><path fill="#ffec94" stroke="#a03721" d="M-6-5a3 3 0 1 1 .1 0M3-3a3 3 0 1 1 .1 0"/></g>
+</defs>
+<path fill="#291a11" opacity=".4" stroke="none" d="M1 102Q45 119 165 106L145 90H25Z"/>
+<path fill="#b75526" d="M44 27V5H62V27"/><path fill="url(#sunbrass)" d="M41 3H65V9H41Z"/>
+<path fill="url(#sunroom)" d="M3 67Q14 15 52 11H122Q149 13 161 66V102H10Z"/>
+<path fill="#fff" opacity=".53" stroke="none" d="M19 51L48 19H59L26 54ZM46 50L77 18H83L52 50ZM77 52L106 19H120L85 52Z"/>
+<path fill="none" stroke="#104541" stroke-width="3" d="M25 63Q32 22 60 13M48 63Q53 23 73 13M72 63Q77 23 91 13M17 37H149M10 54H155M14 83H160M31 65V98M56 65V98M81 65V98"/>
+<path fill="url(#sunbrass)" d="M40 13L49 9H124L132 15H40ZM1 61H163V69H1ZM7 96H161V105H7Z"/>
+<path fill="#126757" d="M75 64Q75 9 116 8Q155 10 156 64V104H76Z"/>
+<path fill="url(#sunroom)" d="M81 60Q83 16 116 15Q147 16 151 60Z"/>
+<path fill="none" stroke="#15524f" d="M116 15V60M116 15Q96 22 96 59M116 15Q134 22 136 59M85 38H147"/>
+<path fill="url(#sunbrass)" d="M72 57H159V64H72ZM110 12L116 2L122 12Z"/>
+<path fill="url(#sunbrass)" d="M89 104V68Q115 22 142 68V104Z"/>
+<path fill="#873913" d="M96 106V74C96 50 134 50 134 74V106Z"/>
+<path fill="#ffe579" d="M101 83V73C101 56 129 56 129 73V83Z"/>
+<path fill="none" d="M115 61V105M101 74H129M100 89V101H110V89ZM121 89V101H130V89Z"/>
+<circle cx="115" cy="42" r="10" fill="#ffce4a"/><path fill="#ed4217" stroke-width="1.6" d="M115 40Q104 36 112 47H118Q126 36 115 40Z"/><path fill="#8dbc26" stroke-width="1.4" d="M114 40Q114 34 121 35L117 40Z"/>
+<path fill="#ffe497" d="M95 105H135L140 110H90Z"/>
+<use href="#orchardPot" x="14" y="94"/><use href="#orchardPot" x="29" y="98"/><use href="#orchardPot" x="44" y="94"/><use href="#orchardPot" x="59" y="98"/><use href="#orchardPot" x="75" y="94"/><use href="#orchardPot" x="85" y="98"/><use href="#orchardPot" x="143" y="94"/><use href="#orchardPot" x="155" y="98"/></svg>`;
 function littleHouses(){
- return huts.map(([x,y,w,h,u,v,title],i)=>`<button class="hutdoor" data-do="hut.${i}" aria-label="${title}" style="${position(x-marginX,y-marginY)};width:${pct(w)};height:${pct(h,terrainH)}"><i style="left:${pct(u-x,w)};top:${pct(v-y,h)}">${hutIcon(i)}</i><span>${title}</span></button>`).join('')
+ return huts.map(([x,y,w,h,u,v,title],i)=>`<button class="hutdoor" data-do="hut.${i}" aria-label="${title}" style="${position(x-marginX,y-marginY)};width:${pct(w)};height:${pct(h,terrainH)}">${i===0?orchardHouse:''}<i style="left:${pct(u-x,w)};top:${pct(v-y,h)}">${hutIcon(i)}</i><span>${title}</span></button>`).join('')
 }
 let unloadHut=null,gameCode=null;
 function quitHut(){if(unloadHut){unloadHut();unloadHut=null}}
@@ -1804,7 +1836,18 @@ function makeMap(){
  <span class="badge"><b>${n}</b><span>${p.label}</span>${progress(n)===3?'<i class="stamp">★</i>':''}</span></button>`
  }).join('');
  return `<div id="viewport" class="viewport${fullMap?' fit':''}" aria-label="${title}"><div id="pan"><div id="world"><div id="terrain" data-labels="${mapMode}" class="terrain alive${noMotion()?' still':''}">
- ${skyBalloons()}${railway()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}${littleHouses()}
+ ${skyBalloons()}${railway()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" aria-hidden="true" style="position:absolute;pointer-events:none;z-index:1;left:-67.94258373205741%;top:21.99787460148778%;width:23.923444976076556%;height:35.06907545164719%">
+<defs>
+<linearGradient id="lilac" x2=".4" y2="1"><stop stop-color="#fffce5"/><stop offset=".32" stop-color="#edcaff"/><stop offset=".71" stop-color="#ba87ef"/><stop offset="1" stop-color="#724bb6"/></linearGradient>
+<g id="floret" stroke="#522f73" stroke-width="1.4">
+<path fill="url(#lilac)" d="M-6 2Q-4-6 1-3Q9-5 8 2Q14 6 8 11Q12 16 5 18Q9 22 4 25Q7 30 1 35Q-4 31-2 26Q-8 24-5 18Q-12 15-8 10Q-14 3-6 2Z"/>
+<path fill="#fff9f3" stroke="none" d="M-8 6Q-9 1-3 3Q-1 8-8 6M-3 0Q3-5 5 1Q2 5-3 0M0 10Q4 5 7 9Q6 14 0 10M-6 13Q-3 9 0 14Q-2 17-6 13M-2 19Q1 16 4 19Q2 22-2 19"/>
+<path fill="#714dac" stroke="none" d="M0 6l6-2-2 4ZM-8 9l6 1-3 2ZM0 15l6-2-2 4ZM-4 23l6 1-2 3Z"/></g>
+<g id="vine">
+<use href="#floret" transform="translate(3 9) scale(.63 1.32)"/><use href="#floret" transform="translate(-12 4) scale(.84)"/><use href="#floret" transform="translate(15 2) scale(.86 1.1)"/><use href="#floret" transform="translate(0 -2) scale(1.05 .88)"/>
+<path fill="#94cf34" stroke="#16411b" stroke-width="2" d="M-18 0Q-21-11-32-7Q-28 2-18 0M8-4Q15-13 24-8Q19 0 8-4"/></g>
+</defs>
+<use href="#vine" transform="translate(7 125) scale(1)"/><use href="#vine" transform="translate(36 109) scale(0.8)"/><use href="#vine" transform="translate(64 105) scale(0.55)"/><use href="#vine" transform="translate(117 84) scale(0.75)"/><use href="#vine" transform="translate(148 78) scale(1)"/><use href="#vine" transform="translate(180 84) scale(0.72)"/><use href="#vine" transform="translate(222 99) scale(0.55)"/><use href="#vine" transform="translate(25 184) scale(0.87)"/><use href="#vine" transform="translate(61 165) scale(0.72)"/><use href="#vine" transform="translate(96 151) scale(0.55)"/><use href="#vine" transform="translate(151 154) scale(0.75)"/><use href="#vine" transform="translate(183 149) scale(1.15)"/><use href="#vine" transform="translate(216 156) scale(0.92)"/><use href="#vine" transform="translate(246 167) scale(0.61)"/><use href="#vine" transform="translate(289 192) scale(0.8)"/><use href="#vine" transform="translate(321 190) scale(1.14)"/><use href="#vine" transform="translate(355 206) scale(0.85)"/><use href="#vine" transform="translate(253 232) scale(0.67)"/><use href="#vine" transform="translate(226 227) scale(0.85)"/><use href="#vine" transform="translate(10 213) scale(0.55)"/></svg>${littleHouses()}
 
  <svg class="trails" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -2747,7 +2790,7 @@ function boatButton(){
 function hikerBody(seated=false){
  return `   <path fill="#38202a" d="M6 14h10v1h1v2h1v4h-2v1H6v-1H3v-7h2v-1h1Z"/>
    <path fill="#115f54" d="M4 15h4v5H4Z"/><path fill="#59c381" d="M4 15h3v2H4Z"/>
-   <path fill="#ffe5ad" d="M16 18h1v2h-1Z"/>
+   ${seated?'':'<path fill="#ffe5ad" d="M16 18h1v2h-1Z"/>'}
    <path fill="#fff8ce" d="M8 15h7v4H8Z"/><path fill="#125b99" d="M8 18h7v3H8Z"/><path fill="#328dd2" d="M10 16h1v3h2v-3h1v3h1v1H9v-2h1Z"/>
    <path fill="#ffd052" d="M10 18h1v1h-1Zm3 0h1v1h-1Z"/>
    ${seated?'':'<g class="sleeve"><path fill="#47201a" d="M6 15h4v5H9v1H6v-1H5v-3h1Z"/><path fill="#ffddb2" d="M6 18h3v2H6Z"/><path fill="#fffcdd" d="M7 16h2v2H6v-1h1Z"/></g>'}
@@ -2799,15 +2842,12 @@ function cafeGarden(){
     <g transform="translate(11 -12.5) scale(2.1)" shape-rendering="crispEdges">${hikerBody(true)}
      <path class="sip-eyes" stroke="#5b261f" d="M10.5 11h2m2.5 0h2"/>
     </g>
+    <g class="roll-hand"><g transform="scale(.55)">${roll()}</g></g>
     <g class="coffee-arm">
      <path d="M27 22l7 6 12-5" stroke="#432331" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
      <path d="M27 22l7 6 12-5" stroke="#fff2ce" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
      <path d="M30 26l3-3" stroke="#edc687" stroke-width="2.3"/>
      <path fill="#ffd99b" stroke="#4c2719" stroke-width="1.5" d="M43 21l5-3 3 2v4l-6 2Z"/>
-    </g>
-    <g class="roll-hand">
-     <g transform="scale(.65)"><path d="M-16 2h7v5h-7Z" fill="#fff7dc" stroke="#56261c" stroke-width="2"/>${roll()}
-     <path fill="#ffc588" stroke="#462020" stroke-width="1.6" d="M-11 1h6v6h-6Z"/></g>
     </g>
     <path class="warm-heart" stroke="#8a253c" stroke-width="1.2" fill="#ff5b71" d="M39-16v-6h2v-2h4v2h2v-2h4v2h2v6h-2v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2Z"/>
    </g></g>
@@ -3604,6 +3644,7 @@ function openingView(){
   case 'orchard':return {x:worldW*.297,y:worldH*.711,zoom:initialScale};
   case 'lake':return {x:phoneMap()?2070:2010,y:1646,zoom:small?2.25:1.3,walker:{x:1101,y:1124}};
   case 'brook':return {x:2442,y:1032,zoom:small?1.85:1.4,walker:closestPoint({x:1166,y:429})};
+  case 'glasshouse':return {x:275,y:961,zoom:small?1.65:1.75};
   case 'grove':return {x:546,y:1100,zoom:small?1.35:1.05,walker:{x:865-marginX,y:1086-marginY}};
   case 'cafe':return {x:2970,y:1930,zoom:small?2.95:1.95,walker:{x:1768,y:1398}};
   case 'west':return {x:small?664:735,y:817,zoom:small?1.35:1.3,rail:true,walker:{x:-461,y:349}};
