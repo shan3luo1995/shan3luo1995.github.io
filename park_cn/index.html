@@ -3315,7 +3315,13 @@ function drawWalker(pos,sign=0){
    // Leave the skiff just off the bank for the return trip.
    const span=distance(previous,pos)||1;
    const anchor={x:previous.x+57*(previous.x-pos.x)/span,y:previous.y+57*(previous.y-pos.y)/span};
-   const wet=onLake(anchor)&&walking.clear(previous,anchor,8)?anchor:previous;
+   let wet=onLake(anchor)&&walking.clear(previous,anchor,8)?anchor:previous;
+   // The mill footbridge sits on a bend. Moor in clear water on the side we left.
+   const x=previous.x+marginX,y=previous.y+marginY;
+   if(x>=1974&&x<2064&&y>=1470&&y<1578){
+    const [u,v]=y<1518?[1977,1458]:[2027,1558];
+    wet={x:u-marginX,y:v-marginY}
+   }
    mooring.x=wet.x;mooring.y=wet.y;
    boat.style.cssText=position(wet.x,wet.y);
    boat.classList.toggle('narrow',wet.y<970||wet.x>1330||wet.x<510)
