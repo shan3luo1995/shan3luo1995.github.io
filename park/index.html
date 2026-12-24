@@ -3009,7 +3009,7 @@ function lakeside(){
 }
 
 // Coordinates are relative to the west library tile; update together with its artwork.
-const pianoLayout={"seat":[414,309],"hit":[324,247,219,108],"approach":[[354,372],[390,355],[433,350],[433,341]],"stop":[414,322]};
+const pianoLayout={"seat":[414,303],"hit":[324,247,219,108],"approach":[[354,372],[390,355],[433,350],[433,341]],"stop":[414,322]};
 const pianoWorld=p=>({x:p[0]-1136,y:p[1]+846-639});
 function pianoEvent(phase){
  window.dispatchEvent(new CustomEvent('causal-park:piano',{detail:{phase,seat:'piano'}}))
@@ -3052,49 +3052,34 @@ function pianoSeat(area){
  return `<button type="button" class="garden-seat library-seat piano-seat" id="piano" data-do="piano" aria-pressed="false" aria-label="${p.label}" style="${area(x,y,w,h)}"><svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none"><g transform="translate(${p.x-x} ${p.y-y}) scale(.82)">${pianistHiker()}</g></svg></button>`
 }
 function pianistHiker(){
- return `<g class="garden-guest pianist" stroke-linejoin="round" shape-rendering="crispEdges">
-  <g class="garden-feet" stroke="#372230" stroke-width="1.5">
-   <path fill="#245889" d="M-2-4 8-5 21-4 25-1V11H19L18 2 6 2-2 1Z"/>
-   <path fill="#397caf" stroke="none" d="M8-3 20-2 22 0H9Z"/>
-   <path fill="#87461f" d="M18 11h7l5 2v3H18Z"/>
-   <path fill="#cf8740" stroke="none" d="M21 12h4l3 2h-7Z"/>
-   <path fill="#2867a0" d="M-9-3H-2L16-1 21 2 20 13 14 14 13 5H-1L-8 3Z"/>
-   <path fill="#4b98c7" stroke="none" d="M-4-1 15 1 17 3H-1Z"/>
-   <path fill="#a65a2c" d="M13 13h7l7 2v3H13Z"/>
-   <path fill="#e6a45b" stroke="none" d="M16 14h4l4 2H16Z"/>
+ return `<g class="garden-guest pianist" data-avatar="park-hiker" data-pose="piano-seated" shape-rendering="crispEdges">
+  <g class="garden-feet">
+   <path fill="#311b22" d="M1-4H8V-2H23V0H26V6H29V9H32V11H25V9H23V5H21V3H8V2H1Z"/>
+   <path fill="#3386bc" d="M3-2H8V0H22V2H24V7H26V8H24V5H22V1H8V0H3Z"/>
+   <g class="piano-pedal-foot">
+    <path fill="#311b22" d="M26 8H31V9H35V12H26V11H24V9H26Z"/>
+    <path fill="#ad5626" d="M27 9H31V10H34V11H27Z"/>
+    <path fill="#d89049" d="M27 9H30V10H27Z"/>
+   </g>
+   <path fill="#311b22" d="M-8-4H0V-1H15V1H19V9H23V12H16V10H14V5H-3V3H-8Z"/>
+   <path fill="#3184be" d="M-6-2H0V1H14V3H17V9H19V10H17V8H16V3H-3V1H-6Z"/>
+   <path fill="#59a7d3" d="M-4-1H0V1H13V2H-2V1H-4Z"/>
+   <g class="piano-resting-foot">
+    <path fill="#311b22" d="M17 10H22V11H26V15H16V12H17Z"/>
+    <path fill="#cc7135" d="M18 11H21V12H25V13H18Z"/>
+    <path fill="#e6a465" d="M18 11H21V12H18Z"/>
+   </g>
   </g>
-  <g class="piano-arm piano-arm-far" stroke="#442520" stroke-width="1.5">
-   <path fill="#347eb5" d="m6-23 10 3 13-8 3 4-16 10-12-3Z"/>
-   <path fill="#ffce94" d="m28-27 6-2 4 2-1 3-7 1Z"/>
+  <g class="piano-arm piano-arm-far">
+   <path fill="none" stroke="#38202a" stroke-width="7" stroke-linejoin="round" d="M11-14 20-10 29-15"/>
+   <path fill="none" stroke="#efe0b0" stroke-width="4" stroke-linejoin="round" d="M11-14 20-10 29-15"/>
+   <path fill="#ffddaa" stroke="#38202a" stroke-width="1.5" d="M27-16H32V-15H34V-12H28V-13H26V-15H27Z"/>
   </g>
-  <g class="jacket">
-   <path fill="#263847" d="m-10-20 14-5 10 8-3 12-4 7H-7l-5-9Z"/>
-   <path fill="#2373ab" d="m-8-18 12-4 7 6-2 12-4 4H-6l-3-8Z"/>
-   <path fill="#52a9ce" d="m1-20 4-1 5 5-2 10-3 3-2-10Z"/>
-   <path fill="#134f48" d="m-10-18 8-3 7 5-1 14-8 5-8-5V-14Z"/>
-   <path fill="#389b73" d="m-8-16 6-2 5 4-1 10-6 3-6-4v-8Z"/>
-   <path fill="#72c698" d="m-7-15 5-1 3 2v3l-8 2Z"/>
-   <path fill="#175e4c" d="m-8-5 8-3v5l-6 3-2-1Z"/>
-   <path fill="#e5bf62" d="M-4-8h3v3h-3Z"/>
-   <path fill="#9b2732" d="m-9-24 16-3 3 6-8 2-9-1Z"/>
-   <path fill="#ef5a3e" d="m-7-23 13-2 2 2-12 2Z"/>
-   <path fill="#45272a" d="m-13-35 18-4 9 8-2 8-8 4-11-4-6-6Z"/>
-   <path fill="#7a3a20" d="m-11-33 13-3 6 3-1 10-5 2-9-4-4-5Z"/>
-   <path fill="#f2ad73" d="m6-34 5 1 1 4 3 2-1 3h-3l-1 4-5 1-1-5 3-3Z"/>
-   <path fill="#ffdb9c" d="m9-31 2 1v2l3 2-1 1h-3l-2-2Z"/>
-   <path fill="#38242a" d="M10-31h1v2h-1Z"/>
-   <path fill="#593221" d="m-18-36 3-6 6-3 13-1 8 5 2 5 4 2-1 4-13 3-18-3-7-4Z"/>
-   <path fill="#d79837" d="m-16-37 3-4 6-3 11-1 6 5 2 4-9 3-14-1Z"/>
-   <path fill="#f4cf66" d="m-12-40 7-3 8-1 5 4-10 2-11-1Z"/>
-   <path fill="#b93932" d="m-16-35 13 2 15-4 2 3-16 5-15-3Z"/>
-   <path fill="#ed6650" d="m-13-34 10 2 12-3 1 1-13 4-10-2Z"/>
-   <path fill="#f5d675" d="m-19-33 16 3 18-5 1 3-18 5-17-3-3-2Z"/>
-   <path fill="#fff0ad" d="m-14-32 11 2 12-3-12 4-10-1Z"/>
-  </g>
-  <g class="piano-arm piano-arm-near" stroke="#442520" stroke-width="1.5">
-   <path fill="#2c83b5" d="m9-18 8 4 9-10 4 4-12 13-11-4Z"/>
-   <path fill="#78bed5" stroke="none" d="m11-17 5 3 2 4-7-3Z"/>
-   <path fill="#ffcf99" d="m24-23 6-2 4 2-1 3-6 1Z"/>
+  <g class="jacket"><g transform="translate(-23 -45) scale(2.1)">${hikerBody(true)}</g></g>
+  <g class="piano-arm piano-arm-near">
+   <path fill="none" stroke="#38202a" stroke-width="8" stroke-linejoin="round" d="M2-12 12-4 33-12"/>
+   <path fill="none" stroke="#fff8ce" stroke-width="5" stroke-linejoin="round" d="M2-12 12-4 33-12"/>
+   <path fill="#ffddaa" stroke="#38202a" stroke-width="1.5" d="M32-14H37V-13H40V-11H36V-10H31V-12H30V-13H32Z"/>
   </g>
  </g>`
 }
