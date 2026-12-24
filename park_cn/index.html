@@ -1161,22 +1161,6 @@ dialog.cottage::backdrop{background:#09241580;backdrop-filter:none}
 #world.pixel-zoom{image-rendering:pixelated}
 #viewport.fit #terrain .p8 .badge{top:clamp(0px,calc(13px - 2.2cqw),7px)}
 #terrain .railway .track-touch[data-rail]{pointer-events:stroke}
-/* Train platforms remain reachable and labelled independently of chapter pins. */
-.train-stop{position:absolute;z-index:7;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;min-width:44px;min-height:44px;touch-action:manipulation}
-.train-stop span{display:block;white-space:nowrap;border:1.5px solid #5a7254;border-radius:7px;background:#fff6dc;color:#284e40;padding:3px 7px;box-shadow:0 2px 2px #25453244;font:700 clamp(10px,.82cqw,14px)/1.2 var(--ui)}
-.train-stop small{display:block;font-size:.8em;font-weight:600;color:#567348;margin-top:2px}
-.train-stop:focus-visible{outline:3px solid #f4bc51;outline-offset:3px}
-#terrain[data-train-riding] #walker{visibility:hidden!important}
-.railway[data-controlled] .glide{animation:none!important}
-.railway[data-controlled]:not([data-moving]) :is(.drivers,.coupling,.puff){animation-play-state:paused!important}
-#railride{position:fixed;z-index:42;left:50%;bottom:68px;transform:translateX(-50%);width:min(720px,calc(100vw - 24px));padding:10px 13px;border:2px solid #6e8563;border-radius:12px;background:#fff8e7f5;color:#284c3d;box-shadow:0 4px 20px #21392433;font:650 14px/1.4 var(--ui)}
-#railride[hidden]{display:none}
-#railride p{margin:0 0 8px}
-#railactions{display:flex;gap:7px;flex-wrap:wrap}
-#railactions button{min-height:42px;padding:7px 11px;background:#eee8cf;border:1px solid #8a9c76;border-radius:8px;font:700 14px/1.25 var(--ui);color:#35523f;touch-action:manipulation}
-#railactions .rail-primary{background:#39775f;border-color:#255642;color:#fff9e8}
-@media(max-width:600px){#railride{bottom:66px;padding:8px 10px;font-size:13px}#railactions{gap:5px}#railactions button{min-height:42px;padding:6px 9px;font-size:13px}}
-
 /* Field notes. Maths is embedded so the offline version works without a CDN. */
 dialog.read, dialog.paper{width:min(728px,94vw)}
 .read .dcontent,.paper .dcontent{padding:18px 24px 21px}
@@ -1853,7 +1837,7 @@ function makeMap(){
  <span class="badge"><b>${n}</b><span>${p.label}</span>${progress(n)===3?'<i class="stamp">★</i>':''}</span></button>`
  }).join('');
  return `<div id="viewport" class="viewport${fullMap?' fit':''}" aria-label="${title}"><div id="pan"><div id="world"><div id="terrain" data-labels="${mapMode}" class="terrain alive${noMotion()?' still':''}">
- ${skyBalloons()}${railway()}${railStationButtons()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}${littleHouses()}
+ ${skyBalloons()}${railway()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}${littleHouses()}
  <div role="group" aria-label="${t('Sky Library','空中图书馆')}">${readingGarden()}</div>
  <svg class="trails" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -1868,7 +1852,7 @@ function makeMap(){
  <button class="bookstall" data-do="read" aria-label="${t('Book stall · Field notes','小书摊 · 知识卡')}"></button>
  ${ctrl('time','','railhit',t('Time train','时光列车'))}${visitor()}</div></div></div>
  <section class="directory"><h2>${t('Where to first?','想先去哪儿？')} <small>${coin} ${t('10 per win','每题 10 金币')}</small></h2><div>${PARK.slice(1).map((p,j)=>j+1).map(n=>`<button data-go="${n}" style="${deck(PARK[n].c)}"><b>${n}</b>${PARK[n].label}${progress(n)===3?' ★':''}</button>`).join('')}</div><div class="randomrow"><i class="guide-small"></i>${lucky()}${ctrl('time',ic('steam')+t('Time train','时光列车'),'paperbtn')}</div></section></div>
- ${zoomControls()}${railRidePanel()}<div class="mobilebar">${revLink('',revTitle,'revlink')}${ctrl('tour',t('Trails','选路线'))}</div>`
+ ${zoomControls()}<div class="mobilebar">${revLink('',revTitle,'revlink')}${ctrl('tour',t('Trails','选路线'))}</div>`
 }
 const gr=(a)=>'<span class="guide-small" aria-hidden="true"></span><p>'+a+'</p>';
 const hoptext=t(['','What if?','Draw lots','Compare groups','Follow an invitation','Trace a pathway','Try a negative control','Find a study','Explain a result','Compare compliers'],['','比较潜在结果','试试随机分配','比较观察组','追踪随机邀请','追踪作用路径','做阴性对照','看看研究','追问个案原因','比较依从类型']);
@@ -2574,11 +2558,10 @@ function show(k,reset=true){
  let result;
  if(k==='tour')result=[t('Choose a trail','选择游园路线'),tours()];
  else if(k==='read')result=[t('Field notes','知识卡'),bookview()];
- else if(k==='stations')result=[t('Board the park train','坐上游园小火车'),railStationList()];
  else if(k==='time')result=[t('Time train','时光列车'),timeline()];
  else if(k==='counts')result=[t('Research topics','研究方向'),countView()];
  else if(k==='passport')result=[t('My passport','我的护照'),passport()];
- else if(k==='menu')result=[t('Visitor centre','游客服务'),`${!loc&&!rv?viewSwitches():''}<div class="service">${revLink()}${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('stations',ic('steam')+t('Train stations · Board','小火车站 · 上车'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.5',ic('route')+PARK[5].name)}${ctrl('visit.9',ic('pin')+PARK[9].name)}${ctrl('visit.8',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research questions','研究方向'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
+ else if(k==='menu')result=[t('Visitor centre','游客服务'),`${!loc&&!rv?viewSwitches():''}<div class="service">${revLink()}${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.5',ic('route')+PARK[5].name)}${ctrl('visit.9',ic('pin')+PARK[9].name)}${ctrl('visit.8',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research questions','研究方向'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
  else if(k==='paper'){
  result=labDetails()
 
@@ -2615,7 +2598,6 @@ function perform(a){
 
 function refresh(){ $('#nav').innerHTML=nav() }
 function paint(){
- railRide.reset(true);
  pianoEvent('pause');
  releaseView();haltWalk();
  if(rv){refresh();renderRev();return}
@@ -2630,7 +2612,6 @@ function setHash(replace){
  if(hash!==location.hash)try{history[replace?'replaceState':'pushState'](null,'',hash||location.pathname+location.search)}catch{}
 }
 function go(n,replace=false){
- railRide.leave();
  rv='';
  if(!PARK[n])return;
  if(trip)cancelAnimationFrame(trip);trip=null;
@@ -2640,190 +2621,6 @@ function go(n,replace=false){
 
 // The map and its paths use the same 1672 by 941 coordinate system.
 // Keep the time train and mill independent of the fixed landscape.
-// Park railway boarding: reuse the existing hillside rail geometry and train art.
-const railStops=[
- {x:373,y:615.23,foot:645,ground:738,name:()=>t('Glass Garden','玻璃花园站')},
- {x:2110,y:800,foot:830,ground:839,name:()=>t('Woodland','林间站')},
- {x:3473,y:778.96,foot:809,ground:821,name:()=>t('Orchard View','果园观景站')}
-];
-function railPassenger(){
- return `<g class="rail-passenger" style="display:none">
-  <rect x="-12" y="-23" width="24" height="13" rx="1.5" fill="#a4d1d0" stroke="#5d3425" stroke-width="1.4"/>
-  <g clip-path="url(#rail-seat-window)"><path d="M-9-11v-5h16v5" fill="#925133"/><g transform="translate(-5.5 -22.4) scale(.5)">${hikerBody(true)}</g></g>
-  <path d="M-12-10H12" stroke="#fff1aa" stroke-width="2"/>
- </g>`
-}
-function railPlatforms(){
- return railStops.map((s,i)=>{
-  const y=s.y+13,h=s.ground-y;
-  return `<g class="rail-platform-art" aria-hidden="true">
-   <path d="M${s.x-7} ${y+16}V${s.ground}h14V${y+16}" fill="#d9bd8b" stroke="#9b8058" stroke-width="1.4"/>
-   ${Array.from({length:Math.max(1,Math.floor((h-22)/9)+1)},(_,j)=>`<path d="M${s.x-6} ${y+22+j*9}h12" stroke="#fff0cc" stroke-width="2"/>`).join('')}
-   <rect x="${s.x-37}" y="${y}" width="74" height="19" rx="3" fill="#e8cf9c" stroke="#775439" stroke-width="2"/>
-   <path d="M${s.x-34} ${y+4}h68M${s.x-34} ${y+11}h68" stroke="#fff1c6" stroke-width="1.6"/>
-   <path d="M${s.x-31} ${y+2}v-23M${s.x+31} ${y+2}v-23" stroke="#775439" stroke-width="3"/>
-   <rect x="${s.x-35}" y="${y-29}" width="70" height="15" rx="3" fill="#427561" stroke="#f9e4ae" stroke-width="1.5"/>
-   <text x="${s.x}" y="${y-18}" text-anchor="middle" fill="#fff2c7" font-family="system-ui,sans-serif" font-weight="800" font-size="10">${i+1} · 🚂</text>
-  </g>`
- }).join('')
-}
-function railStationButtons(){
- return `<div role="group" aria-label="${t('Train boarding stations','小火车上车站点')}">${railStops.map((s,i)=>
-  `<button type="button" class="train-stop" data-do="railboard.${i}" style="${position(s.x-43-marginX,s.y+6-marginY)};width:${pct(86)};height:${pct(58,terrainH)}" aria-label="${s.name()} · ${t('Walk here and board','走到站台上车')}"><span>${s.name()}<small>${t('Board','上车')}</small></span></button>`).join('')}</div>`
-}
-function railRidePanel(){
- return `<aside id="railride" aria-label="${t('Train ride controls','乘车控制')}" hidden><p id="railstatus" role="status"></p><div id="railactions"></div></aside>`
-}
-function railStationList(){
- return `<p>${t('Choose a station. Walk to its platform, take your seat and choose the next stop. The train waits at every station.','选择一座车站，小人会走上站台、坐进车厢，再选择下一站。每到一站都会停稳等你。')}</p><div class="service">${railStops.map((s,i)=>ctrl('railboard.'+i,ic('steam')+(i+1)+' · '+s.name())).join('')}</div><p>${t('The history timeline is still available here.','原来的历史时间线仍在这里。')}</p>${ctrl('railtime',ic('steam')+t('Time train · History','时光列车 · 历史时间线'),'paperbtn')}`
-}
-const railRide=(()=>{
- let phase='idle',at=0,target=0,positionOnRail=0,frame=0,last=0,points=[],total=0,distances=[],stopDistances=[];
- let svg=null,cars=[],passenger=null,land=null,approachEnd=0,notice='',walkingToken=0;
- const active=()=>phase!=='idle';
- const groundPoint=i=>({x:railStops[i].x-marginX,y:railStops[i].foot-marginY});
- function geometry(){
-  svg=$('.railway');land=$('#terrain');cars=svg?[...svg.querySelectorAll('[data-train-car]')]:[];passenger=svg?.querySelector('.rail-passenger');
-  const d=svg?.querySelector('#hill-route')?.getAttribute('d');
-  if(!d||cars.length!==4||!passenger)return false;
-  const nums=d.match(/-?\d+(?:\.\d+)?/g)?.map(Number)||[];points=[];distances=[];total=0;
-  for(let j=0;j<nums.length;j+=2){const p={x:nums[j],y:nums[j+1]};if(points.length)total+=distance(points.at(-1),p);points.push(p);distances.push(total)}
-  stopDistances=railStops.map(s=>{
-   let answer=0,best=Infinity;
-   for(let j=1;j<points.length;j++){
-    const a=points[j-1],b=points[j],dx=b.x-a.x,dy=b.y-a.y,u=Math.max(0,Math.min(1,((s.x-a.x)*dx+(s.y-a.y)*dy)/(dx*dx+dy*dy)));
-    const error=Math.hypot(a.x+u*dx-s.x,a.y+u*dy-s.y);
-    if(error<best){best=error;answer=distances[j-1]+u*Math.hypot(dx,dy)}
-   }
-   return answer
-  });
-  return true
- }
- function pointAt(d){
-  d=Math.max(0,Math.min(total,d));let lo=1,hi=distances.length-1;
-  while(lo<hi){const mid=(lo+hi)>>1;if(distances[mid]<d)lo=mid+1;else hi=mid}
-  const a=points[lo-1],b=points[lo],q=(d-distances[lo-1])/(distances[lo]-distances[lo-1]||1);
-  return {x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,angle:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI-180}
- }
- function halt(){cancelAnimationFrame(frame);frame=0;last=0}
- function panel(text,actions){
-  const box=$('#railride'),status=$('#railstatus'),bar=$('#railactions');if(!box||!status||!bar)return;
-  box.hidden=false;if(text!==notice){notice=text;status.textContent=text}if(actions!=null)bar.innerHTML=actions;
-  const msg=$('#msg');if(msg)msg.textContent=text
- }
- function recenter(){
-  if(!active())return;
-  const p=phase==='walking'?railStops[at]:pointAt(positionOnRail),port=$('#pan'),viewport=$('#viewport');if(!port||!viewport)return;
-  const view=port.getBoundingClientRect();if(hasDirectory)viewport.scrollTop=0;
-  setZoom(Math.max(mapScale,phoneMap()?3.1:2.1),{x:view.left+view.width/2,y:view.top+Math.min(viewport.clientHeight,frameH*Math.max(1,mapScale))*.43,u:p.x/worldW,v:(p.y+12)/worldH})
- }
- function render(follow=false){
-  if(!svg||!land?.isConnected)return;
-  svg.dataset.controlled='true';
-  // Passenger car is the reference point. The train may reverse at a terminal;
-  // its occupied consist never wraps from one map edge to the other.
-  for(let i=0;i<cars.length;i++){
-   const p=pointAt(positionOnRail+(1-i)*35);
-   cars[i].style.transform=`translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${p.angle.toFixed(2)}deg)`
-  }
-  const seated=phase==='docked'||phase==='riding';passenger.style.display=seated?'inline':'none';
-  if(seated){
-   land.dataset.trainRiding='true';const p=pointAt(positionOnRail);traveller={x:p.x-marginX,y:p.y-marginY};
-   if(follow)keepInView(land,$('#pan'),traveller)
-  }
- }
- function dock(){
-  phase='docked';at=target;positionOnRail=stopDistances[at];halt();delete svg.dataset.moving;
-  haltWalk();standUp();render();recenter();
-  const options=[at-1,at+1].filter(i=>railStops[i]).map(i=>ctrl('railtravel.'+i,t('To ','前往 ')+railStops[i].name(),'rail-primary')).join('');
-  panel(t('Seated at ','已坐在车厢里 · ')+railStops[at].name()+t('. Choose the next stop, or get off.','。选择下一站，或在本站下车。'),options+ctrl('railexit',t('Get off here','本站下车'))+ctrl('railtime',t('History','历史时间线')))
- }
- function beginApproach(token){
-  if(token!==walkingToken||phase!=='walking')return;
-  phase='approach';positionOnRail=Math.max(45,stopDistances[at]-160);approachEnd=stopDistances[at];target=at;
-  render();recenter();panel(t('The train is pulling in. It will wait for you.','小火车正在进站，会停稳等你。'),ctrl('railcancel',t('Cancel','取消上车')));
-  if(noMotion()){dock();return}svg.dataset.moving='true';schedule()
- }
- function board(index){
-  if(!Number.isInteger(index)||!railStops[index])return;
-  leave();close();if(loc||rv)go(0);if(!geometry())return;
-  at=target=index;phase='walking';const token=++walkingToken;
-  const destination=groundPoint(index);
-  panel(t('Walking to ','正在前往 ')+railStops[index].name()+t('. The train will wait.','，列车会等你。'),ctrl('railcancel',t('Cancel','取消上车')));
-  if(distance(traveller,destination)<.2){haltWalk();standUp();beginApproach(token);return}
-  moveTo(destination,{follow:true,railBoarding:true,onArrive:()=>beginApproach(token)});
-  if(phase==='walking'){
-   if(!walkFrame){reset(false);$('#msg').textContent=t('Please choose a station again from a nearby path.','请从附近小路重新选择车站。');return}
-   schedule()
-  }
- }
- function travel(index){
-  if(phase!=='docked'||!Number.isInteger(index)||Math.abs(index-at)!==1||!railStops[index])return;
-  target=index;phase='riding';svg.dataset.moving='true';
-  panel(t('Aboard · Next stop: ','乘车中 · 下一站：')+railStops[target].name(),ctrl('railpause',t('Pause ride','暂停乘车'))+ctrl('railexit',t('Get off at next stop','到下一站下车')));
-  render();if(noMotion()){dock();return}schedule()
- }
- let getOff=false,paused=false;
- function pause(){
-  if(phase!=='riding'&&phase!=='approach')return;paused=true;halt();delete svg.dataset.moving;
-  panel(t('Ride paused.','乘车已暂停。'),ctrl('railresume',t('Continue','继续乘车'),'rail-primary')+ctrl('railcancel',t('Leave at nearest station','返回最近车站下车')))
- }
- function resume(){
-  if(!paused||!active())return;paused=false;svg.dataset.moving='true';
-  panel(t('Aboard · Next stop: ','乘车中 · 下一站：')+railStops[target].name(),ctrl('railpause',t('Pause ride','暂停乘车'))+ctrl('railexit',t('Get off at next stop','到下一站下车')));schedule()
- }
- function tick(now){
-  frame=0;
-  if(!active()||!land?.isConnected||loc||rv||modal.open){reset(true);return}
-  if(document.hidden||paused){last=0;return}
-  if(phase==='walking'){
-   if(!walkFrame){reset(false);return}schedule();return
-  }
-  const dt=last?Math.min(.09,Math.max(0,(now-last)/1000)):0;last=now;
-  const end=phase==='approach'?approachEnd:stopDistances[target],remaining=end-positionOnRail;
-  if(noMotion()||Math.abs(remaining)<=Math.max(.01,145*dt)){
-   positionOnRail=end;dock();if(getOff){getOff=false;leave()}return
-  }
-  positionOnRail+=Math.sign(remaining)*(phase==='approach'?100:145)*dt;render(phase==='riding');
-  if(phase==='riding'){
-   const p=pointAt(positionOnRail),tunnel=p.x>928&&p.x<1734,trees=p.x>2358&&p.x<2811;
-   const text=getOff?t('Getting off at the next stop: ','将在下一站下车：'):tunnel?t('Passing through the hillside tunnel · Next: ','正在穿过山间隧道 · 下一站：'):trees?t('Passing through the woodland · Next: ','正在穿过林间 · 下一站：'):t('Aboard · Next stop: ','乘车中 · 下一站：');
-   panel(text+railStops[target].name(),null)
-  }
-  schedule()
- }
- function schedule(){if(!frame&&!document.hidden&&!paused&&active())frame=requestAnimationFrame(tick)}
- function nearest(){
-  let index=at,best=Infinity;stopDistances.forEach((d,i)=>{const gap=Math.abs(d-positionOnRail);if(gap<best){best=gap;index=i}});return index
- }
- function reset(restore=false){
-  const seated=phase==='docked'||phase==='riding',index=seated?nearest():at;
-  if(phase==='walking')haltWalk();
-  halt();walkingToken++;phase='idle';getOff=paused=false;notice='';
-  if(land){delete land.dataset.trainRiding}
-  if(passenger)passenger.style.display='none';
-  if(svg){delete svg.dataset.controlled;delete svg.dataset.moving;cars.forEach(c=>c.style.removeProperty('transform'))}
-  const box=$('#railride');if(box)box.hidden=true;
-  if(restore&&seated&&$('#walker')){drawWalker(groundPoint(index));clearSightline()}
- }
- function leave(){
-  if(!active())return false;
-  const seated=phase==='docked'||phase==='riding',index=seated?nearest():at;
-  if(phase==='walking')haltWalk();reset(true);
-  if(seated){const s=railStops[index];$('#msg').textContent=t('Got off at ','已在 ')+s.name()+t('. You can keep exploring.',' 下车，可以继续散步。');keepInView($('#terrain'),$('#pan'),traveller)}
-  return true
- }
- function exit(){
-  if(phase==='riding'&&!paused&&!noMotion()){
-   getOff=true;panel(t('The train will stop and let you off at ','列车将在 ')+railStops[target].name()+t('.',' 停稳后让你下车。'),ctrl('railpause',t('Pause ride','暂停乘车')));return
-  }
-  leave()
- }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();else if(active()&&phase!=='docked')schedule()});
- window.addEventListener('pagehide',()=>reset(true));
- return {active,board,travel,leave,exit,pause,resume,reset,recenter,mount(){reset(false)},snapshot:()=>({phase,at,target,positionOnRail,frame,paused,getOff})}
-})();
-
 function railway(){
  const wheels=[-1,1].map(side=>`<g transform="translate(${side*12} -4)"><circle r="4.15" fill="#2d2533" stroke="#291820" stroke-width="1.7"/><circle r="2.2" fill="#d69250"/><path d="M-1 0H1" stroke="#fff1b9"/></g>`).join('');
  const coach=`<g stroke="#331822" stroke-width="2" stroke-linejoin="round">
@@ -2853,10 +2650,10 @@ function railway(){
  // Each car moves the same distance along the line, delayed by its coupling length.
  const service=timetable.map(([delay,initial],i)=>{
   const art=i===0?engine:coach;
-  return `<g class="glide" data-train-car="${i}" style="animation-delay:calc(${delay}s - var(--rail-phase, 0s));transform:${initial}">
+  return `<g class="glide" style="animation-delay:calc(${delay}s - var(--rail-phase, 0s));transform:${initial}">
    <g transform="scale(.76)${i?'':' translate(-30 0)'}">
     <path d="${i?'M-25-6H24':'M50-6H63'}" stroke="#2e1b1b" stroke-width="3.6"/>
-    ${art}${i===1?railPassenger():''}<rect data-rail="" x="${i?-22:-2}" y="-39" width="${i?44:62}" height="42" fill="transparent"/>
+    ${art}<rect data-rail="" x="${i?-22:-2}" y="-39" width="${i?44:62}" height="42" fill="transparent"/>
    </g></g>`
  }).join('');
  const use=(id,x,y,size=1,dir=1)=>`<use xlink:href="#${id}" transform="translate(${x} ${y}) scale(${size*dir} ${size})"/>`;
@@ -2866,7 +2663,6 @@ function railway(){
  <defs>
  <linearGradient id="boiler" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffae48"/><stop offset=".33" stop-color="#fd451c"/><stop offset=".53" stop-color="#cc2418"/><stop offset="1" stop-color="#6f1b20"/></linearGradient>
  <path id="hill-route" d="${track}"/>
- <clipPath id="rail-seat-window"><rect x="-11.5" y="-22.5" width="23" height="12" rx="1"/></clipPath>
  <image id="hill-mouth" href="${mouth}" x="-36.4" y="-108.2" width="134.5" height="122.8"/>
  <linearGradient id="tunnel-dark"><stop stop-color="#120e16" stop-opacity="0"/><stop offset="1" stop-color="#0b0b12" stop-opacity=".93"/></linearGradient>
  <clipPath id="railcut" clipPathUnits="userSpaceOnUse">
@@ -2934,7 +2730,6 @@ function railway(){
    <path d="M-1746 830V786H-1720V830Z" transform="scale(-1 1)" fill="url(#tunnel-dark)"/>
    <path class="track-touch" data-rail="" d="${track}" transform="translate(0 -10)" stroke="transparent" stroke-width="27" fill="none"/>
   </g>
-  ${railPlatforms()}
   ${[[62,618,.92],[175,630,.64],[1810,856,.74],[2275,808,.92],[2349,817,1.32],[2378,818,.87],[2798,829,1.13],[2815,813,.9],[2860,821,.73],[3210,772,1.03],[3251,775,.72],[3616,797,1.15],[3847,810,.61]].map(a=>use('spruce',...a)).join('')}
   ${[[38,621,.73],[76,621,.96],[192,631,.67],[904,726,.52],[1770,842,.63],[1825,864,.82],[2258,807,.73],[2319,815,1.1],[2354,819,1.23],[2384,818,.87],[2794,824,.94],[2825,819,1.23],[2884,791,.72],[3194,770,1.21],[3235,777,.84],[3639,792,.87],[3855,816,.86]].map(a=>use('tuft',...a)).join('')}
  </g></svg>`
@@ -3403,16 +3198,6 @@ const walking=(()=>{
    if(libraryInside((col+.5)*size,(row+.5)*size+top-846,polygon))mask[row*width+col]=kind
   }
  }
- // Station platforms and their short access stairs. These connect to clear
- // ground beside the existing line; the railway itself remains non-walkable.
- for(const station of railStops){
-  const boxes=[[station.x-36,station.y+12,station.x+36,station.foot+3],[station.x-8,station.foot-2,station.x+8,station.ground+6]];
-  for(const [x0,y0,x1,y1] of boxes){
-   const r0=Math.max(0,Math.floor((y0-top)/size)),r1=Math.min(303,Math.floor((y1-top)/size));
-   const c0=Math.max(0,Math.floor(x0/size)),c1=Math.min(width-1,Math.floor(x1/size));
-   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)mask[r*width+c]=1
-  }
- }
  const key=p=>Math.floor((p.y+marginY-top)/size)*width+Math.floor((p.x+marginX)/size);
  const centre=k=>({x:(k%width+.5)*size-marginX,y:(Math.floor(k/width)+.5)*size+top-marginY});
  const kind=p=>p.x>=-marginX&&p.x<worldW-marginX?mask[key(p)]||0:0;
@@ -3636,8 +3421,7 @@ function keepInView(land,port,p){
 }
 function routeTo(point){return pathBetween(traveller,closestPoint(point))}
 const runFactor=1.30;
-function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=false,snack=false,via=[],onArrive=null,railBoarding=false}={}){
- if(!railBoarding&&railRide.active())railRide.leave();
+function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=false,snack=false,via=[]}={}){
  haltWalk();standUp();
  const sprite=$('#walker'),target=$('#landing'),land=$('#terrain');
  if(!sprite||!point){if(enter)go(enter);return}
@@ -3663,8 +3447,7 @@ function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=fal
   drawWalker(end,end.x-traveller.x);haltWalk();trip=null;
   if(gardenSeats[chair])gardenPose(chair,snack);
   else if(chair){frameCafe(follow);sitDown(chair,meal||snack)}
-  if(enter)go(enter);
-  if(onArrive)onArrive()
+  if(enter)go(enter)
  }
  if(noMotion()||(!counter&&distance(traveller,end)<.2)){arrive();return}
  const pace=enter?258:introWalk?102:chair==='piano'?145:165;
@@ -3930,7 +3713,6 @@ function openingView(){
  if(location.hash)return null;
  const small=matchMedia('(max-width:600px)').matches;
  switch(new URLSearchParams(location.search).get('view')){
-  case 'station':return {x:373,y:665,zoom:small?3.1:2.2,walker:{x:373-marginX,y:738-marginY}};
   case 'railway':return {x:phoneMap()?1045:1240,y:701,zoom:small?2.05:1.4,rail:true};
   case 'orchard':return {x:worldW*.297,y:worldH*.711,zoom:initialScale};
   case 'lake':return {x:phoneMap()?2070:2010,y:1646,zoom:small?2.25:1.3,walker:{x:1101,y:1124}};
@@ -4121,7 +3903,6 @@ function mountScene(){
   skyHeight()
  }
  drawWalker(traveller);
- railRide.mount();
  clearSightline();
  if(intro&&!where&&!noMotion()){
   depart=setTimeout(()=>{if(!modal.open&&!loc&&!rv&&!trip)moveTo(closestPoint({x:136,y:728}),{introWalk:true})},690)
@@ -4159,12 +3940,11 @@ function walkKey(ev){
  const key=ev.key.toLowerCase();
  if(['+','=','-','0'].includes(key)){ev.preventDefault();zoomBy(key==='0'?'normal':key==='-'?'smaller':'larger');return true}
  if(key==='n'){if(!ev.repeat)setView('names');return true}
- if(key==='escape'&&railRide.leave())return true;
  if(key==='escape'&&standUp())return true;
  if(key==='escape'&&walkFrame){haltWalk();return true}
  const dir=({arrowright:[1,0],d:[1,0],arrowleft:[-1,0],a:[-1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]})[key];
  if(!Array.isArray(dir))return;
- ev.preventDefault();railRide.leave();standUp();
+ ev.preventDefault();standUp();
  if(noMotion()){haltWalk();steer(...dir,13);clearSightline();return true}
  if(ev.repeat||heldKeys.has(key))return true;
  if(heldKeys.size){heldKeys.set(key,dir);return true}
@@ -4318,19 +4098,11 @@ async function save(){
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);close()
 }
 function handle(raw,ev){
- if(raw==='review'||raw.startsWith('review/')){railRide.leave();return openRev(raw)}
+ if(raw==='review'||raw.startsWith('review/'))return openRev(raw);
  if(raw==='rvclear'||raw==='rvhint')return rvReset(raw==='rvclear');
  const [op,v]=raw.split('.'),n=Number(v);
- if(!['railboard','railtravel','railexit','railcancel','railpause','railresume','railtime','smaller','normal','larger','names','scenery','still','full'].includes(op))railRide.leave();
  if(trip&&op!=='back'&&op!=='full'){cancelAnimationFrame(trip);trip=null;go(0,true)}
  switch(op){
- case 'railboard':railRide.board(n);break;
- case 'railtravel':railRide.travel(n);break;
- case 'railexit':railRide.exit();break;
- case 'railcancel':railRide.leave();break;
- case 'railpause':railRide.pause();break;
- case 'railresume':railRide.resume();break;
- case 'railtime':railRide.leave();show('time');break;
  case 'hut':enterHut(n);break;
  case 'hutlist':hutList();break;
  case 'bakery':visitBakery();break;
@@ -4409,7 +4181,7 @@ function initial(raw){
 }
 document.addEventListener('click',ev=>{
  if(ev.target===modal){let r=modal.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)close();return}
- if(ev.target.closest('[data-rail]')){if(railRide.active())railRide.recenter();else handle('stations');return}
+ if(ev.target.closest('[data-rail]')){handle('time');return}
  const b=ev.target.closest('button');if(!b){groundTap(ev);return}
  if(b.dataset.go!=null){route=0;travel(+b.dataset.go)}else if(b.dataset.do)handle(b.dataset.do,ev)
 });
