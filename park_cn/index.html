@@ -3049,7 +3049,7 @@ function readingGarden(){
 }
 function pianoSeat(area){
  const p=gardenSeats.piano,[x,y,w,h]=pianoLayout.hit;
- return `<button type="button" class="garden-seat library-seat piano-seat" id="piano" data-do="piano" aria-pressed="false" aria-label="${p.label}" style="${area(x,y,w,h)}"><svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none"><g transform="translate(${p.x-x} ${p.y-y}) scale(.82)">${pianistHiker()}</g></svg></button>`
+ return `<button type="button" class="garden-seat library-seat piano-seat" id="piano" data-do="piano" aria-pressed="false" aria-label="${p.label}" style="${area(x,y,w,h)}"><svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none"><g transform="translate(${p.x-x+2.45} ${p.y-y+.84}) scale(.75)">${pianistHiker()}</g></svg></button>`
 }
 function pianistHiker(){
  return `<g class="garden-guest pianist" data-avatar="park-hiker" data-pose="piano-seated" shape-rendering="crispEdges">
