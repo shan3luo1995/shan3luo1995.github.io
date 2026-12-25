@@ -125,7 +125,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
  }
  function start(){
   stop();ended=false;cols=0;flag=null;
-  [pairs,sweeper,mining,fish,flowers,paperFlight,chick,fruitCatch][i]();mark()
+  [pairs,sweeper,mining,fish,flowers,paperFlight,bubblePop,fruitCatch][i]();mark()
  }
  root.onclick=e=>{
   const b=e.target.closest('button');
@@ -1019,7 +1019,7 @@ function paperFlight(){
  detach=()=>{document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',keyup);window.removeEventListener('blur',release);document.removeEventListener('visibilitychange',release);field.onpointerdown=field.onpointermove=null;release()};
  update();draw();if(quiet)begin()
 }
-function chick(){
+function bubblePop(){
  const palette=['#ed6d70','#f5c653','#69b9a1','#75a8df','#b28bd0','#f19d58'];
  const colours=choose(3,3,4,5,5),rows=choose(5,6,7,8,9),limit=choose(28,26,24,22,20);
  const active=palette.slice(0,colours),cols=9,R=14,dx=40,dy=31.5,x0=40,y0=25;
