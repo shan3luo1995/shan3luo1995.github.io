@@ -1069,7 +1069,7 @@ function chick(){
   draw();
  }
  function legalFor(i,d){return pieces[i].map((p,j)=>({p,j})).filter(o=>o.p!==57&&(o.p<0?d===6:o.p+d<=57)).map(o=>o.j)}
- function finish(i){winner=i;busy=false;rolled=false;result(i===0?t('You win! All four planes have landed.','恭喜！四架飞机全部到家！'):t(names[i]+' wins this round. Try again!','电脑'+names[i]+'获胜了，再来一局吧！'),true)}
+ function finish(i){winner=i;busy=false;rolled=false;result(i===0?t('You win! All four planes have landed.','恭喜！四架飞机全部到家！'):t(names[i]+' wins this round. Try again!','电脑'+names[i]+'获胜了，再来一局吧！'),i===0)}
  function nextTurn(keep){
   if(pieces[turn].every(p=>p===57)){finish(turn);return}
   rolled=false;legal=[];busy=false;if(!keep)turn=(turn+1)%4;update();
@@ -1081,12 +1081,12 @@ function chick(){
   let captured=false;
   if(p<52){
    const land=(starts[i]+p)%52;
-   if(![0,13,26,39].includes(land))for(let k=0;k<4;k++)if(k!==i)for(let q=0;q<4;q++){const op=pieces[k][q];if(op>=0&&op<52&&(starts[k]+op)%52===land){pieces[k][q]=-1;captured=true}}
+   if(starts.includes(land))for(let k=0;k<4;k++)if(k!==i)for(let q=0;q<4;q++){const op=pieces[k][q];if(op>=0&&op<52&&(starts[k]+op)%52===land){pieces[k][q]=-1;captured=true}}
   }
   const six=dice===6,reached=p===57;dice=0;legal=[];update();
   if(reached&&pieces[i].every(x=>x===57)){finish(i);return}
   setHint(captured?t('Captured an opponent plane!','撞回了对方飞机！'):reached?t('A plane has landed!','有一架飞机到家啦！'):t('Plane moved.','飞机前进了。'));
-  delay(()=>nextTurn(i===0&&six),430);
+  delay(()=>nextTurn(six),430);
  }
  function roll(){
   if(busy||winner>=0||rolled||turn!==0)return;
@@ -1101,8 +1101,8 @@ function chick(){
   const opts=legal.map(j=>{
    const old=pieces[turn][j],p=old<0?0:old+dice;let v=old<0?18:p*.65;
    if(p===57)v+=200;
-   if(p<52){const land=(starts[turn]+p)%52;if(![0,13,26,39].includes(land)){for(let k=0;k<4;k++)if(k!==turn)for(const op of pieces[k])if(op>=0&&op<52&&(starts[k]+op)%52===land)v+=90}else v+=10}
-   if(level>=3&&p>=0&&p<52&&[0,13,26,39].includes((starts[turn]+p)%52))v+=18;
+   if(p<52){const land=(starts[turn]+p)%52;if(starts.includes(land)){for(let k=0;k<4;k++)if(k!==turn)for(const op of pieces[k])if(op>=0&&op<52&&(starts[k]+op)%52===land)v+=90}else v+=10}
+   if(level>=3&&p>=0&&p<52&&starts.includes((starts[turn]+p)%52))v+=18;
    return {j,v:v+rand(level>=4?4:13)}
   }).sort((a,b)=>b.v-a.v);
   move(turn,opts[0].j)
