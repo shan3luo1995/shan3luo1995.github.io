@@ -1780,10 +1780,10 @@ const huts=[
  [2849,840,145,128,2869,959,t('Brook Fishing','溪边钓鱼')],
  [3010,760,169,123,3131,876,t('Park Drive','模拟驾驶')],
  [3544,805,134,111,3584,903,t('Paper Plane','纸飞机')],
- [3334,1032,184,136,3401,1161,t('Chick Walk','小鸡回家')],
+ [3334,1032,184,136,3401,1161,t('Flight Chess','飞行棋')],
  [570,1160,56,45,594,1183,t('Fruit Catch','接水果')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-5a5e15b749c.js';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-flight-chess-20261225.js';
 function hutIcon(i){
  const paths=[
  '<path fill="#fd5541" d="M12 7C-4 0 3 26 12 21c8 5 17-21 0-14Z"/><path fill="#79c942" d="M11 7Q11 0 20 2Q17 9 11 7Z"/><path stroke="white" d="M6 12l1-2"/>',
@@ -1792,7 +1792,7 @@ function hutIcon(i){
  '<path fill="#50bdde" d="M17 10Q9 1 2 12q7 11 15 2l5 3V7Z"/><circle fill="#382519" cx="7" cy="11" r="1"/>',
  '<path fill="#91c8ad" d="M4 10l2-6h12l2 6 2 3v6H2v-6Z"/><path fill="#dcf5f3" d="M7 6h10l1 5H6Z"/><path fill="#394c4c" d="M3 18h4v4H3Zm14 0h4v4h-4Z"/><path fill="#fff6c6" d="M4 13h4v3H4Zm12 0h4v3h-4Z"/><path d="M10 16h4" fill="none"/>',
  '<path fill="#fffdf1" stroke="#375f79" d="M2 3L23 11L4 22L7 12Z"/><path fill="#9cd5ed" stroke="#375f79" d="M7 12L23 11L6 15L4 22Z"/>',
- '<path fill="#ffd448" d="M6 13Q1 1 14 3q7 2 5 9l3-1q0 11-12 10-6-1-4-8Z"/><path fill="#ff8b25" d="M6 9l-5 2 5 2Z"/><circle cx="10" cy="8" r="1"/><path fill="#fff7b9" d="M11 15l6-2q-2 7-6 2Z"/>',
+ '<path fill="#fffdf1" stroke="#375f79" d="M12 1l3 8 8 3v4l-8-2-2 8-3 1 1-9-8 2v-4l8-3Z"/>',
  '<path d="M11 9Q5 7 6 2q6 0 6 6 2-6 7-5-1 5-7 6" fill="#87cf37"/><circle cx="17" cy="11" r="4.5" fill="#ffac0c"/><circle cx="8" cy="10" r="5" fill="#f94932"/><path d="M6 9l1-1" stroke="white"/><path d="M3 15h18l-3 7H6Z" fill="#ea8c26"/><path d="M8 18h8" stroke="#fff0a5"/><rect x="1.5" y="12" width="21" height="4" rx="2" fill="#ffda6a"/>'
  ];
  return `<svg class="hutpic" viewBox="0 0 24 24" aria-hidden="true" stroke="#633514" stroke-width="1.45" stroke-linejoin="round">${paths[i]}</svg>`
