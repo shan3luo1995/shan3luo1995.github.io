@@ -1012,224 +1012,26 @@ function paperFlight(){
  detach=()=>{document.removeEventListener('keydown',keydown);document.removeEventListener('keyup',keyup);window.removeEventListener('blur',release);document.removeEventListener('visibilitychange',release);field.onpointerdown=field.onpointermove=null;release()};
  update();draw();if(quiet)begin()
 }
-function petEngine(){
- const kinds=[
-  {id:'chick',face:'🐥',en:'Chick',zh:'小鸡',atk:2,hp:3,skill:['Start: boost the pet behind by +1 attack per star.','开战时：身后伙伴每星获得 1 点攻击。'],color:'#ffdf83'},
-  {id:'bear',face:'🐻',en:'Bear',zh:'小熊',atk:2,hp:6,skill:['First hit: block 2 damage per star.','首次受击：每星抵挡 2 点伤害。'],color:'#dfb98c'},
-  {id:'rabbit',face:'🐰',en:'Rabbit',zh:'小兔',atk:3,hp:4,skill:['After surviving its first hit, heal 2 HP per star.','首次受击后若存活，每星回复 2 点生命。'],color:'#f2c9dc'},
-  {id:'cat',face:'🐱',en:'Cat',zh:'小猫',atk:4,hp:2,skill:['First attack: +2 damage per star.','首次攻击：每星额外造成 2 点伤害。'],color:'#f5ce9b'},
-  {id:'turtle',face:'🐢',en:'Turtle',zh:'小龟',atk:2,hp:5,skill:['Faint: give the first surviving ally a shield of 2 per star.','倒下时：给最前方存活伙伴每星 2 点护盾。'],color:'#a7d69e'},
-  {id:'hedgehog',face:'🦔',en:'Hedgehog',zh:'刺猬',atk:3,hp:3,skill:['Faint: deal 2 damage per star to the enemy front.','倒下时：对敌方前排每星造成 2 点伤害。'],color:'#e8c2a1'},
-  {id:'fox',face:'🦊',en:'Fox',zh:'狐狸',atk:3,hp:3,skill:['Attack: also hit the second enemy for 1 damage per star.','攻击时：额外对第二位敌人每星造成 1 点伤害。'],color:'#f8b77e'},
-  {id:'dog',face:'🐶',en:'Dog',zh:'小狗',atk:2,hp:4,skill:['Whenever an ally faints, gain +1 attack per star.','伙伴倒下时：每星增加 1 点攻击。'],color:'#ead4b2'}
- ];
- const spec=id=>kinds.find(k=>k.id===id);
- const stars=c=>c>=6?3:c>=3?2:1;
- function unit(id,copies=1,bonus=0){return {id,copies,bonus}}
- function stats(u){
-  const k=spec(u.id),s=stars(u.copies),extra=u.copies-1+(s-1);
-  return {atk:k.atk+extra+(u.bonus||0),hp:k.hp+extra+(u.bonus||0),star:s}
- }
- function buy(team,id,coins){
-  if(!spec(id)||coins<3)return {ok:false,reason:'coins'};
-  let index=team.findIndex(u=>u&&u.id===id&&u.copies<6);
-  if(index<0)index=team.indexOf(null);
-  if(index<0)return {ok:false,reason:'space'};
-  const out=team.slice(),old=out[index];out[index]=old?{...old,copies:old.copies+1}:unit(id);
-  return {ok:true,team:out,coins:coins-3,index,up:!!old&&stars(old.copies)!==stars(out[index].copies)}
- }
- function start(teams){
-  const sides=teams.map((team,s)=>team.filter(Boolean).map((u,j)=>{
-   const k=stats(u);return {...u,key:s+'-'+j,atk:k.atk,hp:k.hp,max:k.hp,star:k.star,shield:u.id==='bear'?2*k.star:0,first:true,healed:false}
-  }));
-  for(const side of sides)side.forEach((u,j)=>{if(u.id==='chick'&&side[j+1])side[j+1].atk+=u.star});
-  return sides
- }
- function damage(u,d){if(!u)return;const blocked=Math.min(u.shield,d);u.shield-=blocked;u.hp-=d-blocked}
- function step(sides){
-  let [a,b]=sides;
-  if(!a.length||!b.length)return {sides,done:true,winner:a.length?0:b.length?1:-1};
-  const x=a[0],y=b[0],events=[];
-  const attack=u=>u.atk+(u.id==='cat'&&u.first?2*u.star:0);
-  const ax=attack(x),ay=attack(y);
-  damage(y,ax);damage(x,ay);
-  if(x.id==='fox')damage(b[1],x.star);
-  if(y.id==='fox')damage(a[1],y.star);
-  x.first=y.first=false;
-  for(const u of [x,y])if(u.id==='rabbit'&&u.hp>0&&!u.healed){u.hp=Math.min(u.max,u.hp+2*u.star);u.healed=true;events.push({type:'heal',id:u.id})}
-  while(a.some(u=>u.hp<=0)||b.some(u=>u.hp<=0)){
-   const da=a.filter(u=>u.hp<=0),db=b.filter(u=>u.hp<=0);
-   a=a.filter(u=>u.hp>0);b=b.filter(u=>u.hp>0);
-   for(const [dead,alive] of [[da,a],[db,b]]){
-    if(dead.length)for(const u of alive)if(u.id==='dog')u.atk+=dead.length*u.star;
-    for(const u of dead){events.push({type:'faint',id:u.id});if(u.id==='turtle'&&alive[0])alive[0].shield+=2*u.star}
-   }
-   for(const u of da)if(u.id==='hedgehog')damage(b[0],2*u.star);
-   for(const u of db)if(u.id==='hedgehog')damage(a[0],2*u.star);
-  }
-  return {sides:[a,b],done:!a.length||!b.length,winner:!a.length&&!b.length?-1:!b.length?0:!a.length?1:null,events,attack:[ax,ay]}
- }
- return {kinds,spec,stars,unit,stats,buy,start,step}
-}
-
+// Only the pet cottage needs the meadow, sprites and battle rules.
+let meadowMount;
 function petChess(){
- const E=petEngine(),K=E.kinds;
- const name=id=>{const p=E.spec(id);return t(p.en,p.zh)};
- const text=(en,zh)=>t(en,zh);
- let team=Array(5).fill(null),shop=[],enemy=[],coins=10,round=1,wins=0,hearts=3,selected=-1,phase='prep',sides=null,log='',speed=1,flash=false;
- const bestKey='park.hut.petChess.best.v1.'+level;
- let best=0;try{best=Number(localStorage.getItem(bestKey))||0}catch{}
- function roll(){shop=shuffle(K.slice()).slice(0,4).map(p=>p.id)}
- function makeEnemy(){
-  // A visible opponent for each round; the first two levels are gentle.
-  const count=Math.min(5,2+Math.floor((round+level)/2));
-  const pool=shuffle(K.slice()),extra=Math.max(0,round+level-4);
-  enemy=Array.from({length:count},(_,j)=>{
-   const copies=(level>=3&&round>=2&&j===0)?Math.min(6,2+Math.floor((round+level)/2)):1;
-   return E.unit(pool[j].id,copies,Math.floor(extra/3))
-  });
- }
- function petCard(u,where,j){
-  if(!u)return `<button type="button" class="pc-slot pc-empty ${selected===j&&where==='team'?'pc-selected':''}" data-act="team:${j}" aria-label="${t('Empty position','空位')} ${j+1}"><span>+</span><small>${j+1}</small></button>`;
-  const k=E.spec(u.id),st=E.stats(u),fight=where==='fight',a=fight?u.atk:st.atk,h=fight?Math.max(0,u.hp):st.hp,sh=fight?u.shield:0;
-  const action=where==='team'?'team:'+j:where==='shop'?'buy:'+j:'';
-  const tag=action?'button':'div',attrs=action?`type="button" data-act="${action}"`:'';
-  const desc=name(u.id)+' · '+t(k.skill[0],k.skill[1]);
-  const sel=where==='team'&&selected===j?' pc-selected':'';
-  return `<${tag} ${attrs} class="pc-slot pc-${where}${sel}" style="--pet:${k.color}" title="${desc}" ${action?`aria-label="${desc}"`:''}>
-   <span class="pc-stars">${'★'.repeat(st.star)}</span><span class="pc-face">${k.face}</span><span class="pc-name">${name(u.id)}</span>
-   <span class="pc-stats"><b class="pc-atk">⚔ ${a}</b><b class="pc-hp">♥ ${h}</b></span>
-   ${where==='shop'?'<span class="pc-cost">● 3</span>':where==='team'?`<span class="pc-copies">${u.copies}/6</span>`:sh?`<span class="pc-shield">🛡 ${sh}</span>`:''}
-   </${tag}>`
- }
- function rowPets(arr,where){
-  return arr.map((u,j)=>petCard(u,where,j)).join('')
- }
- function display(){
-  score('● '+coins+' · ♥ '+hearts+' · ★ '+wins+'/3');
-  const p=$('#pc-content');if(!p)return;
-  const active=phase==='battle',over=phase==='over';
-  const battleView=phase!=='prep'&&sides;
-  const own=battleView?sides[0]:team;
-  const rival=battleView?sides[1]:enemy;
-  const picked=selected>=0?team[selected]:null;
-  const prompt=phase==='prep'?(picked?t(E.spec(picked.id).skill[0],E.spec(picked.id).skill[1]):t('Buy pets, then tap two team positions to swap.','购买萌宠，点击两个队伍位置交换站位。')):log;
-  p.innerHTML=`<div class="pc-top"><strong>${t('Round','回合')} ${round}</strong><span>${t('Best','最佳')} ★ ${best}/3</span></div>
-   <div class="pc-heading"><span>${t('Rival team','对手阵容')}</span><small>${t('Front →','前排在左')}</small></div>
-   <div class="pc-row pc-rival ${active&&flash?'pc-lunge':''}">${rowPets(rival,battleView?'fight':'rival')}${!rival.length?'<span class="pc-blank">✦</span>':''}</div>
-   <div class="pc-arena">${active?'⚔':over?'🏆':'🌿'} <span>${active?t('Automatic battle','自动战斗'):over?log:t('Garden arena','花园竞技场')}</span></div>
-   <div class="pc-heading"><span>${t('Your team','我的队伍')}</span><small>${t('Front →','前排在左')}</small></div>
-   <div class="pc-row pc-own ${active&&flash?'pc-lunge':''}">${rowPets(own,battleView?'fight':'team')}${!own.length?'<span class="pc-blank">✦</span>':''}</div>
-   ${phase==='prep'?`<div class="pc-heading"><span>${t('Pet shop','萌宠商店')}</span><small>${t('3 coins each · 3 / 6 copies to upgrade','每只 3 金币 · 3 / 6 只升星')}</small></div><div class="pc-row pc-shop">${shop.map((id,j)=>id?petCard(E.unit(id),'shop',j):'<div class="pc-slot pc-sold">✓<small>'+t('Sold','已售')+'</small></div>').join('')}</div>`:''}
-   <div class="pc-note" aria-live="polite">${prompt}</div>
-   ${phase==='prep'?`<details class="pc-guide"><summary>${t('Pet skills & rules','萌宠技能与规则')}</summary><div>${t('Buy identical pets to strengthen them; 3 copies earn two stars, 6 copies earn three stars. Win 3 battles before losing 3 hearts. Unspent coins carry over, up to 15 after the next round starts.','购买同种萌宠提升属性，3 只升二星、6 只升三星。先赢三场即通关；失去三颗爱心则结束。未花完的金币保留到下一回合，回合开始时上限 15。')}</div>${K.map(k=>`<p>${k.face} <b>${name(k.id)}</b> · ${t(k.skill[0],k.skill[1])}</p>`).join('')}</details>`:''}
-   ${phase==='prep'?`<div class="pc-controls">${act('roll',t('Refresh · 1 coin','刷新 · 1 金币'))}${act('sell',t('Sell selected','出售选中'))}${act('battle',t('Battle!','开始战斗！'),'gmain')}</div>`:active?`<div class="pc-controls">${act('speed',speed===1?t('Speed ×2','加速 ×2'):t('Speed ×1','恢复 ×1'))}${act('skip',t('Finish battle','直接看结果'))}</div>`:''}`;
-  if(phase==='prep'){
-   const buyButtons=$$('[data-act^="buy:"]');
-   for(const b of buyButtons){const id=shop[+b.dataset.act.split(':')[1]];b.disabled=coins<3||(!team.includes(null)&&!team.some(u=>u&&u.id===id&&u.copies<6))}
-   const sell=$('[data-act="sell"]'),rollBtn=$('[data-act="roll"]'),fightBtn=$('[data-act="battle"]');
-   sell.disabled=!picked;rollBtn.disabled=coins<1;fightBtn.disabled=!team.some(Boolean)
+  const view=level;
+  let live=true;
+  detach=()=>{live=false};
+  function ready(mount){
+    if(!live||!root.isConnected||view!==level)return;
+    onAction=mount({root,t,level:view,quiet,act,board,result,delay,stopTimers:()=>{
+      queue.forEach(clearTimeout);queue.clear()
+    }});
+    mark()
   }
- }
- function storeBest(){if(wins>best){best=wins;try{localStorage.setItem(bestKey,String(best))}catch{}}}
- function finish(winner){
-  if(phase!=='battle')return;
-  flash=false;
-  if(winner===0){wins++;log=t('Victory!','获胜啦！')}else if(winner===1){hearts--;log=t('The rival wins. One heart lost.','对手获胜，失去一颗爱心。')}else{hearts--;log=t('Draw. One heart lost.','平局，失去一颗爱心。')}
-  storeBest();
-  if(wins===3||hearts===0){
-   phase='over';display();
-   result(wins===3?t('Garden champion! Three victories!','花园冠军！赢得三场胜利！'):t('Good try! Try a different team.','再试一次，换个阵容吧！'),wins===3);
-  }else{
-   phase='between';display();
-   const p=$('#pc-content');
-   p.insertAdjacentHTML('beforeend',`<div class="pc-controls">${act('continue',t('Next round · +7 coins','下一回合 · +7 金币'),'gmain')}</div>`);
-   hint(log)
-  }
- }
- function advance(){
-  if(phase!=='battle'||ended)return;
-  flash=!quiet;display();
-  delay(()=>{
-  if(phase!=='battle'||ended)return;
-  const r=E.step(sides);sides=r.sides;
-  log=t('Exchange: ','交锋：')+(r.attack?r.attack[0]+' ⚔ '+r.attack[1]:'');
-  if(r.events?.length){
-   const e=r.events[r.events.length-1];log+=' · '+name(e.id)+(e.type==='heal'?t(' healed','回血'):t(' fainted','倒下'))
-  }
-  flash=false;display();
-  if(r.done){finish(r.winner);return}
-  delay(advance,quiet?55:speed===2?170:460)
-  },quiet?0:speed===2?100:180)
- }
- const style=`<style>
- #cabinplay .game6{background:linear-gradient(135deg,#e0efc7,#fdf3c8);border-color:#678253;padding:8px;box-shadow:0 2px #a5b783;max-width:none}
- #pc-content{color:#415333;min-width:0}
- #pc-content .pc-top,#pc-content .pc-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
- #pc-content .pc-top{font-size:13px;color:#526b39;margin:0 2px 5px}
- #pc-content .pc-heading{margin:5px 1px 4px;font-size:12px}
- #pc-content .pc-heading span{font-weight:800}
- #pc-content .pc-heading small{font-size:10px;font-weight:600;color:#65704c;text-align:right}
- #pc-content .pc-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
- #pc-content .pc-shop{grid-template-columns:repeat(4,minmax(0,1fr))}
- #pc-content .pc-slot{position:relative;min-width:0;min-height:77px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;border:1.5px solid #95a879;background:linear-gradient(145deg,#fffefa,var(--pet,#eaf1d8));padding:9px 2px 4px;box-shadow:0 2px 0 #8da16a;color:#3f4932;overflow:hidden;font:inherit}
- #pc-content button.pc-slot:not(:disabled):hover{filter:brightness(1.05);transform:translateY(-1px)}
- #pc-content button.pc-slot:disabled{opacity:.54;cursor:default}
- #pc-content .pc-face{font-size:clamp(24px,6vw,36px);line-height:1.05;filter:drop-shadow(0 2px 1px #6d553a30)}
- #pc-content .pc-name{font-size:clamp(9px,2.3vw,12px);font-weight:800;white-space:nowrap}
- #pc-content .pc-stars{position:absolute;left:4px;top:1px;color:#ac6a14;font-size:10px;line-height:1}
- #pc-content .pc-stats{display:flex;justify-content:center;gap:3px;width:100%;font-size:10px;font-variant-numeric:tabular-nums}
- #pc-content .pc-stats b{padding:1px 3px;background:#fffaf0bd;border-radius:5px;white-space:nowrap}
- #pc-content .pc-atk{color:#9a5b18}#pc-content .pc-hp{color:#b24255}
- #pc-content .pc-copies,#pc-content .pc-cost,#pc-content .pc-shield{font-size:9px;line-height:1;color:#785120;font-weight:800}
- #pc-content .pc-empty,#pc-content .pc-sold{background:#eef3d5aa;border:1.5px dashed #a2b781;color:#8caa6b;box-shadow:none}
- #pc-content .pc-empty span,#pc-content .pc-sold{font-size:23px}#pc-content .pc-empty small,#pc-content .pc-sold small{font-size:11px}
- #pc-content .pc-selected{outline:3px solid #d89232;outline-offset:-3px;box-shadow:0 2px #bc8526}
- #pc-content .pc-rival .pc-slot{border-color:#c7a283;box-shadow:0 2px #b69675}
- #pc-content .pc-arena{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px;margin-top:5px;color:#537549;font-size:12px;border-radius:7px;background:#91b16a30}
- #pc-content .pc-note{font-size:11px;min-height:2.6em;padding:5px 3px 2px;color:#526140}
- #pc-content .pc-guide{font-size:11px;color:#526140;margin:1px 3px 5px}#pc-content .pc-guide summary{cursor:pointer;font-weight:700}#pc-content .pc-guide p{margin:4px 0}#pc-content .pc-guide>div{padding-top:5px}
- #pc-content .pc-controls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:3px 0 1px}
- #pc-content .pc-controls button{flex:1;min-width:0;min-height:34px;padding:5px 6px;border:1.5px solid #a4a06c;background:#fff6d3;color:#6a512d;font-size:11px;box-shadow:0 2px #a8a36b}
- #pc-content .pc-controls button.gmain{background:#327455;color:#fffbe8;border-color:#24583e;box-shadow:0 2px #22513a}
- #pc-content .pc-controls button:disabled{opacity:.45;cursor:default}
- #pc-content .pc-blank{grid-column:1/-1;text-align:center;min-height:75px;display:grid;place-items:center;color:#8aa371;font-size:26px}
- #pc-content .pc-lunge .pc-slot:first-child .pc-face{animation:pc-lunge .22s ease-out}
- @keyframes pc-lunge{50%{transform:scale(1.22) translateY(-3px)}}
- @media(max-width:390px){#cabinplay .game6{padding:5px}#pc-content .pc-row{gap:3px}#pc-content .pc-slot{min-height:67px;padding-top:8px}#pc-content .pc-stats{gap:1px;font-size:9px}#pc-content .pc-stats b{padding:1px 2px}#pc-content .pc-heading small{font-size:9px}}
- @media(max-height:650px){#pc-content .pc-slot{min-height:61px;padding-top:7px}#pc-content .pc-face{font-size:25px}#pc-content .pc-note{min-height:1.8em}}
- </style>`;
- roll();makeEnemy();
- board(t('Build a team and win three battles.','搭配萌宠阵容，赢下三场战斗。'),'● 10 · ♥ 3 · ★ 0/3',style+'<div id="pc-content"></div>');
- onAction=action=>{
-  if(typeof action!=='string')return;
-  if(phase==='prep'){
-   const [op,val]=action.split(':'),j=Number(val);
-   if(op==='buy'&&shop[j]){
-    const r=E.buy(team,shop[j],coins);if(!r.ok)return;
-    const id=shop[j];team=r.team;coins=r.coins;shop[j]=null;selected=r.index;
-    hint(r.up?name(id)+t(' upgraded!','升星啦！'):name(id)+t(' joined your team.','加入了队伍。'));display()
-   }else if(op==='team'&&Number.isInteger(j)&&j>=0&&j<5){
-    if(selected<0){if(team[j])selected=j}else if(selected===j){selected=-1}else{[team[selected],team[j]]=[team[j],team[selected]];selected=-1}
-    display()
-   }else if(op==='roll'&&coins>0){coins--;roll();display()}
-   else if(op==='sell'&&selected>=0&&team[selected]){coins+=E.stars(team[selected].copies);team[selected]=null;selected=-1;display()}
-   else if(op==='battle'&&team.some(Boolean)){
-    selected=-1;phase='battle';sides=E.start([team,enemy]);log=t('The battle begins!','战斗开始！');display();hint(log);
-    delay(advance,quiet?50:500)
-   }
-  }else if(phase==='battle'){
-   if(action==='speed'){speed=speed===1?2:1;display()}
-   else if(action==='skip'){
-    queue.forEach(clearTimeout);queue.clear();
-    let r;for(let k=0;k<200;k++){r=E.step(sides);sides=r.sides;if(r.done)break}
-    finish(r?.done?r.winner:-1)
-   }
-  }else if(phase==='between'&&action==='continue'){
-   round++;coins=Math.min(15,coins+7);selected=-1;phase='prep';roll();makeEnemy();hint(t('New round! Improve your team.','新回合！升级你的队伍。'));display()
-  }
- };
- display()
+  if(meadowMount)return ready(meadowMount);
+  root.textContent=t('Opening the meadow…','正在进入草地…');
+  import('./pet-meadow-26x.js').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
+    if(!live)return;
+    console.error(err);
+    root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
+  })
 }
 
  start();
