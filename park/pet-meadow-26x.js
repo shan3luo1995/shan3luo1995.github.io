@@ -164,7 +164,7 @@ function stepBattle(b){
  const tick=++b.tick;
  b.events=[];
  const add=(kind,data)=>{b.events.push({kind,tick,...data})};
- const effect=(kind,p,to,n=0,side=0)=>{if(b.effects.length<100)b.effects.push({kind,p,to,n,side,tick})};
+ const effect=(kind,p,to,n=0,side=0,u,v)=>{if(b.effects.length<100)b.effects.push({kind,p,to,n,side,tick,u,v})};
  b.effects=b.effects.filter(e=>tick-e.tick<8);
  function heal(u,n){
   const gain=Math.min(u.max-u.hp,Math.round(n));
@@ -175,8 +175,8 @@ function stepBattle(b){
   if(v.side&&b.ward){effect('barrier',u.p,v.p,0,u.side);return}
   const loss=Math.max(1,Math.round(n*(1-v.armor))),block=Math.min(loss,v.shield);
   v.shield-=block;const dealt=Math.min(v.hp,loss-block);
-  v.hp-=dealt;u.damage+=dealt;v.hitAt=tick;
-  effect(kind,u.p,v.p,crit?-dealt:dealt,u.side);
+  v.hp-=dealt;u.damage+=dealt;v.hitAt=tick;v.hitFrom=u.p;
+  effect(kind,u.p,v.p,crit?-dealt:dealt,u.side,u,v);
   if(!v.hp){v.out=tick;effect('out',v.p,v.p,0,v.side)}
  }
  function openGate(){
@@ -244,7 +244,7 @@ function stepBattle(b){
   }
   if(tick<u.attackAt||dist(v.p,u.p)>u.range)continue;
   u.attackAt=tick+Math.round(u.period*(slow?1.55:1));
-  u.hits++;u.fired=tick;u.target=v.p;
+  u.hits++;u.fired=tick;
   const skill=u.hits%3===0;
   if(skill){
    add('skill',{id:u.id,s:u.side,p:u.p});
@@ -263,6 +263,7 @@ function stepBattle(b){
     hurt(u,v,pow*1.9,'star',true)
    }
   }
+  u.target=v.p;u.foeId=v.id;
   hurt(u,v,u.atk,u.range>1?'arrow':'hit');
   if(u.leech)heal(u,u.leech)
  }
@@ -728,8 +729,12 @@ function terrainImage(index){
 
 // Reuse the common orchard canvas. Only the moving actors and effects are drawn live.
 const cx=p=>26+36*col(p),cy=p=>66+36*row(p);
-function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,tr,reduced,index=0}){
- c.setTransform(2,0,0,2,0,0);
+function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,tr,reduced,index=0,camera,watch}){
+ const battle=!!b&&!lit;
+ if(battle){
+  const z=2*camera.z;
+  c.setTransform(z,0,0,z,-camera.x*z,-camera.y*z)
+ }else c.setTransform(2,0,0,2,0,0);
  c.imageSmoothingEnabled=false;c.drawImage(terrainImage(index),0,0);
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const disc=(x,y,r,color,ratio=1)=>{
@@ -773,81 +778,149 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   }
  }
  if(aim!=null)cell(aim,'#ffed8e55','#fff8d0');
+ // Keep the health bars steady, even during hops and dashes.
  const tick=b?b.tick+frame:0;
  if(b?.ward)box(8,49,432,214,'#9188ce28');
  for(const u of units){
   if(u.hp<=0)continue;
-  const dt=tick-u.walkAt,r=(!b||reduced)?1:Math.min(1,dt/2.75);
-  let x=cx(u.p),y=cy(u.p);
+  const dt=tick-u.walkAt,r=!battle||reduced?1:Math.min(1,dt/2.8);
+  u.sx=cx(u.p);u.sy=cy(u.p);
   if(r<1){
-   x+=(cx(u.from)-x)*(1-r);y+=(cy(u.from)-y)*(1-r);
-   y-=Math.sin(r*Math.PI)*4
+   u.sx+=(cx(u.from)-u.sx)*(1-r);u.sy+=(cy(u.from)-u.sy)*(1-r)
   }
-  const hit=b&&!reduced&&tick-u.hitAt<1.8;
-  if(b&&!reduced&&tick-u.fired<2){
-   const a=Math.sin(Math.PI*(tick-u.fired)/2);
-   x+=Math.sign(cx(u.target)-x)*a*4;y+=Math.sign(cy(u.target)-y)*a*4
-  }
-  const hue=u.side?'#d3473a':'#13785c';
+  u.hop=Math.sin(Math.PI*r);
+ }
+ const lead=watch?.attacker,enemy=watch?.target;
+ const pointing=lead&&enemy&&lead.hp&&enemy.hp&&(watch.pinned||tick-lead.fired<6);
+ if(pointing){
+  const ax=lead.sx,ay=lead.sy,dx=enemy.sx,dy=enemy.sy;
+  const stroke=lead.side?'#d94b2a':'#116f96';
+  // A single link under the pieces avoids a web of paths during 9v9.
+  line(ax,ay,dx,dy,'#fff9d4',4);line(ax,ay,dx,dy,stroke,2)
+ }
+ for(const u of units){
+  if(!u.hp)continue;
+  const x=u.sx,y=u.sy,stun=battle&&u.stun>tick;
+  const dx=cx(u.target)-x,dy=cy(u.target)-y;
+  const swing=battle&&!reduced&&tick-u.fired<3.6&&!stun;
+  const hit=battle&&!reduced&&tick-u.hitAt<2.8;
+  const hue=u.side?'#be3e2b':'#097062';
   if(!b&&focus?.p===u.p)cell(u.p,'#fff2b0a1','#fef8d0',3);
-  if(!b||lit){
-   disc(x,y+12,17,'#27442d70',.34);disc(x,y+11,16,hue,.29);
-   disc(x,y+10,13,u.side?'#ffa783':'#95f7ba',.25)
-  }else disc(x,y+12,15,'#22391f65',.28);
-  if(b&&u.stun>tick)disc(x,y,17,'#9ff9ffcc');
+  disc(x,y+12,16,'#27442d70',.34);disc(x,y+11,15,hue,.29);
+  disc(x,y+10,12,u.side?'#ffa783':'#95f7ba',.25);
+  if(stun)disc(x,y,17,'#9ff9ffcc');
   if(u.shield>0)ring(x,y,16,'#a5edff',2.5);
   if(b?.ward&&u.side)ring(x,y,17,'#9772dc',1.7);
-  if(hit)c.globalAlpha=.77;
-  pet(u.id,x,y+1,b?29:31,hit?.12:0);c.globalAlpha=1;
-  box(x-15,y-18,30,5,'#473432');box(x-14,y-17,28,3,'#854c41');
-  box(x-14,y-17,28*u.hp/u.max,3,u.side?'#ff7764':'#50f5ad');
+  let px=x,py=y+1-u.hop*6,tilt=u.hop*Math.sign(col(u.p)-col(u.from??u.p))*.17;
+  if(swing){
+   const t=(tick-u.fired)/3.6;
+   const push=t<.2?-2*Math.sin(t*15.7):Math.sin((t-.2)*3.93)*(u.range>1?4:8);
+   const len=Math.hypot(dx,dy)||1;
+   px+=dx/len*push;py+=dy/len*push-Math.max(0,push)*.29;
+   tilt+=(dx===0?(u.side?1:-1):Math.sign(dx))*push*.028
+  }
+  if(hit){
+   const bounce=Math.sin((tick-u.hitAt)*1.12);
+   const sx=x-cx(u.hitFrom),sy=y-cy(u.hitFrom),mag=Math.hypot(sx,sy)||1;
+   px+=sx/mag*bounce*4;py+=sy/mag*bounce*4;
+   tilt+=Math.sign(sx||1)*bounce*.16
+  }
+  if(u===lead){
+   ring(x,y,17,'#fffcce',2.5);
+   if(watch.pinned)text('▼',x,y-20,10,'#fffabc','#81511a')
+  }
+  u.px=px;u.py=py;
+  pet(u.id,px,py,battle?32:31,tilt);
+  box(x-15,y-18,30,5,'#473432');box(x-14,y-17,28,3,'#774333');
+  box(x-14,y-17,28*u.hp/u.max,3,u.side?'#ff6752':'#23e8a9');
   box(x-14,y-17,28*u.hp/u.max,1,u.side?'#ffb078':'#a0ffb3');
   if(u.shield)box(x-14,y-13,28*Math.min(1,u.shield/u.max),2,'#48beff');
-  if(u.star>1)text('★'.repeat(u.star),x+9,y-7,8,'#fff395','#82541b');
+  if(u.star>1&&!battle)text('★'.repeat(u.star),x+9,y-7,8,'#fff395','#82541b');
   if(u.equipped)star(x-12,y+10,4);
   if(!b&&focus?.p===u.p)text('▼',x,y-25,13,'#fffeb2','#b36818')
  }
- if(b){
-  const floated=new Set();
-  for(const e of lit?[]:b.effects){
-   const t=(tick-e.tick)/8;
+ if(battle){
+  const floated=new Set(),swings=new Set(),busy=units.length>10;
+  for(let k=b.effects.length-1;k>=0;k--){
+   const e=b.effects[k],t=(tick-e.tick)/8;
    if(t>=1||t<0)continue;
-   const x=cx(e.to),y=cy(e.to),a=cx(e.p),d=cy(e.p),r=Math.min(1,t*2.4);
-   const color=e.side?'#ff8a50':'#fffe9d';
-   c.globalAlpha=reduced?.85:Math.min(1,(1-t)*2);
+   const to=e.v?.hp?e.v:null,from=e.u?.hp?e.u:null;
+   const x=to?to.sx:cx(e.to),y=to?to.sy:cy(e.to),a=from?from.sx:cx(e.p),d=from?from.sy:cy(e.p);
+   const r=Math.min(1,t*2.5);
+   const color=e.side?'#f15b27':'#047eb5',shine=e.side?'#ffe3a7':'#d6feff';
+   const chosen=e.u===lead&&lead!=null;
+   c.globalAlpha=Math.min(1,(1-t)*1.6)*(busy&&!chosen?(watch.pinned?.57:.79):1);
    if(e.kind==='arrow'||e.kind==='orb'||e.kind==='leaf'){
-    const dx=a+(x-a)*r,dy=d+(y-d)*r;
-    const tone=e.kind==='leaf'?'#36e991':e.kind==='orb'?'#a669ed':color;
+    const dx=a+(x-a)*r,dy=d+(y-d)*r-(reduced?0:Math.sin(Math.PI*r)*7);
+    const tone=e.kind==='leaf'?'#369952':e.kind==='orb'?'#a669ed':color;
     if(r<1&&!reduced){
-     line(dx,dy,dx+(a-x)*.17,dy+(d-y)*.17,tone,3);
-     disc(dx,dy,4,tone);disc(dx,dy,2,'white')
-    }else if(e.kind==='orb')ring(x,y,8+r*12,'#fdb9fe',3)
+     const len=Math.hypot(a-x,d-y)||1,tail=Math.min(16,len*r);
+     const tx=dx+(a-x)/len*tail,ty=dy+(d-y)/len*tail;
+     line(dx,dy,tx,ty,tone,4);line(dx,dy,tx,ty,shine,1.7);
+     disc(dx,dy,3.8,tone);disc(dx,dy,2.1,'#fffdeb')
+    }else if(e.kind==='orb')ring(x,y,10+t*10,'#fdb9fe',2);
+    else if(t<.58)star(x,y,5,shine)
    }else if(e.kind==='bolt'){
     const mid=(a+x)/2+9,midY=(d+y)/2;
-    for(const [col,k] of [['#9861ff',5],['#fffad8',2]]){
+    for(const [col,k] of [['#9861ff',4],['#fffad8',2]]){
      line(a,d,mid,midY,col,k);line(mid,midY,mid-18,midY+6,col,k);line(mid-18,midY+6,x,y,col,k)
     }
    }else if(e.kind==='slash'||e.kind==='hit'){
-    const m=e.kind==='hit'?8:18;
-    line(x-m,y+m*.7,x+m,y-m*.7,'#f46b45',6);line(x-m,y+m*.7,x+m,y-m*.7,'#fff3ac',3);
-    if(m>10)line(x-m,y-m,x+m,y+m,'#fff7ce',4)
-   }else if(e.kind==='shield'||e.kind==='barrier')ring(x,y,12+r*9,e.kind==='shield'?'#cefcff':'#a584ff',3);
+    if(t<.47&&!swings.has(e.to)){
+     swings.add(e.to);
+     const dir=Math.atan2(y-d,x-a),wide=e.kind==='slash',reach=wide?14:11;
+     const sweep=reduced?1:Math.min(1,t*3.7);
+     for(const [ink,w] of [[color,wide?5:4],[shine,2]]){
+      c.beginPath();c.strokeStyle=ink;c.lineWidth=w;
+      c.arc(x,y,reach,dir+2.2,dir+2.2+sweep*1.95);c.stroke()
+     }
+     star(x-Math.cos(dir)*reach,y-Math.sin(dir)*reach,4+3*sweep,shine)
+    }
+   }else if(e.kind==='shield'||e.kind==='barrier')ring(x,y,12+r*7,e.kind==='shield'?'#cefcff':'#a584ff',2);
    else if(e.kind==='heal'||e.kind==='petals'){
     box(x-2,y-13,5,18,'#e1ffbc');box(x-9,y-6,19,5,'#e1ffbc');ring(x,y,20*r,'#ffafc9')
    }else if(e.kind==='frost'){
-    for(let q=0;q<3;q++){let w=Math.cos(q*1.047)*18,h=Math.sin(q*1.047)*18;line(x+w,y+h,x-w,y-h,'#f5ffff',3)}
-   }else star(x,y,12*r);
-   if(e.n&&r>=.8&&!floated.has(e.to)){
+    for(let q=0;q<3;q++){let w=Math.cos(q*1.047)*16,h=Math.sin(q*1.047)*16;line(x+w,y+h,x-w,y-h,'#f5ffff',2)}
+   }else star(x,y,10*r);
+   if(e.n&&r>=.8&&!floated.has(e.to)&&(!busy||chosen||e.v===lead||e.n<0||e.kind==='heal')){
     floated.add(e.to);
-    text((e.kind==='heal'?'+':'−')+Math.abs(e.n),x,y-(reduced?18:t*23),e.n<0?16:12,e.kind==='heal'?'#93ffbd':e.n<0?'#ffe369':'#fff','#6e3335')
+    text((e.kind==='heal'?'+':'−')+Math.abs(e.n),x,y-(reduced?19:13+t*11),e.n<0?13:11,e.kind==='heal'?'#93ffbd':e.n<0?'#ffe369':'#fff','#6e3335')
    }
   }
-  c.globalAlpha=1
+  c.globalAlpha=1;
+  if(pointing){
+   const a=lead.sx,d=lead.sy,x=enemy.sx,y=enemy.sy;
+   const angle=Math.atan2(y-d,x-a);
+   const stroke=lead.side?'#d04325':'#116a9b';
+   // Bracket the target so adjacent pieces are easy to distinguish.
+   for(const i of [-1,1])for(const j of [-1,1]){
+    const left=x+16*i,top=y+14*j;
+    for(const [color,w] of [['#fff8cf',3.8],[stroke,1.9]]){
+     line(left,top,left-i*5,top,color,w);line(left,top,left,top-j*5,color,w)
+    }
+   }
+   c.save();c.translate(x,y);c.rotate(angle);
+   c.fillStyle=stroke;c.strokeStyle='#fff8cf';c.lineWidth=1.6;
+   c.beginPath();c.moveTo(-10,0);c.lineTo(-21,-6);c.lineTo(-19,0);c.lineTo(-21,6);c.closePath();c.fill();c.stroke();c.restore()
+  }
+  // Cut-ins stay screen sized. Project their endpoints through the field camera.
+  c.setTransform(2,0,0,2,0,-84)
  }
+ const screenX=p=>camera?(cx(p)-camera.x)*camera.z:cx(p);
+ const screenY=p=>camera?(cy(p)-camera.y)*camera.z+42:cy(p);
  // A pair leap out of their two cells together, pose, then land back on the grid.
  if(cut){
   const {i,type,power,s}=cut,[a,d,, ,title]=links[i];
-  const y=(cy(cut.a)+cy(cut.d))/2<245?334:156;
+  // Prefer an empty edge, especially when the viewer is watching a particular duel.
+  if(cut.y==null){
+   const overlap=y=>units.reduce((score,u)=>{
+    if(!u.hp||Math.abs(screenX(u.p)-224)>198)return score;
+    const gap=Math.abs(screenY(u.p)-y);
+    return gap>72?score:score+(u===lead||u===enemy?200:0)+74-gap
+   },0);
+   cut.y=overlap(105)<overlap(427)?105:427
+  }
+  const y=cut.y;
   const t=reduced?.48:progress;
   const v=Math.max(0,Math.min(1,t*3.4,(1-t)*3.5)),ease=1-(1-v)**3;
   const accent=tints[type];
@@ -863,7 +936,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
    const dest=units.filter(u=>u.side===targetSide&&(u.hp>0||u.out===b.tick));
    for(let j=0;j<2;j++){
     const to=dest[j%dest.length];if(!to)continue;
-    const ax=j?341:107,ay=y+17,dx=cx(to.p),dy=cy(to.p);
+    const ax=j?341:107,ay=y+17,dx=screenX(to.p),dy=screenY(to.p);
     const pt=f=>[ax+(dx-ax)*f,ay+(dy-ay)*f+Math.sign(dy-ay)*42*Math.sin(f*Math.PI)];
     for(let k=0;k<8;k++){
      const f=Math.max(0,r-k*.037),[x1,y1]=pt(f),[x2,y2]=pt(Math.max(0,f-.037));
@@ -875,8 +948,8 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   }
   for(let j=0;j<2;j++){
    const p=j?cut.d:cut.a,to=j?351:97,sign=j?-1:1;
-   const x=cx(p)+(to-cx(p))*ease;
-   const height=cy(p)+(y-cy(p))*ease-(reduced?0:Math.sin(v*Math.PI)*58+v*6*Math.sin(t*Math.PI*4));
+   const x=screenX(p)+(to-screenX(p))*ease;
+   const height=screenY(p)+(y-screenY(p))*ease-(reduced?0:Math.sin(v*Math.PI)*33+v*6*Math.sin(t*Math.PI*4));
    if(!reduced){
     for(let k=0;k<7;k++){
      const angle=k*.898+t*2;star(x+Math.cos(angle)*v*42,height+Math.sin(angle)*v*36,3+2*v)
@@ -895,7 +968,7 @@ dialog.cottage .dcontent{padding:11px 13px}
 dialog.cottage .xbtn{width:31px;height:31px;background:#fff6d7;border:1px solid #bd853f;box-shadow:0 2px #d19450}
 #cabinplay{--brown:#714322;--pine:#18644e;--wash:#fffaf0;--border:#dbb36d;--panel:#ffedbc;--line:1px solid var(--border);font-size:14px;color:var(--brown);font-variant-numeric:tabular-nums}
 #cabinplay .gline{display:none}
-#cabinplay .gbasin.game6{background:none;border:none;box-shadow:none;border-radius:0;overflow:visible}
+#cabinplay .gbasin.game6{max-width:none;background:none;border:none;box-shadow:none;border-radius:0;overflow:visible}
 #cabinplay .gfoot{margin-top:10px}
 #cabinplay .gfoot button{padding:3px 10px;font-size:13px;min-height:31px}
 #cabinplay .glevels{display:flex;gap:6px;margin:0 0 11px;font-size:14px}
@@ -1136,9 +1209,12 @@ dialog.cottage .xbtn{width:31px;height:31px;background:#fff6d7;border:1px solid 
  .mq-map{width:min(100%,max(275px,43dvh));min-width:0}
  .mq-box .mq-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
  .mq-box .mq-chips>*{flex:none}
- .mq-panel.mq-shopping .mq-fine{display:none}
+ .mq-panel.mq-shopping .mq-fine{font-size:10px;line-height:1.2}
+ .mq-layout:has(.mq-shopping) .mq-map{width:min(100%,max(190px,min(39dvh,calc(87dvh - 347px))))}
 }
 @media(max-height:680px) and (max-width:700px){
+ dialog.cottage .dcontent{padding-block:5px}
+ #cabinplay .glevels{margin-bottom:6px}
  .mq-map{width:min(100%,max(252px,40dvh))}
  .mq-panel{margin-top:4px;gap:4px}
  .mq-row strong{font-size:12px}
@@ -1146,7 +1222,7 @@ dialog.cottage .xbtn{width:31px;height:31px;background:#fff6d7;border:1px solid 
  .mq-map .mq-banner{height:23px}
  .mq-box>.mq-chips{margin-top:3px}
  #pc-content .mq-hint{padding:3px 6px;font-size:11px}
- #cabinplay .mq-btn.primary{min-height:32px;margin-top:2px}
+ #cabinplay #pc-content .mq-btn.primary{min-height:32px;margin-top:1px;padding-block:2px}
 }
 @media(max-height:690px) and (max-width:700px){
  #mq-log{min-height:0}
@@ -1157,6 +1233,125 @@ dialog.cottage .xbtn{width:31px;height:31px;background:#fff6d7;border:1px solid 
 @media(max-width:360px){
  html[lang=en] .mq-mini{font-size:8px}
  html[lang=en] .mq-recipes{font-size:11px}
+}
+/* Separate the job from the training action. */
+#pc-content .mq-card{gap:1px}
+#pc-content .mq-card small{font-size:12px;font-weight:800;color:var(--brown)}
+.mq-card em{border-radius:4px;padding:1px 4px;font-size:11px;font-weight:700;font-style:normal;line-height:1.4;color:#226548;background:#ddefc9;margin-bottom:2px}
+.mq-card em.mq-up{background:#ffdc8d;color:#794012}
+.mq-card.mq-best em{background:#fff7d5}
+.mq-card img{width:46px;height:46px}
+@media(max-width:790px){
+ #pc-content .mq-card small,.mq-card em{font-size:11px}
+ .mq-card img{width:34px;height:34px}
+}
+@media(max-width:700px){
+ .mq-card img{width:30px;height:30px}
+ #pc-content .mq-card small{font-size:10.5px}
+ .mq-card em{font-size:10px}
+ .mq-cards{gap:4px}
+}
+/* Combat gets the largest square the viewport can accommodate. */
+dialog.cottage.mq-combat{--field:min(848px,calc(96dvh - 135px),calc(97vw - 322px));width:min(97vw,calc(var(--field) + 350px));max-width:98vw}
+dialog.cottage.mq-combat .dtop{padding:4px 12px}
+dialog.cottage.mq-combat .dcontent{padding:8px 10px}
+.mq-combat #cabinplay .glevels{display:none}
+.mq-combat #cabinplay .gfoot{margin-top:8px}
+.mq-combat .mq-layout{grid-template-columns:minmax(0,var(--field)) minmax(0,1fr);gap:12px;align-items:center}
+.mq-combat .mq-map{width:100%;min-width:0}
+.mq-combat .mq-map canvas{aspect-ratio:1;cursor:pointer}
+.mq-combat .mq-panel{gap:12px;justify-content:center}
+.mq-combat .mq-options{display:flex;gap:8px}
+.mq-combat .mq-options button{flex:1}
+.mq-combat #mq-log{min-height:246px}
+.mq-combat #pc-content #mq-watch{display:grid;gap:5px;width:100%;background:#fffaeb;box-shadow:inset 0 1px white;border:1px solid #caa46b;padding:10px 4px;color:var(--brown);opacity:1;white-space:normal}
+.mq-combat #pc-content #mq-watch:enabled{border-color:#6b9c76;background:#eef6d8}
+.mq-combat #mq-watch>small{color:#665431;font-size:12px}
+.mq-duel,.mq-who{display:flex;justify-content:center;align-items:center;gap:6px}
+.mq-duel{min-height:44px}
+.mq-who{font-size:14px;line-height:1.35;min-width:0;flex:1;color:#086855}
+.mq-who b{text-align:left}
+.mq-who.red{color:#aa3824}
+.mq-who small{display:block;font-size:11px}
+.mq-aim{max-width:76px;color:#7c5a35;font-size:11px}
+.mq-aim b{display:block;font-size:21px;line-height:1}
+.mq-combat #pc-content .mq-actions button{min-width:0;padding-inline:6px}
+@media(min-width:701px) and (max-height:800px){
+ .mq-combat #mq-log{min-height:188px}
+ .mq-combat #mq-log>div:nth-child(n+4){display:none}
+ .mq-combat .mq-panel{gap:9px}
+}
+@media(min-width:701px) and (max-height:710px){
+ .mq-combat #mq-log{min-height:123px}
+ .mq-combat #mq-log>div:nth-child(n+3){display:none}
+}
+@media(min-width:701px) and (max-height:620px){
+ dialog.cottage.mq-combat{--field:max(354px,min(calc(97dvh - 120px),calc(97vw - 288px)))}
+ .mq-combat #mq-log{min-height:52px}
+ .mq-combat #mq-log>div:nth-child(n+2){display:none}
+ .mq-combat .mq-panel{gap:7px}
+ .mq-combat #mq-hp{gap:4px}
+}
+@media(max-width:700px),(max-width:1100px) and (max-aspect-ratio:4/5){
+ dialog.cottage.mq-combat{width:min(99vw,840px);max-width:99vw}
+ .mq-combat .mq-layout{display:block}
+ .mq-combat #mq-hp{grid-template-columns:1fr 1fr}
+ dialog.cottage.mq-combat .dcontent{padding:5px 5px 7px}
+ .mq-combat .mq-map{margin:auto;max-width:min(100%,max(300px,calc(96dvh - 345px)))}
+ .mq-combat .mq-panel{gap:7px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .mq-combat .mq-panel>*{grid-column:1/-1;min-width:0}
+ .mq-combat #mq-clock{grid-column:1;grid-row:1;justify-content:flex-start;font-size:13px;gap:4px}
+ .mq-combat .mq-options{grid-row:1;grid-column:2;gap:6px}
+ .mq-combat #mq-log{min-height:44px}
+ .mq-combat #mq-log>div:nth-child(n+2){display:none}
+ .mq-combat #pc-content #mq-watch{gap:1px;padding-block:4px}
+ .mq-combat #mq-watch>small{font-size:11px}
+ .mq-combat .mq-duel{min-height:33px}
+ .mq-combat .mq-who img{width:32px;height:32px}
+ .mq-combat .mq-who{font-size:13px}
+ .mq-combat #mq-hp{gap:7px}
+ .mq-combat .mq-meter>span{margin-top:2px}
+}
+@media(max-width:700px) and (max-height:680px){
+ .mq-combat .mq-panel{gap:5px;margin-top:5px}
+ .mq-combat .mq-map{max-width:min(100%,max(258px,calc(97dvh - 321px)))}
+ .mq-combat #pc-content #mq-watch{padding-block:3px}
+ .mq-combat #mq-log{min-height:35px}
+ .mq-combat #mq-log .mq-entry,.mq-combat #mq-log .mq-open{min-height:35px;padding-block:1px}
+ .mq-combat #mq-log .mq-entry img{width:28px;height:28px}
+ .mq-combat #mq-log small{display:none}
+ .mq-combat #mq-clock{font-size:12px}
+}
+@media(min-width:701px) and (max-aspect-ratio:4/5) and (max-width:1100px){
+ .mq-combat .mq-map{max-width:min(100%,calc(96dvh - 379px))}
+ .mq-combat .mq-panel{margin-top:8px}
+}
+@media(max-width:700px) and (max-height:605px){
+ .mq-combat #mq-log{display:none}
+}
+/* Keep the board and controls side by side on a phone in landscape. */
+@media(min-width:550px) and (max-height:520px){
+ dialog.cottage.mq-combat{--field:min(calc(97dvh - 80px),calc(97vw - 283px));width:min(98vw,calc(var(--field) + 335px))}
+ dialog.cottage.mq-combat .dtop{padding:2px 9px}
+ dialog.cottage.mq-combat .dcontent{padding:4px 7px}
+ .mq-combat #cabinplay{position:relative}
+ .mq-combat #cabinplay .gfoot{position:absolute;right:0;bottom:2px;width:calc(100% - var(--field) - 9px)}
+ .mq-combat #cabinplay .gfoot button{min-height:26px;padding:2px 5px}
+ .mq-combat .mq-layout{display:grid;grid-template-columns:var(--field) minmax(0,1fr);gap:9px}
+ .mq-combat .mq-map{max-width:none}
+ .mq-combat .mq-banner{height:24px;font-size:12px;gap:3px}
+ .mq-combat .mq-panel{display:flex;margin:0 0 34px;gap:5px;align-items:stretch}
+ .mq-combat #mq-clock{font-size:13px}
+ .mq-combat #mq-hp{grid-template-columns:1fr 1fr}
+ .mq-combat .mq-meter>span{height:8px;margin-top:2px}
+ .mq-combat #pc-content #mq-watch{padding-block:3px;gap:0}
+ .mq-combat .mq-duel{min-height:33px}
+ .mq-combat #mq-log{min-height:38px}
+ .mq-combat #mq-log>div{min-height:38px;padding:1px 4px}
+ .mq-combat #mq-log small{display:none}
+}
+@media(max-height:350px){
+ .mq-combat #mq-log{display:none}
 }
 `;
 export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
@@ -1241,7 +1436,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   return `<div class="mq-banner"><b><i></i>${levelName()}</b><span>${t('Team','我方')} ${a}</span><em>VS</em><span>${t('Rival','对手')} ${d}</span></div>`
  }
  function arena(){
-  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="980"></canvas></div>`
+  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="${phase==='fight'?896:980}"></canvas></div>`
  }
  function lineup(){
   const {combo,house,job}=active();
@@ -1260,17 +1455,23 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
    ${button('details',t('Info','详情'),'tiny')}${pick.side?'':button('bench',t('Bench','下阵'),'tiny',team.length===1)}${button('unpick','×','tiny')}</div>`
  }
  function storeCard(id,i){
-  if(id==null)return `<div class="mq-off">${t('Trained','已招募')} ✓</div>`;
-  const u=hero[id],owned=has(id),n=reserve[id];
+  if(id==null)return `<div class="mq-off">✓ ${t('Trained','训练完成')}</div>`;
+  const u=hero[id],owned=has(id),n=reserve[id],job=tr(jobs[u.job]);
   const combo=active().combo;
   const changed=owned?null:synergy([...team,piece(id,-1)]).combo.find(q=>!combo.some(v=>v.i===q.i&&v.power===q.power));
-  const msg=changed?tr(links[changed.i][4]):owned?(stars(n+1)>stars(n)?t('Star up','升星'):t('Train','强化')):tr(jobs[u.job]);
-  return `<button class="mq-card ${changed?'mq-best':''}" data-act="buy:${i}" type="button" style="--tag:${colors[u.house]}" ${gold<3||n>=6||(!owned&&team.length>=9)?'disabled':''}>
-   <b>${name(id)}</b>${icon(id)}<small>${msg}</small>${coin(3)}</button>`
+  const full=n>=6,up=stars(n+1)>stars(n),bench=!owned&&team.length>=9;
+  const value=n+'→'+(n+1);
+  const msg=full?t('Max ★','已满星'):bench?t('Full','阵容已满'):!owned?t('Hire +1','招募并训练'):
+   up?t('To ','升至 ')+stars(n+1)+'★':t('Train ','训练 ')+value;
+  const info=[name(id),job,msg];
+  if(!full&&!bench)info.push(t('3 coins, copies ','3 金币，份数 ')+value+(up?' · '+stars(n+1)+'★':''));
+  if(changed)info.push(tr(links[changed.i][4]));
+  return `<button class="mq-card ${changed&&!bench?'mq-best':''}" data-act="buy:${i}" type="button" title="${info.join(' · ')}" style="--tag:${colors[u.house]}" ${gold<3||full||bench?'disabled':''}>
+   <b>${name(id)}</b>${icon(id)}<small>${job}</small><em class="${up?'mq-up':''}">${msg}</em>${full||bench?'':coin(3)}</button>`
  }
  function prep(){
   const multi=practice||goals[level]>1;
-  const tip=pick&&!pick.side?t('Choose an allied tile to move or swap.','点下半区的格子可移动或交换。'):aim!=null?t('Pick a hero for this tile.','已选格子，点「选将」放入英雄。'):t('Three copies give 2★, six give 3★.','训练加 1 份，累计 3 份升两星，6 份升三星。');
+  const tip=pick&&!pick.side?t('Choose an allied tile to move or swap.','点下半区的格子可移动或交换。'):aim!=null?t('Pick a hero for this tile.','已选格子，点「选将」放入英雄。'):t('Train +1 copy for ATK & HP. 3 → 2★, 6 → 3★.','训练 +1 份，增加攻击和生命。3 份升 2★，6 份升 3★。');
   return `${meta()}${hint()}
    <div class="mq-box">
     <div class="mq-row"><strong>${t('Squad','出战阵容')} ${team.length}/9</strong>
@@ -1291,7 +1492,8 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
    const a=synergy(team),d=synergy(foes);
    units=[...team.map(u=>({...stats(u,a,gear),side:0,equipped:own(u.id)>=0})),...foes.map(u=>({...stats(u,d,[],rivalPower(level,round,practice)),side:1}))]
   }else units=game.all;
-  paint(canvas.getContext('2d'),{units,b:phase==='prep'?null:game,focus:pick,aim,final:final(),frame,cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:level})
+  camera=cameraForBattle();
+  paint(canvas.getContext('2d'),{units,camera,watch:phase==='fight'?watched:null,b:phase==='prep'?null:game,focus:pick,aim,final:final(),frame,cut:paused&&pinned?null:cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:level})
  }
  function tap(p){
   if(phase!=='prep'||p<0||p>=144)return;
@@ -1308,6 +1510,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  }
  function render(){
   const host=$('#pc-content'),nav=$('.glevels');
+  root.closest('dialog')?.classList.toggle('mq-combat',phase==='fight');
   nav.querySelectorAll('[data-act]').forEach(x=>x.remove());
   if(phase==='prep'){
    nav.insertAdjacentHTML('beforeend',tab?button('back',t('Back to board','返回棋盘'),'tiny green'):
@@ -1318,11 +1521,28 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   if(tab){host.innerHTML=book();const sc=$('.mq-scroll');if(sc&&contentTab===tab)sc.scrollTop=old;return}
   host.innerHTML=`<div class="mq-layout">${arena()}<div class="mq-panel ${shopping?'mq-shopping':''}">${phase==='prep'?prep():phase==='fight'?livePanel():summary()}</div></div>`;
   const cv=$('canvas');
+  if(phase==='fight'){
+   cv.setAttribute('aria-label',t('Tap a pet to follow. Use arrows and Enter to select.','点英雄追踪攻击，或用方向键选择并按回车。'));
+  }
   cv.onclick=e=>{
+   if(phase==='fight'){
+    const r=cv.getBoundingClientRect();
+    lookAt((e.clientX-r.left)*448/r.width,(e.clientY-r.top)*448/r.height);return
+   }
    const r=cv.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)*448/r.width-8)/36),y=Math.floor(((e.clientY-r.top)*490/r.height-48)/36);
    if(x>=0&&x<12&&y>=0&&y<12)tap(sq(x,y))
   };
   cv.onkeydown=e=>{
+   if(phase==='fight'){
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key)){
+     e.preventDefault();
+     const alive=game.all.filter(u=>u.hp>0),back=['ArrowLeft','ArrowUp'].includes(e.key);
+     if(e.key==='Enter'||e.key===' ')pinned=pinned?null:tracking||alive[0];
+     else pinned=alive[(Math.max(0,alive.indexOf(pinned||tracking))+(back?-1:1)+alive.length)%alive.length];
+     tracking=null;trackTargets();draw()
+    }
+    return
+   }
    if(phase!=='prep')return;
    const p=aim??pick?.p??team[0].p;
    if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(p);$('canvas')?.focus({preventScroll:true});return}
@@ -1390,7 +1610,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
    <p>${t('Deploy 1 to 9 different heroes for free from Heroes. Your half is at the bottom. Tap two tiles to swap. In battle, each hero moves, picks targets and attacks on its own. Every third hit activates a skill.','从图鉴免费挑选 1 至 9 位不同英雄。点下半区己方英雄，再点格子即可移动或换位。开战后自动走位寻敌，攻速各异，每三次攻击释放职业技能。')}</p>
    <p>${t('Each pair in a house adds its bonus to that house. Two of a job grant its bonus. See each hero for details. Tap a combo card to add missing partners if space allows.','同阵营每两人叠加一次阵营效果，同职业两人激活职业加成，只强化该阵营或该职业。点合体图鉴中的配方，可补齐缺少的搭档。')}</p>
    <h3>${t('Training & rewards','训练与掉落')}</h3>
-   <p>${t('Training costs 3 coins per copy. Off-board hires join with two copies. Stars at 3 and 6 copies. Hold preserves unsold offers for one round. Earn 7 coins per round, up to 15.','训练花费 3 金币加 1 份，招募未上阵英雄会带着训练加成入队。累计 3 份升两星、6 份升三星，换下保留训练进度。锁店保留余货一轮。每轮加 7 金币，最多 15。')}</p>
+   <p>${t('Training adds ATK and HP for 3 coins per copy. Hiring also adds one copy. Training never changes the job. Stars at 3 and 6 copies. Hold preserves unsold offers for one round. Earn 7 coins per round, up to 15.','训练花费 3 金币，多 1 份同名英雄，提升攻击和生命，职业不变，招募未上阵英雄会带着训练加成入队。累计 3 份升两星、6 份升三星，换下保留训练进度。锁店保留余货一轮。每轮加 7 金币，最多 15。')}</p>
    <p>${t('Levels 1 and 5 need one win. Levels 2–4 need three wins before three losses. Clear a level for gear saved on this browser. A 55 s timeout counts as a defeat.','第 1、5 关各赢一场即可。第 2 至 4 关先赢三场通关，输三场结束。通关装备保存在当前浏览器。战斗计时 55 秒未击败全部对手算败。')}</p>
    <div class="mq-actions">${button('heroes',t('Heroes','去选将'),'green')}${button('links',t('Combos','看合体技'))}${button('back',t('Back','返回棋盘'))}</div></article>`
  }
@@ -1401,6 +1621,67 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  }
 
  let stash=null,last=0,closing=0;
+ let camera=null,autoZoom=!quiet,pinned=null,tracking=null,followingSince=0,watched=null,watchKey='';
+ // The visible square follows the action. Keep every living unit and its incoming step in frame.
+ function cameraForBattle(){
+  const full={x:0,y:42,z:1};
+  if(!autoZoom||!game||phase!=='fight')return full;
+  if(camera&&camera.stamp===game.tick)return camera;
+  let l=448,r=0,t=490,b=42;
+  for(const u of game.all){
+   if(!u.hp&&u.out<game.tick-3)continue;
+   for(const p of [u.p,game.tick-u.walkAt<3?u.from:u.p]){
+    const x=cx(p),y=cy(p);
+    l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+   }
+  }
+  const clamp=(x,a,d)=>Math.min(d,Math.max(x,a));
+  const target=Math.min(448,Math.max(274,r-l+70,b-t+70));
+  const prev=camera&&!paused&&!quiet?448/camera.z:target;
+  // Pull back immediately when someone breaks away. Ease in only after the pack converges.
+  const size=Math.min(448,Math.max(r-l+54,b-t+54,prev+clamp((target-prev)*.24,-10,12)));
+  const pos=(a,d,old,start)=>{
+   const delta=(a+d-size)/2-old;
+   const n=old+(!camera||paused||quiet?delta:Math.abs(delta)<9?0:clamp(delta*.22,-7,7));
+   return clamp(clamp(n,d+26-size,a-26),start,start+448-size)
+  };
+  return {x:pos(l,r,camera?.x??0,0),y:pos(t,b,camera?.y??42,42),z:448/size,stamp:game.tick}
+ }
+ function lookAt(x,y){
+  if(!game||phase!=='fight')return;
+  const px=camera.x+x/camera.z,py=camera.y+y/camera.z;
+  let unit,nearest=23*23;
+  for(const u of game.all){
+   if(!u.hp)continue;
+   const d=(u.px-px)**2+(u.py-py)**2;
+   if(d<nearest){nearest=d;unit=u}
+  }
+  pinned=unit&&unit!==pinned?unit:null;tracking=null;
+  trackTargets();draw()
+ }
+ function trackTargets(){
+  const list=game.all,now=game.tick;
+  if(pinned&&!pinned.hp)pinned=null;
+  const following=pinned||tracking;
+  if(!pinned&&(!following?.hp||now-following.fired>12||now-followingSince>=14)){
+   const ready=list.filter(u=>u.hp&&u.fired!=null&&now-u.fired<=5);
+   tracking=ready.sort((a,b)=>b.fired-a.fired)[0]||null;
+   followingSince=now
+  }
+  const attacker=pinned||tracking;
+  const target=attacker&&game.sides[1-attacker.side].units.find(u=>u.id===attacker.foeId);
+  const strike=target&&now<Math.max(attacker.fired+10,attacker.attackAt);
+  watched={attacker,target:strike?target:null,pinned:!!pinned};
+  const k=[attacker?.side,attacker?.id,attacker?.fired,!!pinned,strike?target.id:'',strike&&target.hp>0].join(',');
+  if(k===watchKey)return;
+  watchKey=k;
+  const chip=u=>`<span class="mq-who ${u.side?'red':''}">${icon(u.id)}<b><small>${u.side?t('Rival','对手'):t('Ally','我方')}</small>${name(u.id)}</b></span>`;
+  const hint=pinned?t('Following · tap to release','追踪中 · 点此取消'):t('Tap a pet to follow its attacks','点棋盘上的英雄，追踪它的攻击');
+  $('#mq-watch').innerHTML=`<span class="mq-duel">${attacker?chip(attacker):''}${strike?
+   `<span class="mq-aim">${!target.hp?t('Out','已退场'):attacker.hits%3===0?tr(skills[attacker.id]):t('Hit','普攻')}<b>➜</b></span>${chip(target)}`:
+   `<span>${attacker?t('Seeking a target','寻找目标'):t('Waiting for an attack…','等待出击…')}</span>`}</span><small>${hint}</small>`;
+  $('#mq-watch').disabled=!pinned
+ }
  function meters(){
   return [0,1].map(s=>{
    const side=game.sides[s],hp=side.units.reduce((a,u)=>a+u.hp,0);
@@ -1410,7 +1691,9 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  }
  function livePanel(){
   return `<div id="mq-clock"></div><div id="mq-hp">${meters()}</div>
+   <button type="button" id="mq-watch" data-act="unpin"></button>
    <div id="mq-log"></div>
+   <div class="mq-options">${button('zoom',autoZoom?t('Full map','全图'):t('Zoom in','放大'),'tiny')}${button('slow',speed===.5?t('Normal ×1','常速 ×1'):t('Slow ×0.5','慢放 ×0.5'),'tiny')}</div>
    <div class="mq-actions">${button('pause',t('Pause','暂停'))}${button('speed','×'+speed)}${button('skip',t('Finish','直接看结果'),'green')}</div>`
  }
  function log(){
@@ -1423,7 +1706,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   }).join('')||`<div class="mq-open">${t('Heroes are moving…','英雄正在走位…')}</div>`
  }
  function update(){
-  const key=game.tick;
+  const key=game.tick;trackTargets();
   if(key%3===0||game.events.length||game.result!=null){
    $('.mq-banner').outerHTML=header();
    $('#mq-clock').innerHTML=`<strong>${t('Battle','战斗中')} · ${(key/10).toFixed(1)} s</strong>${game.ward?badge(t('Sealed','结界未破'),'#8644a7'):badge(t('Auto','自动战斗'))}`;
@@ -1436,6 +1719,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  }
  function fight(){
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
+  camera=null;pinned=null;tracking=null;watched=null;watchKey='';
   game=startBattle(team,foes,level,round,gear,practice);
   render();update();last=performance.now();delay(play,30)
  }
@@ -1535,7 +1819,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
    reserve[q]++;gold-=3;shop[id]=null;
    if(shop.every(v=>v==null))locked=false;
    if(has(q))has(q).copies=reserve[q];else addHero(q);
-   clearPick();notice=`${name(q)} ${'★'.repeat(stars(reserve[q]))} · ${t('Training','训练')} ${reserve[q]}/6`;
+   clearPick();notice=`${name(q)} · ${tr(jobs[hero[q].job])} ${'★'.repeat(stars(reserve[q]))} · ${t('Training','训练')} ${reserve[q]}/6`;
    choice=q
   }else if(op==='battle'){fight();return}
   render()
@@ -1552,7 +1836,18 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
     if(!paused){last=performance.now();play()}
    }else if(action==='speed'){
     speed=speed===1?2:speed===2?3:1;
+    $('[data-act="slow"]').textContent=t('Slow ×0.5','慢放 ×0.5');
     $('[data-act="speed"]').textContent='×'+speed
+   }else if(action==='slow'){
+    speed=speed===.5?1:.5;
+    $('[data-act="speed"]').textContent='×'+speed;
+    $('[data-act="slow"]').textContent=speed===.5?t('Normal ×1','常速 ×1'):t('Slow ×0.5','慢放 ×0.5')
+   }else if(action==='unpin'){
+    pinned=null;tracking=null;trackTargets();draw()
+   }else if(action==='zoom'){
+    autoZoom=!autoZoom;camera=null;
+    $('[data-act="zoom"]').textContent=autoZoom?t('Full map','全图'):t('Zoom in','放大');
+    draw()
    }else if(action==='skip'){
     stopTimers();while(game.result==null)stepBattle(game);finish()
    }
