@@ -1109,18 +1109,20 @@ function petChess(){
   score('● '+coins+' · ♥ '+hearts+' · ★ '+wins+'/3');
   const p=$('#pc-content');if(!p)return;
   const active=phase==='battle',over=phase==='over';
-  const own=active?sides[0]:team;
-  const rival=active?sides[1]:enemy;
+  const battleView=phase!=='prep'&&sides;
+  const own=battleView?sides[0]:team;
+  const rival=battleView?sides[1]:enemy;
   const picked=selected>=0?team[selected]:null;
   const prompt=phase==='prep'?(picked?t(E.spec(picked.id).skill[0],E.spec(picked.id).skill[1]):t('Buy pets, then tap two team positions to swap.','购买萌宠，点击两个队伍位置交换站位。')):log;
   p.innerHTML=`<div class="pc-top"><strong>${t('Round','回合')} ${round}</strong><span>${t('Best','最佳')} ★ ${best}/3</span></div>
    <div class="pc-heading"><span>${t('Rival team','对手阵容')}</span><small>${t('Front →','前排在左')}</small></div>
-   <div class="pc-row pc-rival ${active&&flash?'pc-lunge':''}">${rowPets(rival,active?'fight':'rival')}${!rival.length?'<span class="pc-blank">✦</span>':''}</div>
+   <div class="pc-row pc-rival ${active&&flash?'pc-lunge':''}">${rowPets(rival,battleView?'fight':'rival')}${!rival.length?'<span class="pc-blank">✦</span>':''}</div>
    <div class="pc-arena">${active?'⚔':over?'🏆':'🌿'} <span>${active?t('Automatic battle','自动战斗'):over?log:t('Garden arena','花园竞技场')}</span></div>
    <div class="pc-heading"><span>${t('Your team','我的队伍')}</span><small>${t('Front →','前排在左')}</small></div>
-   <div class="pc-row pc-own ${active&&flash?'pc-lunge':''}">${rowPets(own,active?'fight':over?'rival':'team')}${!own.length?'<span class="pc-blank">✦</span>':''}</div>
+   <div class="pc-row pc-own ${active&&flash?'pc-lunge':''}">${rowPets(own,battleView?'fight':'team')}${!own.length?'<span class="pc-blank">✦</span>':''}</div>
    ${phase==='prep'?`<div class="pc-heading"><span>${t('Pet shop','萌宠商店')}</span><small>${t('3 coins each · 3 / 6 copies to upgrade','每只 3 金币 · 3 / 6 只升星')}</small></div><div class="pc-row pc-shop">${shop.map((id,j)=>id?petCard(E.unit(id),'shop',j):'<div class="pc-slot pc-sold">✓<small>'+t('Sold','已售')+'</small></div>').join('')}</div>`:''}
    <div class="pc-note" aria-live="polite">${prompt}</div>
+   ${phase==='prep'?`<details class="pc-guide"><summary>${t('Pet skills & rules','萌宠技能与规则')}</summary><div>${t('Buy identical pets to strengthen them; 3 copies earn two stars, 6 copies earn three stars. Win 3 battles before losing 3 hearts. Unspent coins carry over, up to 15 after the next round starts.','购买同种萌宠提升属性，3 只升二星、6 只升三星。先赢三场即通关；失去三颗爱心则结束。未花完的金币保留到下一回合，回合开始时上限 15。')}</div>${K.map(k=>`<p>${k.face} <b>${name(k.id)}</b> · ${t(k.skill[0],k.skill[1])}</p>`).join('')}</details>`:''}
    ${phase==='prep'?`<div class="pc-controls">${act('roll',t('Refresh · 1 coin','刷新 · 1 金币'))}${act('sell',t('Sell selected','出售选中'))}${act('battle',t('Battle!','开始战斗！'),'gmain')}</div>`:active?`<div class="pc-controls">${act('speed',speed===1?t('Speed ×2','加速 ×2'):t('Speed ×1','恢复 ×1'))}${act('skip',t('Finish battle','直接看结果'))}</div>`:''}`;
   if(phase==='prep'){
    const buyButtons=$$('[data-act^="buy:"]');
@@ -1147,7 +1149,9 @@ function petChess(){
  }
  function advance(){
   if(phase!=='battle'||ended)return;
-  flash=true;display();
+  flash=!quiet;display();
+  delay(()=>{
+  if(phase!=='battle'||ended)return;
   const r=E.step(sides);sides=r.sides;
   log=t('Exchange: ','交锋：')+(r.attack?r.attack[0]+' ⚔ '+r.attack[1]:'');
   if(r.events?.length){
@@ -1155,7 +1159,8 @@ function petChess(){
   }
   flash=false;display();
   if(r.done){finish(r.winner);return}
-  delay(advance,speed===2?280:620)
+  delay(advance,quiet?55:speed===2?170:460)
+  },quiet?0:speed===2?100:180)
  }
  const style=`<style>
  #cabinplay .game6{background:linear-gradient(135deg,#e0efc7,#fdf3c8);border-color:#678253;padding:8px;box-shadow:0 2px #a5b783;max-width:none}
@@ -1183,6 +1188,7 @@ function petChess(){
  #pc-content .pc-rival .pc-slot{border-color:#c7a283;box-shadow:0 2px #b69675}
  #pc-content .pc-arena{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px;margin-top:5px;color:#537549;font-size:12px;border-radius:7px;background:#91b16a30}
  #pc-content .pc-note{font-size:11px;min-height:2.6em;padding:5px 3px 2px;color:#526140}
+ #pc-content .pc-guide{font-size:11px;color:#526140;margin:1px 3px 5px}#pc-content .pc-guide summary{cursor:pointer;font-weight:700}#pc-content .pc-guide p{margin:4px 0}#pc-content .pc-guide>div{padding-top:5px}
  #pc-content .pc-controls{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:3px 0 1px}
  #pc-content .pc-controls button{flex:1;min-width:0;min-height:34px;padding:5px 6px;border:1.5px solid #a4a06c;background:#fff6d3;color:#6a512d;font-size:11px;box-shadow:0 2px #a8a36b}
  #pc-content .pc-controls button.gmain{background:#327455;color:#fffbe8;border-color:#24583e;box-shadow:0 2px #22513a}
