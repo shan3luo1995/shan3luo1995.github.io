@@ -149,8 +149,12 @@ function slot(team,id,final=false){
 }
 // Left, right, centre and split fronts. Each rank has its own tiles.
 const lanes=[[2,4,1,3,5,2,0,4,6],[9,7,10,8,6,9,11,7,5],[5,7,3,6,4,8,2,5,9],[8,2,10,1,9,3,7,5,4]];
-function arrange(line,enemy=false){
- const files=randomItem(lanes.filter(xs=>xs[0]!==col(line[0].p)));
+function arrange(line,enemy=false,layout){
+ if(layout===4){
+  for(const u of line)u.p=sq(11-col(u.p),row(u.p));
+  return line
+ }
+ const files=lanes[layout]||randomItem(lanes.filter(xs=>xs[0]!==col(line[0].p)));
  const used=[0,0];
  for(const u of line){
   const back=+(hero[u.id].range>1),k=used[back]++,depth=3*back+Math.floor(k/3);
@@ -1126,6 +1130,19 @@ function paint(c,{units,b,focus,aim,final,lights=[],zone,frame=0,cut=null,progre
   }
   c.restore()
  }
+ if(!b&&focus){
+  const source=units.find(u=>u.p===focus.p);
+  if(source){
+   const {range:r,p,side}=source;
+   const left=Math.max(0,col(p)-r),top=Math.max(0,row(p)-r);
+   const w=36*(Math.min(11,col(p)+r)-left+1),h=36*(Math.min(11,row(p)+r)-top+1);
+   c.save();
+   box(8+left*36,48+top*36,w,h,side?'#ec694027':'#86ffff36');
+   c.lineWidth=2.5;c.strokeStyle=side?'#b13822':'#12706c';c.setLineDash([6,4]);
+   c.strokeRect(9+left*36,49+top*36,w-2,h-2);c.restore();
+   for(const v of units)if(v.side!==side&&dist(v.p,p)<=r)ring(cx(v.p),cy(v.p),17,'#ffda4c',3)
+  }
+ }
  if(aim!=null)cell(aim,'#ffed8e55','#fff8d0');
  // Keep the health bars steady, even during hops and dashes.
  if(b?.ward)box(8,49,432,214,'#9188ce28');
@@ -1837,6 +1854,8 @@ dialog.cottage .xbtn{width:31px;height:31px;background:#fff6d7;border:1px solid 
 .mq-try small{color:#735331}
 #cabinplay .mq-try .mq-btn{min-height:28px;padding:2px 7px;opacity:1}
 .mq-picker{min-width:0}
+.mq-shapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 10px}
+#cabinplay .mq-shapes .mq-btn{font-size:12px;min-width:0;min-height:32px;padding:3px 0;color:#255849;background:#e2f3d6;border-color:#83ac89;box-shadow:0 2px #98ba8b}
 .mq-profile span{min-width:0}
 @media(max-width:840px){
  html[lang=en] #pc-content .mq-profile{font-size:11px}
@@ -2580,7 +2599,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   if(!pick)return lineup();
   const u=stats(pick,synergy(pick.side?foes:team),pick.side?[]:gear,pick.side?opposingPower():1);
   return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(houses[u.house])} · ${tr(skills[u.id])}<br>
-   ♥ ${u.hp}　${t('ATK','攻')} ${u.atk}　${t('Range','射程')} ${u.range}</span>
+   ♥ ${u.hp}　${t('ATK','攻')} ${u.atk}　${t('Range','射程')} ${u.range} · ${t('In range ','射程内 ')}${(pick.side?team:foes).filter(v=>dist(pick.p,v.p)<=u.range).length}${t('',' 只')}</span>
    ${button('details',t('Info','详情'),'tiny')}${pick.side?'':button('bench',t('Bench','下阵'),'tiny',team.length===1)}${button('unpick','×','tiny')}</div>`
  }
  const styleOf=id=>hero[id].range===1?t('Melee','近战'):t('Ranged','远程');
@@ -2780,6 +2799,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
      <optgroup label="${t('Jobs','职业')}">${categories(jobs,0)}</optgroup>
      <optgroup label="${t('Factions','阵营')}">${categories(houses,4)}</optgroup>
     </select></div>
+   ${practice||final()?'':`<div class="mq-shapes" role="group" aria-label="${t('Quick formations','快捷布阵')}">${[0,2,1,3,4].map(n=>button('layout:'+n,t(['Left','Right','Center','Split','Mirror'],['靠左','靠右','居中','分路','镜像'])[n],'tiny')).join('')}</div>`}
    <div class="mq-grid ${group>=0?'mq-short':''}">${list.map(id=>`<button class="mq-tile ${id===choice?'mq-current':''}" type="button" data-act="view:${id}" style="--tag:${colors[hero[id].house]}">
     ${has(id)?'<i>✓</i>':''}${icon(id)}<span>${name(id)}${group<0?'':`<small>${tr(houses[hero[id].house])} · ${tr(jobs[hero[id].job])}</small>`}</span></button>`).join('')}</div></div>
    <div class="mq-info">
@@ -3160,13 +3180,13 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  function setup(action){
   const [op,k]=action.split(':'),id=Number(k);
   const hadShortfall=short();
-  if(['deal','arrange','undo'].includes(op)&&!practice&&!final()){
+  if(['deal','arrange','layout','undo'].includes(op)&&!practice&&!final()){
    if(op==='undo'){
     if(!original)return;
     team=original.map(({id,p})=>piece(id,p,reserve[id]));original=null
    }else{
     original??=team.map(({id,p})=>({id,p}));
-    team=op==='deal'?deal(level,capacity,reserve,team):arrange(team)
+    team=op==='deal'?deal(level,capacity,reserve,team):arrange(team,false,op==='layout'?id:undefined)
    }
    clearPick();choice=team[0].id;group=-1;tab='';shopping=false;render();return
   }

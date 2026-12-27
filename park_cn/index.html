@@ -918,7 +918,44 @@ button.rvback{font-weight:650;color:#206348;font-size:.96rem;min-height:32px;tex
 @media(hover:hover){.hutdoor:hover span{visibility:visible}.hutdoor:hover i{background:#ffdc6c}}
 #terrain[data-labels=scenery] .hutdoor:not(:hover,:focus-visible) i{visibility:hidden}
 @media(max-width:600px){.hutdoor i{border-width:1px;box-shadow:0 1px #522e16,inset 0 0 0 1px #eea744}}
-dialog.hutlist{width:min(340px,93vw)}
+dialog.hutlist{width:min(608px,95vw);background:linear-gradient(#fff8dd,#fffdf2);border-color:#795330}
+.hutlist .dtop,dialog.cottage:has(.glevels):not(:has(.game6)) .dtop{background:radial-gradient(circle at 70% 125%,#ffdd7b 29px,transparent 30px),radial-gradient(ellipse 108px 37px at 82% 120%,#bee0a9 98%,transparent),radial-gradient(ellipse 92px 25px at 59% 115%,#d5e6ad 98%,transparent),linear-gradient(120deg,#ffefc0 34%,#fff6d7)}
+.hutlist .dtop h2{font-family:var(--ui);font-size:20px;color:#583a23}
+.hutlist .dtop .ico{color:#17674e}
+.hutlist .dcontent{padding:14px 18px 18px}
+.huttrail,.huttrail button,.huttiles button{display:flex;align-items:center;gap:6px}
+.huttrail{justify-content:space-between;font-weight:700;color:#285e4b;font-size:.93rem;margin-bottom:12px}
+.huttrail button{padding:6px 10px;border-radius:14px;color:#fffbea;background:#27684f;font-size:.85rem}
+.huttiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.huttiles button{position:relative;align-items:center;justify-content:flex-start;text-align:left;gap:12px;padding:12px;border-radius:16px;color:#4d321c;background:linear-gradient(110deg,var(--tint),#fffdf1 48%);border:1px solid #cfb07d;box-shadow:0 3px #ebd7b1,inset 0 2px #ffffffa0}
+.huttiles button:hover,.huttiles button:focus-visible{border-color:#307c60;background:#edf6de}
+.huttiles button:active{translate:0 2px;box-shadow:none}
+.huttiles .hutpic{display:block;position:relative;background:var(--tint);padding:9px;width:57px;height:57px;border-radius:46% 50% 44% 50%;box-shadow:0 0 0 2px #fffdf3,0 4px #80542924,inset 0 -5px #663c1915}
+.huttiles button:before,.huttiles button:after{content:"";position:absolute;right:10px;top:9px;width:10px;height:12px;background:#d29c55;opacity:.72;clip-path:polygon(50% 0,63% 34%,100% 50%,64% 61%,50% 100%,36% 64%,0 50%,37% 38%)}
+.huttiles button:after{width:6px;height:8px;top:18px;right:19px;opacity:.4}
+.huttiles button:has(.won,.master):after{display:none}
+.huttiles button:has(.won,.master):before{content:'✓';background:#31795b;color:#fff;width:17px;height:17px;font:700 12px/17px var(--ui);border-radius:50%;clip-path:none;opacity:1;text-align:center}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.huttiles button,.huttiles .hutpic{transition:transform .18s ease-out}.huttiles button:hover{transform:translateY(-2px)}.huttiles button:hover .hutpic{transform:rotate(-7deg) scale(1.06)}}
+.huttiles span{flex:1;min-width:0}
+.huttiles small{font-size:12px;color:#6b5b3e;display:block;line-height:1.4;margin-top:3px}
+.huttiles b{font-size:16px;line-height:1.3;display:block;padding-right:13px}
+.huttiles em{font:700 12px var(--ui);color:#306349;white-space:nowrap}
+.huttiles i{display:flex;gap:3px;margin-top:7px;align-items:center}
+.huttiles u{background:#ebdfc1;height:7px;border-radius:5px;flex:1}
+.huttiles .won{background:#419473}
+.huttiles .master{background:#f5b630;box-shadow:inset 0 -2px #d8902b}
+.hutlist .key{font-size:12px;line-height:1.5;color:#695a41;margin:15px 0 0;text-align:center}
+@media(max-width:485px){
+ .hutlist .dcontent{padding:10px}.huttiles{gap:9px}
+ .huttiles button{padding:10px 5px 8px;display:block;text-align:center;background:linear-gradient(165deg,var(--tint),#fffcef 60%)}
+ .huttiles b{display:block;font-size:15px;padding-right:0}.huttiles .hutpic{margin:0 auto 9px;width:43px;height:43px;padding:6px}
+ .huttiles i{margin:6px auto 0;max-width:110px}.hutlist .dtop{padding:8px 14px}
+ .huttiles small{font-size:11.5px}.huttrail{font-size:13px;margin-bottom:8px}
+}
+@media(max-height:700px) and (max-width:485px){.huttiles .hutpic{display:inline-block;vertical-align:middle;margin:0 4px 0 0;width:27px;height:27px;padding:3px}.huttiles b{display:inline-block;vertical-align:middle}.huttiles button{padding:7px 4px}.hutlist .key{margin-top:9px}}
+@media(max-height:610px) and (max-width:485px){.hutlist .dcontent{padding-block:5px}.huttiles button{padding-block:5px}.hutlist .key{margin-top:10px}.huttiles b{font-size:13px}.huttiles i{margin-top:3px}.huttiles button:before,.huttiles button:after{display:none}}
+@media(min-width:730px) and (max-height:540px){dialog.hutlist{width:95vw;max-width:980px}.huttiles{grid-template-columns:repeat(4,minmax(0,1fr))}.huttiles button{display:block;text-align:center;padding:6px}.huttiles b{padding-right:0;font-size:14px}.huttiles .hutpic{margin:0 auto 4px;width:32px;height:32px;padding:4px}.hutlist .dtop{padding:6px 15px}.hutlist .dcontent{padding:8px 12px}.huttrail,.huttiles i,.hutlist .key{margin-block:4px}.huttiles small{font-size:11px}}
+@media(min-width:1121px) and (max-width:1280px){nav .gamesbtn span{display:none}}
 dialog.cottage{width:min(514px,95vw);max-height:96dvh;max-width:96vw;border:3px solid #613814;box-shadow:0 3px 0 #482717,0 16px 44px #15170950;background:#fff7d9}
 dialog.cottage .dtop{padding:9px 15px;background:#ffe7ac;border-color:#d49a5e}
 dialog.cottage .dtop h2{font:bold clamp(18px,4vw,22px) var(--ui);color:#603210;gap:8px}
@@ -1477,6 +1514,7 @@ const symbols={
  sign:'<path d="M12 2v2m0 5v3m0 5v5M4 4h14l3 2.5L18 9H4zm16 8H6l-3 2.5L6 17h14z"/>',
  search:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/>',
  minus:'<circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/>',
+ pad:'<path fill="#e2f4d9" stroke-width="1.8" d="M8 6h8c3 0 4 2 5 6l1 5q-1 5-5 1l-2-2H9l-2 2q-4 4-5-1l1-5q1-6 5-6Z"/><path stroke-width="2" d="M6 11h4M8 9v4m7-1h.1m2.6-2.5h.1"/>',
  burst:'<path fill="currentColor" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>'
 };
 const ic=k=>`<svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${symbols[k]||''}</svg>`;
@@ -1770,25 +1808,26 @@ function nav(){if(rv)return revNav();
  return ctrl(loc?'back':'tour',ic(loc?'map':'sign')+'<span>'+(loc?t('Map','回到乐园'):t('Trails','游园路线'))+'</span>','mapbtn',loc?t('Park map','回到乐园'):t('Choose a trail','游园路线'))+
  (loc?ctrl('time',ic('steam')+'<span>'+t('Time train','时光列车')+'</span>','timebtn',t('Time train','时光列车')):nameButton())+
  ctrl('read',ic('book')+'<span>'+t('Field notes','知识卡')+'</span>','bookbtn',t('Field notes','知识卡'))+
+ (loc?'':ctrl('hutlist',ic('pad')+'<span>'+hutNames+'</span>','gamesbtn',hutNames))+
  revLink('',revTitle,'revlink navrev')+
  ctrl('passport',wallet(),'wallet',t('My passport','我的护照')+' · '+gold()+' '+currency)+language()+
  (fullOK?ctrl('full',ic(full?'mini':'full'),'iconbtn fullbtn',full?t('Exit full screen','退出全屏'):t('Full screen','全屏演示')):'')+ctrl('menu',ic('menu'),'iconbtn',t('More','更多选项'))
 }
 // Cottage bounds and the little sign beside each door, in landscape coordinates.
 const huts=[
- [416,665,282,134,447,866,t('Orchard Pairs','果园翻牌')],
+ [416,665,282,134,447,866,t('Orchard Air Race','飞行棋')],
  [717,888,165,126,775,1001,t('Minesweeper','花田扫雷')],
  [925,969,166,133,993,1091,t('Dig for Gold','挖金子')],
  [2849,840,145,128,2869,959,t('Brook Fishing','溪边钓鱼')],
  [3010,760,169,123,3131,876,t('Park Drive','模拟驾驶')],
- [3544,805,134,111,3584,903,t('Paper Plane','纸飞机')],
+ [3544,805,134,111,3584,903,t('Cloud Rescue','云海救援')],
  [3334,1032,184,136,3401,1161,t('Pet Auto Chess','萌宠自走棋')],
- [615,1120,54,43,642,1140,t('Fruit Catch','接水果')]
+ [615,1120,54,43,642,1140,t('Orchard Links','果园连线')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=1';
 function hutIcon(i){
  const paths=[
- '<path fill="#fd5541" d="M12 7C-4 0 3 26 12 21c8 5 17-21 0-14Z"/><path fill="#79c942" d="M11 7Q11 0 20 2Q17 9 11 7Z"/><path stroke="white" d="M6 12l1-2"/>',
+ '<g transform="rotate(33 12 12)" stroke="#803415" stroke-width="1.4" stroke-linejoin="round"><path fill="#ed6650" d="M10 8l-8 5v3l8-2v4l-3 2v2l5-1 5 1v-2l-3-2v-4l8 2v-3l-8-5V5q-2-7-4 0Z"/><path fill="#fff1c7" d="M10 7q2-2 4 0v2h-4Z"/></g>',
  '<path fill="#ee4b38" d="M6 4l5-2 10 4v9l-9-3-6 2Z"/><path d="M5 2v19H2h9" fill="none" stroke-width="2.4"/>',
  '<path fill="#ffae12" d="M2 15l4-8 9-4 7 10-3 6-12 1Z"/><path fill="#fff277" d="M2 15l4-8 9-4 1 9Z"/><path fill="#fff" stroke="none" d="M8 8l5-2-4 5H6Z"/>',
  '<path fill="#50bdde" d="M17 10Q9 1 2 12q7 11 15 2l5 3V7Z"/><circle fill="#382519" cx="7" cy="11" r="1"/>',
@@ -1805,15 +1844,34 @@ function littleHouses(){
 let unloadHut=null,gameCode=null;
 function quitHut(){if(unloadHut){unloadHut();unloadHut=null}}
 modal.addEventListener('close',()=>{if(!modal.open)quitHut()});
+function hutProgress(i){
+ const key=i===0?'flight.v1':i===6?'petChess.v2':i===5?'rescue.v1':i===7?'harvest.v1':i===4?'parkDrive.v1':'v2.'+i;
+ let mask=0,stars='';
+ try{
+  mask=Number(localStorage.getItem('park.hut.'+key));
+  if(i===6){const old=Number(localStorage.getItem('park.hut.petChess.v1'));mask|=(old&15)|((old&16)<<1)}
+  else stars=localStorage.getItem('park.hut.stars.'+(i||'flight'))||''
+ }catch{}
+ return Array.from({length:i===1?8:i===6?6:5},(_,j)=>mask&(1<<j)?(stars[j]==='3'?3:1):0)
+}
 function hutList(){
- showCard('hutlist',[hutNames,'<div class="service">'+huts.map((h,i)=>ctrl('hut.'+i,hutIcon(i)+h[6])).join('')+'</div>'])
+ const fields=huts.map((_,i)=>hutProgress(i)),done=fields.filter(a=>a.some(Boolean)).length;
+ const tips=t(['Roll, jump and land','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Plan a formation','Trace fruit chains'],['掷骰起飞，可双人','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','搭配阵容和站位','连 5 个清一行']);
+ const tint=['#fce2c1','#deebbb','#ffdf93','#cdebe6','#d4e9d8','#cfe9ff','#f4d7bb','#f8d6d0'];
+ const tiles=huts.map((h,i)=>{
+  const a=fields[i],n=a.filter(Boolean).length;
+  const bar=a.map(x=>`<u class="${x===3?'master':x?'won':''}"></u>`).join('');
+  return `<button data-do="hut.${i}" style="--tint:${tint[i]}">${hutIcon(i)}<span><b>${h[6]}</b><small>${tips[i]}</small><i>${bar}<em>${n}/${a.length}</em></i></span></button>`
+ }).join('');
+ showCard('hutlist',[hutNames,`<div class="huttrail">${done===8?t('All eight visited!','八座小屋全部点亮！'):t('Cottages lit · ','点亮小屋 ')+done+' / 8'}${ctrl('surprise',ic('spark')+t('Surprise me','随便玩一个'))}</div><div class="huttiles">${tiles}</div><p class="key">${t('Green marks a clear, gold marks three stars. Pet saves are separate.','通过一关点亮小屋。绿色通关，金色三星。自走棋独立存档。')}</p>`])
 }
 function enterHut(i){
+ const next=dstate==='hutlist'&&i!==6&&i!==0?Math.max(0,hutProgress(i).indexOf(0)):0;
  if(!huts[i])return;
  showCard('cottage',[hutIcon(i)+huts[i][6],'<div id="cabinplay" role="group" aria-labelledby="dtitle">'+t('Opening…','正在开门…')+'</div>']);
  const root=$('#cabinplay');
  const launch=()=>{
-  if(root.isConnected&&modal.open)unloadHut=window.cottageGames({i,root,t,hutIcon,ctrl,hikerBody,quiet:noMotion()})
+  if(root.isConnected&&modal.open)unloadHut=window.cottageGames({i,root,t,hutIcon,ctrl,hikerBody,quiet:noMotion(),startLevel:next})
  };
  if(window.cottageGames)return launch();
  if(!gameCode)gameCode=new Promise((ok,fail)=>{
@@ -2547,7 +2605,7 @@ function showCard(k,result,reset=true){
  haltWalk();trip=null;
  if(k!=='time')stopClock();if(!result)return;
  let prior=modal.scrollTop,same=k===dstate;modal.className=k;
- modal.innerHTML=`<div class="dtop"><h2 id="dtitle">${ic(({time:'steam',read:'book',tour:'sign',counts:'spark',menu:'compass',quiz:'spark',passport:'ticket',result:'burst'})[k]||'book')}${result[0]}</h2>${ctrl('close',ic('close'),'xbtn',t('Close','合上'))}</div><div class="dcontent">${result[1]}</div>`;
+ modal.innerHTML=`<div class="dtop"><h2 id="dtitle">${ic(({hutlist:'pad',time:'steam',read:'book',tour:'sign',counts:'spark',menu:'compass',quiz:'spark',passport:'ticket',result:'burst'})[k]||'book')}${result[0]}</h2>${ctrl('close',ic('close'),'xbtn',t('Close','合上'))}</div><div class="dcontent">${result[1]}</div>`;
  dstate=k;if(!modal.open)modal.showModal();modal.scrollTop=k==='read'?0:same&&!reset?prior:0;
  if(k==='read'){const tab=modal.querySelector('.chapters .on');if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-10}
  if(k==='read'&&(group===2||group===6))activateCard(group+'.'+(noteN+1));
@@ -3351,7 +3409,7 @@ const nameText=()=>mapMode==='names'?t('Hide names','收起名称'):t('Show name
 const nameButton=()=>ctrl('names',ic('pin')+'<span>'+nameText()+'</span>','namesbtn',nameText());
 function viewSwitches(){
  return `<p class="walktip">${t('Tap a path or lawn to walk. The visitor goes around obstacles, walks over bridges and rows across open water. By the lake, tap the swing, café or reading gazebo. Tap the bakery for a warm roll, coffee and a seat at the table. Rest on a bench by the lake or under the apple tree. Tap the lawn to get up. Use the arrow keys or WASD to steer. Drag to pan. Visit the cart for trails, find a surprise quiz by the apple tree or ride the train through time.','拖动地图看风景。点小路或草坪散步，小人会绕开障碍。走上桥面时步行，进入水面时自动划船。湖边可以荡秋千、喝咖啡、去凉亭看书。点面包房，小人会先买面包，再买咖啡，坐到小桌边享用。湖边和苹果树下的长椅都能坐。点草坪就能起身。方向键或 WASD 也能控制方向。点入口的摊车选路线，去苹果树边找一道随机题，坐上小火车看时间线。')}</p><div class="service viewsettings">
- ${ctrl('hutlist',ic('play')+hutNames)}
+ ${ctrl('hutlist',ic('pad')+hutNames)}
  ${ctrl('toCafe',ic('cup')+t('Walk to the coffee kiosk','去咖啡亭'))}
  ${ctrl('names',ic('pin')+nameText())}
  ${ctrl('scenery',ic('map')+(mapMode==='scenery'?t('Show markers','显示景点编号'):t('Hide all markers','隐藏所有标记')))}
@@ -4101,14 +4159,16 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound]=await Promise.all(['../park/practice-17e900128.js',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile].map(url=>fetch(url)));
-  if(!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame]=await Promise.all(['../park/practice-17e900128.js',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js','../park/pet-meadow-26x.js?stages=6&trip=5'].map(url=>fetch(url)));
+  if(!airGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
    return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
   };
   const [bank,land,portal,ridge,music]=await Promise.all([questions.text(),asURL(map),asURL(tunnel),asURL(hill),asURL(pianoSound)]);
-  practice=bank+'\n;'+await houses.text();mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
+  const embed=async(res,key,api)=>'\n;window.'+key+'=(()=>{\n'+(await res.text()).replace(/^export function /gm,'function ')+'\nreturn {'+api+'}})();\n';
+  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount');
+  mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
  }catch{showCard('save',[t('Offline copy','离线版'),t('Connect and try again to save the park, games and exercises.','请联网后重新保存地图、游戏和题库。')]);return}
  }
  let copy=document.documentElement.cloneNode(true);
@@ -4133,6 +4193,11 @@ function handle(raw,ev){
  switch(op){
  case 'hut':enterHut(n);break;
  case 'hutlist':hutList();break;
+ case 'surprise':{
+  let ids=huts.map((_,i)=>i),fresh=ids.filter(i=>!hutProgress(i).some(Boolean));
+  if(fresh.length)ids=fresh;
+  enterHut(ids[Math.floor(Math.random()*ids.length)]);break
+ }
  case 'bakery':visitBakery();break;
  case 'piano':case 'readingBench':case 'roseBench':case 'appleBench':case 'bench':case 'swing':case 'gazebo':gardenTrip(op);break;
  case 'coffee':case 'kiosk':visitCafe(op==='kiosk',ev);break;
@@ -4244,9 +4309,9 @@ document.addEventListener('visibilitychange',()=>document.body.classList.toggle(
  initial(location.hash.slice(1)||document.documentElement.dataset.start);
  const entry=new URLSearchParams(location.search);
  if(!loc&&!rv){
-  if(entry.get('game')==='mines')enterHut(1);
-  else if(entry.get('game')==='drive')enterHut(4);
-  else if(['pets','golf'].includes(entry.get('game')))enterHut(6);
+  const key=entry.get('game'),hut=['flight','mines','gold','fish','drive','plane','pets','fruit'].indexOf(key==='pairs'?'flight':key);
+  if(key==='games')hutList();
+  else if(hut>=0||key==='golf')enterHut(hut<0?6:hut);
   else if(entry.get('view')==='fruit'&&entry.get('play')==='1')enterHut(7);
  }
 
