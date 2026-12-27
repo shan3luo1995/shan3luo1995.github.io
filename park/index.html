@@ -4044,8 +4044,75 @@ function enableZoom(){
  land.addEventListener('touchend',released);land.addEventListener('touchcancel',released)
 }
 
+// Reuse the same small light map on return visits, below all characters.
+let appleTreeLight;
+function orchardLight(){
+ const terrain=$('#terrain');
+ if(appleTreeLight)return terrain.before(appleTreeLight);
+ const el=document.createElement('canvas'),w=560,h=416;
+ el.width=w/2;el.height=h/2;
+ const c=el.getContext('2d');
+ if(!c||typeof Path2D==='undefined'||!window.CSS?.supports('mix-blend-mode','hard-light'))return;
+ el.setAttribute('aria-hidden','true');
+ el.style.cssText='position:absolute;pointer-events:none;mix-blend-mode:hard-light;image-rendering:auto;left:'+pct(660,worldW)+';top:'+pct(1520,worldH)+';width:'+pct(w,worldW)+';height:'+pct(h,worldH);
+ c.scale(.5,.5);
+ // Keep the village path and bench outside the light mask.
+ c.clip(new Path2D('M0 66L98 44L140 35H164L159 26L167 27L176 32L183 30L191 24L188 20L194 13L200 19L198 26L204 29L210 35L223 25L237 29L233 34L266 45L325 55L406 70L560 107V416H0Z M402 315L410 310L486 307L493 313L496 333L511 337L520 356L516 396L420 400L404 390L406 338Z'),'evenodd');
+ function pool(x,y,a,b,ink,centre=.52){
+  c.save();c.translate(x,y);c.scale(a,b);
+  const g=c.createRadialGradient(0,0,centre,0,0,1);
+  g.addColorStop(0,ink);g.addColorStop(1,ink.slice(0,7)+'00');
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ // Cool the sunlit leaf clusters. Leave the seven fruit clear.
+ for(const p of [[193,46,43,42],[169,58,56,34],[231,61,51,37],[267,76,54,34],[125,92,56,31],[163,111,39,26],[241,105,64,38],[80,154,56,36],[113,164,50,36],[178,184,46,25],[325,116,63,40],[367,132,38,31],[428,181,67,43],[488,212,62,42],[435,236,27,20]]){
+  pool(...p,'#56688a',.59)
+ }
+ for(const p of [[355,111,32,25],[423,170,70,34],[502,208,46,33]])pool(...p,'#566957dd');
+ pool(241,173,242,134,'#50648269',.18);
+ pool(234,226,208,92,'#53658485',.15);
+ pool(350,223,152,54,'#4c61856a',.24);
+ // Uneven canopy shade extends left and right of the existing shade by the seat.
+ for(const p of [[153,286,96,57],[238,301,93,69],[305,316,103,80],[395,316,115,54],[345,360,113,56],[418,362,36,45]]){
+  pool(...p,'#375584be',.38)
+ }
+ pool(342,345,110,63,'#395883cb',.58);
+ pool(339,341,78,58,'#8e8987ed',.54);
+ pool(399,347,15,56,'#456581d0',.26);
+ let state=47;
+ const roll=()=>((state=state*16807%2147483647)/2147483647);
+ // Keep the dapple pattern stable through zoom, resize and navigation.
+ for(const [x,y] of [[180,303],[275,290],[318,277],[349,292],[374,282],[425,305],[444,296],[405,377],[372,388],[330,390],[291,377]]){
+  for(let i=0;i<9;i++)pool(x-28+roll()*56,y-8+roll()*16,9+roll()*12,4+roll()*8,'#425886ad',.15)
+ }
+ // Diffuse the baked shadow and break up its edge with small glints.
+ for(const p of [[284,320,23,9],[305,352,23,11],[358,330,21,10],[381,373,33,9],[389,316,12,19],[344,381,20,7]])pool(...p,'#8f925f8a',.21);
+ for(let i=0;i<63;i++){
+  const x=254+roll()*144,y=286+roll()*94;
+  for(let k=0;k<3;k++)pool(x+roll()*15,y+roll()*7,2+roll()*6,1+roll()*3,'#a49b86b2',.15)
+ }
+ c.globalCompositeOperation='destination-out';
+ for(const [x,y] of [[401,324],[393,351],[386,367],[295,378],[352,307],[283,299],[137,285],[192,282]]){
+  for(let i=0;i<5;i++)pool(x-8+roll()*19,y-6+roll()*11,5+roll()*12,2+roll()*5,'#000000bb',.2)
+ }
+ for(let j=0;j<58;j++){
+  const x=96+roll()*365,y=255+roll()*138;
+  for(let k=0;k<4;k++)pool(x+roll()*21,y+roll()*10,3+roll()*7,1.8+roll()*3,'#000000cb',.2)
+ }
+ for(const p of [[178,35,26,29],[260,95,20,33],[89,135,18,30],[331,112,29,17],[454,162,21,21]])pool(...p,'#00000032',.08);
+ for(const [x,y] of [[194,83],[142,143],[308,138],[193,197],[129,242],[414,211],[474,240]])pool(x,y,17,17,'#000000',.77);
+ pool(151,357,53,61,'#000000',.84);
+ pool(224,314,28,71,'#000000c9',.73);
+ pool(233,345,37,63,'#000000d0',.51);
+ pool(280,373,51,20,'#000000ab',.4);
+ pool(332,306,12,11,'#000000bd',.54);
+ appleTreeLight=el;
+ terrain.before(el)
+}
+
 function mountScene(){
  enableZoom();
+ orchardLight();
  if(focusView){
   const pan=$('#pan'),world=$('#world');
   const {x,y,rail,walker}=focusView;
