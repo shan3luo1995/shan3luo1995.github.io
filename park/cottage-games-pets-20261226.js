@@ -39,7 +39,10 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
   ended=true;stop();
   if(win){
    cleared|=1<<level;
-   try{localStorage.setItem(record,String(cleared))}catch{}
+   try{
+    const previous=i===6?Number(localStorage.getItem(record))&63:0;
+    localStorage.setItem(record,String(previous|cleared))
+   }catch{}
    mark()
   }
   $('#glegend').innerHTML=(win?star:'')+s;
@@ -132,25 +135,33 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
    }
   }
  }
- function start(trip){
+ function start(trip,resume){
   stop();ended=false;cols=0;flag=null;nextTrip=null;entry=trip;
-  [pairs,sweeper,mining,fish,flowers,paperFlight,petChess,fruitCatch][i](trip);mark()
+  if(i===6&&files)cleared=resume?.cleared??(trip?cleared:0);
+  [pairs,sweeper,mining,fish,flowers,paperFlight,petChess,fruitCatch][i](trip,resume);mark()
  }
  root.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
+  if(i===6&&b.dataset.act==='saves'){
+   stop();ended=true;nextTrip=null;files.show();return
+  }
   if(b.dataset.level!==undefined){
    const k=+b.dataset.level;
    if(Number.isInteger(k)&&k>=0&&k<levelCount&&k!==level){
     const trip=k===level+1?nextTrip?.():null;
+    if(i===6&&!trip)files.reset();
     level=k;start(trip);$('[data-level="'+level+'"]').focus({preventScroll:true})
    }
    return
   }
   if(b.dataset.act==='next'&&ended&&level<levelCount-1){const trip=nextTrip?.();level++;start(trip);return}
-  if(b.dataset.act==='newrun'&&i===6&&ended){level=0;start();return}
-  if(b.dataset.act==='again'){start(entry);return}
+  if(b.dataset.act==='newrun'&&i===6&&ended){files.reset();level=0;start();return}
+  if(b.dataset.act==='again'){
+   if(i===6&&!entry)files?.reset();
+   start(entry);return
+  }
   if(!ended)onAction(b.dataset.act??Number(b.dataset.cell))
  };
  root.oncontextmenu=e=>{
@@ -1037,22 +1048,28 @@ function paperFlight(){
  update();draw();if(quiet)begin()
 }
 // Only the pet cottage needs the meadow, sprites and battle rules.
-let meadowMount;
-function petChess(trip){
+let meadow,files;
+function petChess(trip,resume){
   const view=level;
   let live=true;
   detach=()=>{live=false};
-  function ready(mount){
+  function ready(api){
     if(!live||!root.isConnected||view!==level)return;
-    onAction=mount({root,t,level:view,trip,quiet,act,board,result,delay,stopTimers:()=>{
+    if(!files){
+     files=api.createSaves({root,t,board,load:state=>{
+      level=state?.level??0;start(state?.trip,state)
+     }});
+     if(files.show(true))return
+    }
+    onAction=api.mount({root,t,level:view,trip,resume,files,cleared,quiet,act,board,result,delay,stopTimers:()=>{
       queue.forEach(clearTimeout);queue.clear()
     }});
-    if(trip)$('#gagain').textContent=t('Retry stage','重试本关');
+    if(!ended)$('#gagain').textContent=trip?t('Retry stage','重试本关'):t('New save','新开档');
     mark()
   }
-  if(meadowMount)return ready(meadowMount);
+  if(meadow)return ready(meadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=2').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=3').then(api=>{meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))

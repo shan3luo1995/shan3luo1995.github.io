@@ -491,7 +491,7 @@ function stepBattle(b){
 
 // Original 26px pieces, mirrored from the centre of each half-row. A single
 // sprite sheet is drawn once, only when the cottage is visited.
-let sheet,land,tiles;
+let sheet,land,tiles,vista;
 function artwork(){
  if(sheet)return;
  const paper=(w,h)=>{
@@ -867,7 +867,7 @@ function artwork(){
   const x=rnd(272)+14;
   for(let q=0;q<3;q++)bloom(x+rnd(9),84+rnd(5))
  }
- const vista=c.canvas;c=paper(448,490);c.imageSmoothingEnabled=false;
+ vista=c.canvas;c=paper(448,490);c.imageSmoothingEnabled=false;
  c.drawImage(vista,0,5,300,49,0,0,448,52);
  box(0,45,448,445,'618c3c');
  for(let j=0;j<12;j++)for(let i=0;i<12;i++){
@@ -2129,8 +2129,210 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
  #pc-content .mq-filter select{font-size:12px;padding:5px 2px}
  .mq-sum{font-size:11px}
 }
+/* The save list uses the same meadow and sprites as the board. */
+dialog.cottage:has(.mq-runlist){width:min(512px,97vw)}
+#cabinplay:has(.mq-runlist) .gfoot{margin-top:5px}
+.mq-combat .mq-saves{display:none}
+#cabinplay .gfoot .mq-saves{color:var(--pine);border-color:#91b479;background:#f0f8d7;box-shadow:0 2px #96b378}
+#cabinplay .mq-unsaved,#cabinplay .gfoot .mq-unsaved{color:#9c3723;background:#fff1da}
+.mq-shelfhead,.mq-filetop,.mq-filerow,.mq-file form,.mq-filecash{display:flex;align-items:center;gap:8px}
+.mq-shelfhead{justify-content:space-between;margin:3px 2px 12px}
+.mq-shelfhead strong{font-size:19px;letter-spacing:.04em}
+.mq-stack{max-height:max(145px,calc(93dvh - 235px));overflow:auto;overscroll-behavior:contain;padding:0 2px 4px}
+.mq-file{background:#fffbef;border:1px solid #d7a45c;box-shadow:0 2px #e6be79;border-radius:13px;padding:9px 12px 12px}
+.mq-file+.mq-file{margin-top:10px}
+.mq-filetop{margin-bottom:6px}
+.mq-filetop b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.mq-filetop small{margin-left:auto;white-space:nowrap}
+#cabinplay .mq-filetop button{background:none;padding:3px;color:var(--pine);font-size:13px;border:none;box-shadow:none;flex:none}
+.mq-filerow canvas{display:block;width:26%;height:auto;image-rendering:pixelated;border:1px solid #b38a44;border-radius:8px}
+.mq-filerow>div{display:grid;gap:3px;font-size:13px}
+.mq-filerow strong{color:var(--pine);font-size:16px}
+#cabinplay .mq-filerow button{margin-left:auto}
+.mq-filecash{gap:7px;white-space:nowrap}
+.mq-filecash b{color:#b3383c}
+#pc-content .mq-filecash .mq-money{font-size:13px;padding:1px 6px;gap:3px}
+#pc-content .mq-filecash i{width:13px;height:13px}
+.mq-file form{padding-top:10px}
+.mq-file form span{margin-right:auto}
+.mq-file input{flex:1;min-width:0;background:#fff;border:1px solid #c18d49;border-radius:7px;padding:6px;color:var(--brown);font:inherit;font-size:16px}
+#cabinplay .mq-file [data-file=remove]{background:#a33925;color:white}
+.mq-runlist>small{display:block;margin:9px 2px 2px;color:#815529;font-size:12px}
+@media(max-width:430px){
+ .mq-file{padding:7px 8px 9px}
+ .mq-filetop b,.mq-filerow strong{font-size:14px}
+ .mq-filerow{gap:6px}
+ .mq-filerow canvas{width:24%;min-height:50px;object-fit:cover}
+ #cabinplay .mq-filerow button{font-size:13px;padding-inline:8px}
+}
+@media(max-width:365px),(max-height:450px){
+ #cabinplay .gfoot:has(.mq-saves){gap:4px}
+ #cabinplay .gfoot:has(.mq-saves) button{padding-inline:5px;font-size:11px}
+ #cabinplay .gfoot:has(.mq-saves) .gother{padding-inline:0}
+ .mq-filecash{gap:4px}
+ .mq-filerow>div,.mq-file form{font-size:12px}
+ .mq-filerow canvas{width:21%}
+ #cabinplay .mq-filerow button{padding-inline:5px;font-size:12px}
+}
 `;
-export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers}){
+// One small record per run. A failed write only affects the current browser tab.
+const runKey='park.hut.petChess.run.v1.',temporary=new Map();
+function runIds(){
+ const ids=new Set(temporary.keys());
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k?.startsWith(runKey)){
+    const n=Number(k.slice(runKey.length));
+    if(Number.isSafeInteger(n)&&n>0)ids.add(n)
+   }
+  }
+ }catch{}
+ return [...ids]
+}
+function readRun(id){
+ if(temporary.has(id))return temporary.get(id);
+ try{return localStorage.getItem(runKey+id)}catch{return null}
+}
+function writeRun(id,file){
+ const raw=JSON.stringify(file);
+ try{localStorage.setItem(runKey+id,raw);temporary.delete(id)}
+ catch{temporary.set(id,raw)}
+ return raw
+}
+// Ignore an unreadable slot without overwriting it or blocking other saves.
+function validRun(s){
+ const num=(n,a=0,b=1e7)=>Number.isInteger(n)&&n>=a&&n<=b;
+ const array=(v,n,test)=>Array.isArray(v)&&v.length===n&&v.every(test);
+ const training=r=>array(r,36,n=>num(n,1,6));
+ const offer=n=>n==null||all.includes(n);
+ const lineup=(v,min=72,cap=9)=>Array.isArray(v)&&num(v.length,1,cap)&&
+  v.every(u=>all.includes(u.id)&&num(u.p,min,min+71)&&num(u.copies??1,1,6))&&
+  new Set(v.map(u=>u.id)).size===v.length&&new Set(v.map(u=>u.p)).size===v.length;
+ const a=s.trip,r=s.report;
+ return num(s.level,0,gate)&&num(s.cleared,0,63)&&num(s.capacity,3,9)&&num(s.round,1)&&num(s.gold)&&num(s.wins,0,goals[s.level])&&num(s.hp,0,3)&&
+  lineup(s.team,72,s.capacity)&&lineup(s.foes,0)&&training(s.reserve)&&array(s.shop,4,offer)&&
+  array(s.gear,6,g=>!g||num(g.rank,1,3)&&offer(g.owner))&&num(s.prize,-1,5)&&(s.prize<0||s.gear[s.prize])&&
+  (!s.original||lineup(s.original))&&(!a||num(a.gold)&&num(a.capacity,3,9)&&training(a.reserve)&&
+   (array(a.held,0,offer)||array(a.held,4,offer))&&(Array.isArray(a.squad)&&a.squad.length===0||lineup(a.squad,72,a.capacity)))&&
+  (s.phase==='prep'||r&&['between','over'].includes(s.phase))&&
+  (!r||num(r.round,1)&&num(r.lamps)&&num(r.lit)&&/^\d+\.\d$/.test(r.time)&&['damage','taken','healing','cc'].includes(r.sort)&&
+   (r.pay?['base','interest','total'].every(k=>num(r.pay[k])):s.phase==='over'&&(!r.won||s.level===gate))&&
+   array(r.teams,2,side=>Array.isArray(side)&&num(side.length,1,9)&&side.every(u=>all.includes(u.id)&&num(u.star,1,3)&&
+    ['damage','taken','healing','cc'].every(k=>Number.isFinite(u[k])))))
+}
+
+export function createSaves({root,t,board,load}){
+ let id=0,raw=null,title='',last='',gear;
+ const name=n=>t('Save ','存档 ')+String(n).padStart(2,'0');
+ function reset(){id=0;title='';last='';raw=null;gear=null}
+ function save(state){
+  const json=JSON.stringify(state);
+  if(last!==json){
+   // If another tab changed this record, keep both versions.
+   if(!id||readRun(id)!==raw){id=Math.max(0,...runIds())+1;title=''}
+   raw=writeRun(id,{title,time:Date.now(),state});last=json;gear=state.gear
+  }
+  const key=root.querySelector('.mq-saves');
+  key.textContent=temporary.has(id)?t('Unsaved','仅本页有效'):name(id);
+  key.setAttribute('aria-label',key.textContent+(title?' · '+title:'')+t(' · Switch saves',' · 切换存档'));
+  key.classList.toggle('mq-unsaved',temporary.has(id))
+ }
+ function show(first=false){
+  const slots=runIds(),items=[];
+  let damaged=false;
+  for(const n of slots){
+   try{
+    const data=readRun(n),file=JSON.parse(data);
+    if(!validRun(file.state)||typeof file.title!=='string'||!Number.isFinite(file.time))throw Error();
+    items.push({n,data,file})
+   }catch{damaged=true}
+  }
+  if(first&&!slots.length){
+   // Migrate pre-save equipment into the first adventure only.
+   try{gear=JSON.parse(localStorage.getItem('park.hut.meadow.gear.1'))}catch{}
+   return false
+  }
+  items.sort((a,b)=>b.file.time-a.file.time||b.n-a.n);
+  artwork();
+  root.closest('dialog')?.classList.remove('mq-combat');
+  board('','',`<style>${styles}</style><div id="pc-content" class="mq-runlist">
+   <div class="mq-shelfhead"><strong>${t('Saved runs','闯关存档')}</strong>
+    <button type="button" class="mq-btn green" data-file="new">＋ ${t('New save','新建存档')}</button></div>
+   <div class="mq-stack"></div>
+   <small role="status">${t('Autosaved in this browser. A new save keeps older runs.','进度自动保存在当前浏览器。新建存档会保留旧档。')}</small>
+  </div>`);
+  root.querySelector('.glevels').remove();root.querySelector('#gagain').remove();
+  const box=root.querySelector('.mq-runlist'),stack=box.querySelector('.mq-stack');
+  const notice=box.querySelector('small');
+  const warn=()=>{notice.className='mq-unsaved';notice.textContent=t('Storage unavailable. Unsaved runs last only on this page.','浏览器无法保存，标注「仅本页有效」的进度将在刷新后丢失。')};
+  if(damaged)notice.textContent=t('A damaged save was left untouched.','有存档暂时无法读取，已保留原记录。');
+  if(temporary.size)warn();
+  box.querySelector('[data-file=new]').onclick=()=>{reset();load()};
+  if(!items.length)stack.textContent=t('Start a new adventure!','新建存档，开始一段冒险吧！');
+  for(const {n,data,file} of items){
+   const s=file.state,d=new Date(file.time),tmp=temporary.has(n);
+   const two=n=>String(n).padStart(2,'0');
+   const when=(d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes());
+   const node=document.createElement('section');node.className='mq-file';
+   const label=file.title||name(n),finish=s.phase==='over';
+   const place=(s.level+1)+' · '+t(...levels[s.level].split('|'));
+   const progress=finish?s.hp?t('Cleared','已通关'):t('Retry','挑战结束'):t('Round '+s.round,'第 '+s.round+' 回合');
+   node.innerHTML=`<div class="mq-filetop"><b></b><small class="${tmp?'mq-unsaved':''}">${tmp?t('Unsaved','仅本页有效'):when}</small>
+    <button type="button" data-file="manage">${t('Edit','管理')}</button></div>
+    <div class="mq-filerow"><canvas width="114" height="72" aria-hidden="true"></canvas>
+     <div><strong>${place}</strong><span>${progress} · ${t('Wins','胜场')} ${s.wins}/${goals[s.level]}</span>
+     <span class="mq-filecash"><span class="mq-money"><i></i>${s.gold}</span>${t('Slots','上阵')} ${s.team.length}/${s.capacity} <b>♥ ${s.hp}</b></span></div>
+     <button type="button" class="mq-btn ${stack.childElementCount?'':'green'}" data-file="open">${finish&&!s.hp?t('Review','战报'):t('Resume','继续')} ›</button></div>`;
+   stack.append(node);
+   const el=q=>node.querySelector(q);
+   el('b').textContent=label;
+   const c=el('canvas').getContext('2d');
+   c.drawImage(vista,112,2,114,72,0,0,114,72);
+   const trio=s.team.slice(0,3);
+   trio.forEach((u,j)=>{
+    const x=43+30*(j-(trio.length-1)/2),y=j%2?40:36;
+    c.fillStyle='#30572060';c.fillRect(x+4,y+24,20,3);
+    c.drawImage(sheet,u.id*26,0,26,26,x,y,26,26)
+   });
+   function current(){
+    if(readRun(n)===data)return true;
+    show();return false
+   }
+   el('[data-file=open]').onclick=()=>{
+    if(!current())return;
+    id=n;raw=data;title=file.title;last=JSON.stringify(s);gear=s.gear;load(s)
+   };
+   const manage=el('[data-file=manage]');
+   manage.onclick=()=>{
+    if(el('form')){el('form').remove();return}
+    const form=document.createElement('form');node.append(form);
+    form.innerHTML=`<input aria-label="${t('Save name','存档名称')}" maxlength="16" autocomplete="off">
+     <button type="submit" class="mq-btn tiny green">${t('Save','保存')}</button>
+     <button type="button" class="mq-btn tiny" data-file="delete">${t('Delete','删除')}</button>`;
+    const input=el('input');input.placeholder=name(n);input.value=file.title;input.focus();
+    form.onsubmit=e=>{
+     e.preventDefault();
+    if(current()){file.title=input.value.trim().slice(0,16);writeRun(n,file);show()}
+    };
+    el('[data-file=delete]').onclick=()=>{
+     form.onsubmit=e=>e.preventDefault();
+     form.innerHTML=`<span>${t('Delete this save permanently?','永久删除这份存档？')}</span>
+      <button type="button" class="mq-btn tiny">${t('Cancel','取消')}</button>
+      <button type="button" class="mq-btn tiny" data-file="remove">${t('Delete','确认删除')}</button>`;
+     el('form button').onclick=()=>form.remove();
+     el('[data-file=remove]').onclick=()=>{
+      if(!current())return;
+      try{if(!tmp)localStorage.removeItem(runKey+n);temporary.delete(n);show()}catch{notice.textContent=t('Could not delete.','删除失败，已保留存档。')}
+     }
+    }
+   }
+  }
+  return true
+ }
+ return {save,reset,show,gear:()=>gear}
+}
+export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,result,delay,stopTimers}){
  artwork();
  const $=q=>root.querySelector(q);
  const tr=s=>t(...s.split('|')), name=id=>tr(label[id]), icon=(id,sz='')=>`<img alt="" class="mq-pet ${sz}" src="${tiles[id]}">`;
@@ -2139,11 +2341,11 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  const button=(k,txt,cs='',off=false)=>`<button type="button" class="mq-btn ${cs}" data-act="${k}" ${off?'disabled':''}>${txt}</button>`;
  const coin=n=>`<span class="mq-money"><i></i>${n}</span>`;
  const levelName=()=>practice?t('Practice','自由演练'):tr(levels[level]);
- const saveKey='park.hut.meadow.gear.1',bestPrefix='park.hut.petChess.best.';
+ const bestPrefix='park.hut.petChess.best.';
  const bestKey=bestPrefix+(level<court?'v1.':'v2.')+level;
  let gear=Array(6).fill(null),top=0;
  try{
-  const g=JSON.parse(localStorage.getItem(saveKey));
+  const g=files?files.gear():JSON.parse(localStorage.getItem('park.hut.meadow.gear.1'));
   const owners=new Set();
   if(Array.isArray(g))gear=gear.map((_,i)=>{
    if(!Number.isInteger(g[i]?.rank)||g[i].rank<1)return null;
@@ -2157,12 +2359,11 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   }
  }catch{}
  function own(id){return gear.findIndex(a=>a?.owner===id)}
- function save(){try{localStorage.setItem(saveKey,JSON.stringify(gear))}catch{}}
  function equip(i,id){
   if(!gear[i])return;
   const previous=own(id);
   if(previous>=0)gear[previous].owner=null;
-  gear[i].owner=id;save()
+  gear[i].owner=id
  }
  const giftIcon=i=>`<span class="mq-gift g${i}" aria-hidden="true"></span>`;
  function gearText(i){
@@ -2172,15 +2373,15 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  function loot(){
   const fresh=all.slice(0,6).filter(i=>!gear[i]),pool=all.slice(0,6).filter(i=>!(gear[i]?.rank>=3));
   if(!pool.length)return -1;
-  const i=randomItem(fresh.length?fresh:pool);gear[i]={rank:(gear[i]?.rank||0)+1,owner:gear[i]?.owner??null};save();return i
+  const i=randomItem(fresh.length?fresh:pool);gear[i]={rank:(gear[i]?.rank||0)+1,owner:gear[i]?.owner??null};return i
  }
  let shopping=false,practice=false,qty=3,team=[],foes=[],gold,hp,wins,round,shop,locked,reserve,notice='',tab='',choice=0,chosenGear=0;
- let report=null,capacity=3,original=null;
+ let report=null,capacity=3,original=null,keepTeam=true;
  // A stage boundary pays exactly once, like any other round. Copy the prep
  // state, never the damaged combat units. Retrying reads the same snapshot.
  const initialGold=trip?.gold??startingGold[level],initialSlots=trip?.capacity??3;
  function pack(){
-  const line=level+1===gate?[]:$('#mq-keep').checked?team:deal(level+1,capacity,reserve,team);
+  const line=level+1===gate?[]:keepTeam?team:deal(level+1,capacity,reserve,team);
   return {gold:gold+report.pay.total,capacity,reserve:reserve.slice(),held:locked?shop.slice():[],
    squad:line.map(({id,p})=>({id,p}))}
  }
@@ -2397,7 +2598,18 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   else{clearPick();if(p>=72)aim=p}
   render()
  }
+ // Snapshot player actions and settlement, never animation frames.
+ function checkpoint(){
+  // A cached cottage loader from before saved runs only supports equipment.
+  if(!files){
+   if(!practice&&phase!=='fight')try{localStorage.setItem('park.hut.meadow.gear.1',JSON.stringify(gear))}catch{}
+   return
+  }
+  if(!practice&&phase!=='fight')files.save({level,trip,team,foes,gold,hp,wins,round,shop,locked,reserve,
+   gear,capacity,original,phase,report,prize,keepTeam,cleared:phase==='over'&&won?cleared|(1<<level):cleared})
+ }
  function render(){
+  checkpoint();
   const host=$('#pc-content'),nav=$('.glevels');
   root.closest('dialog')?.classList.toggle('mq-combat',phase==='fight');
   nav.querySelectorAll('[data-act]').forEach(x=>x.remove());
@@ -2563,6 +2775,8 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    <p class="mq-budget">${budget()}</p>
    <p>${t('You enter this stage with '+initialGold+' gold and '+initialSlots+' slots. It needs '+required+' slots. Slots 4–9 cost '+slotPrices.join(', ')+' gold. Add heroes for free in Heroes. If short on a required slot, earn up to 7 gold in a warm-up without risking a heart.','本关开局有 '+initialGold+' 金币和 '+initialSlots+' 个位置。正式对战至少需要 '+required+' 个位置。第 4 至 9 位依次花 '+slotPrices.join('、')+' 金币。可在「选将」免费上阵。凑不够下一必需位置时，可打筹备战拿最多 7 枚，不扣爱心。')}</p>
    <p>${t('Each new round pays '+basePay+' gold, win or lose. Every '+bankStep+' unspent gold at battle start adds 1 interest, up to +'+interestCap+'. Warm-ups and practice pay no interest.','正式对战无论输赢，进入下一回合时发 '+basePay+' 金币。开战时每余 '+bankStep+' 枚多得 1 枚利息，最多 +'+interestCap+'。筹备战和演练不计息。')}</p>
+   <h3>${t('Saved runs','闯关存档')}</h3>
+   <p>${t('This browser saves each formation and result. Leaving mid-battle takes you back to setup. Practice leaves your save alone. Open Saves to switch runs. A new save or a jump to another stage keeps the old one.','布阵和战报自动保存在当前浏览器。战斗中途退出会回到开战前，演练不改存档。点「存档」可切换进度，新开档或单独跳关会保留原档。')}</p>
    <h3>${t('Continue your run','连续闯关')}</h3>
    <p>${t('After a win, tap Continue or the next stage number. Keep all your gold, slots, training and held cards. Collect one round of income and interest, plus three fresh hearts for the next stage. Retry stage restores the stage entry. Jumping to a different stage starts a separate run.','通关后点「继续闯关」或下一关的数字，保留全部余钱、已开位置、训练进度与锁定的卡牌。照常结算一次收入和利息，爱心回满。重试本关会回到本关刚开始时的状态，跳选其他关会另开一局。')}</p>
    <p>${t('Keep formation preserves your team and tiles. Uncheck it for a new team. In Heroes, shuffle teammates or change positions for free. Undo restores the lineup from before the first shuffle of this round. Nine Stars requires its own formation.','默认沿用原队和站位，取消勾选可随机换队。在「选将」里可免费随机组队或只换站位，点「还原」回到本回合第一次随机前的阵容。第六关九星之门需要重新布阵。')}</p>`}
@@ -2724,9 +2938,12 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   phase=practice?'practice':wins>=goals[level]||hp<=0?'over':'between';
   if(phase==='over'&&won)prize=loot();
   // Keep just the latest scorecard, independent of training and the next opponent.
-  report={round,won,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
+  report={round,won,ward:game.ward,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
    pay:phase==='over'&&(!won||level===gate)?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
    teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
+  recap()
+ }
+ function recap(){
   render();
   if(phase==='over')result(won?t('Stage cleared','通关成功'):t('Defeated','挑战结束'),won,won&&level<gate?pack:null)
  }
@@ -2772,7 +2989,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const end=phase==='over';
   const title=report.won?(end?t('Stage cleared!','通关成功！'):t('Victory!','本场获胜！')):t('Defeated','本场惜败');
   const why=report.lamps?t('Lamps ','点灯 ')+report.lit+'/'+report.lamps+' · '+lampsBonus(report.lit):
-   past||report.warmup?'':game.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':game.tick>=550?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
+   past||report.warmup?'':report.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':+report.time>=55?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
   const context=practice?t('Practice','演练'):report.warmup?t('Warm-up','筹备战'):t('R'+report.round,'第 '+report.round+' 回合');
   const progress=past||practice?'':report.warmup?t('Safe','不扣爱心'):t('Wins ','胜场 ')+wins+'/'+goals[level]+' '+'♥'.repeat(hp);
   const back=t('Back to shop','返回训练铺');
@@ -2781,7 +2998,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const breakdown=pay&&!practice&&!report.warmup?`<small class="mq-bank">${t('Base ','基础 ')}${pay.base} + ${t('interest ','利息 ')}${pay.interest}</small>`:'';
   host.innerHTML=`<div class="mq-recap">
    <div class="mq-result ${report.won?'win':''}"><strong>${title}</strong><span>${context} · ${report.time}s</span><span>${progress}</span>
-    ${past?'':`<button type="button" class="mq-btn tiny" data-board>${field}</button>`}</div>
+    ${past||!game?'':`<button type="button" class="mq-btn tiny" data-board>${field}</button>`}</div>
    ${why?`<div class="mq-reason ${report.lamps?'mq-lit':''}">${why}</div>`:''}
    <div class="mq-ledger">
     <div class="mq-teamtabs">${[t('My team','我方'),t('Rival','对手')].map((s,i)=>`<button type="button" class="mq-btn tiny" aria-pressed="${!i}" data-pickside="${i}">${s} · ${report.teams[i].length}</button>`).join('')}</div>
@@ -2794,6 +3011,11 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    ${end&&won?rewards():''}
    ${past?button('back',back,'primary'):end?'':button('continue',practice?t('Back to practice','返回演练'):(report.warmup?t('Collect gold','领取金币'):t('Next round','下一回合'))+'　+'+coin(pay.total)+breakdown,'primary')}
   </div>`;
+  const keep=$('#mq-keep');
+  if(keep){
+   keep.checked=keepTeam;
+   keep.onchange=()=>{keepTeam=keep.checked;checkpoint()}
+  }
   const grid=$('.mq-scores'),map=$('.mq-endmap'),ledger=$('.mq-ledger');
   const rank=()=>{grid.innerHTML=report.teams.map(scoreTable).join('')};
   rank();
@@ -2828,10 +3050,10 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  }
  function mode(){
   if(!practice){
-   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original};
-   practice=true;fresh()
+   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear};
+   gear=gear.map(g=>g&&{...g});practice=true;fresh()
   }else{
-   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original}=stash);
+   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear}=stash);
    stash=null;tab='';clearPick();choice=team[0].id;render()
   }
  }
@@ -2894,7 +3116,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    else{choice=links[id][0];group=-1;tab='heroes';notice=''}
   }else if(op==='gearPick')chosenGear=id;
   else if(op==='equip')equip(chosenGear,id);
-  else if(op==='takeOff'){gear[chosenGear].owner=null;save()}
+  else if(op==='takeOff'){gear[chosenGear].owner=null}
   else if(op==='unpick')clearPick();
   else if(op==='bench'&&pick&&!pick.side)removeHero(pick.id);
   else if(op==='practice'){mode();return}
@@ -2917,7 +3139,12 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   render()
  }
  board('','',`<style>${styles}</style><div id="pc-content"></div>`);
- fresh();
+ if(files)$('#gagain').insertAdjacentHTML('beforebegin',act('saves',t('Saves','存档'),'mq-saves'));
+ if(resume){
+  ({team,foes,gold,hp,wins,round,shop,locked,reserve,capacity,original,phase,report,prize,keepTeam}=resume);
+  choice=team[0].id;won=!!report?.won;
+  recap()
+ }else fresh();
  return action=>{
   if(typeof action!=='string')return;
   if(phase==='prep')setup(action);
