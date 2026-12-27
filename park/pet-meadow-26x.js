@@ -51,7 +51,6 @@ const slotPrices=[3,3,4,5,6,8];
 const minSlots=[3,3,4,6,6,9];
 const startingGold=[3,6,10,13,15,slotPrices.reduce((a,n)=>a+n,0)];
 const basePay=7,bankStep=5,interestCap=3;
-const carryLimit=3;
 function affordable(capacity,gold,target){
  let slots=capacity,price=0;
  while(slots<target&&price+slotPrices[slots-3]<=gold){
@@ -146,6 +145,48 @@ function slot(team,id,final=false){
  const free=p=>!team.some(u=>u.p===p);
  const order=final?pads:(hero[id].range===1?coords:coords.slice().reverse());
  return order.find(free)??Array.from({length:72},(_,i)=>i+72).find(free)
+}
+// Left, right, centre and split fronts. Each rank has its own tiles.
+const lanes=[[2,4,1,3,5,2,0,4,6],[9,7,10,8,6,9,11,7,5],[5,7,3,6,4,8,2,5,9],[8,2,10,1,9,3,7,5,4]];
+function arrange(line,enemy=false){
+ const files=randomItem(lanes.filter(xs=>xs[0]!==col(line[0].p)));
+ const used=[0,0];
+ for(const u of line){
+  const back=+(hero[u.id].range>1),k=used[back]++,depth=3*back+Math.floor(k/3);
+  u.p=sq(files[k],enemy?5-depth:6+depth)
+ }
+ return line
+}
+const lastDraw=[];
+function deal(lv,count,reserve,previous=[]){
+ const ids=[],pool=shuffle(all);
+ const pick=fn=>ids.push(pool.find(id=>!ids.includes(id)&&fn(hero[id])));
+ const pair=fn=>randomItem(links.filter(fn)).slice(0,2);
+ if(lv===2){
+  // One pair and a lead for the other. The player still clears the fog.
+  const type=randomItem([0,1]);
+  ids.push(...pair(v=>v[2]===type),randomItem(pair(v=>v[2]===1-type)))
+ }else if(lv===3){
+  const job=randomItem([0,3]);
+  for(let i=0;i<Math.min(4,count);i++)pick(h=>h.job===job&&h.house===0)
+ }else{
+  const jobs=v=>v.slice(0,2).map(i=>hero[i].job);
+  ids.push(...pair(v=>{
+   const [a,b]=jobs(v);
+   return lv===court?a!==b&&[0,2,3].includes(a)&&[0,2,3].includes(b):[a,b].some(j=>j===0||j===2)
+  }));
+  for(const job of [0,2,3])if(ids.length<count&&!ids.some(id=>hero[id].job===job))pick(h=>h.job===job);
+  if(lv===court)for(const job of [0,2])if(ids.length<count)pick(h=>h.job===job)
+ }
+ if(count-ids.length>=2)ids.push(...pair(([a,b])=>!ids.includes(a)&&!ids.includes(b)));
+ while(ids.length<count)pick(()=>true);
+ const prior=previous.length?previous.map(u=>u.id):lastDraw[lv]||[];
+ if(prior.length===count&&ids.every(id=>prior.includes(id))){
+  const i=lv===3?0:count-1;
+  ids[i]=pool.find(id=>!ids.includes(id)&&hero[id].job===hero[ids[i]].job)
+ }
+ lastDraw[lv]=ids;
+ return arrange(ids.map(id=>piece(id,previous.find(u=>u.id===id)?.p??-1,reserve[id])))
 }
 function synergy(team){
  const house=houses.map(()=>0),job=jobs.map(()=>0),combo=[];
@@ -2078,6 +2119,16 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
  .mq-recap .mq-trip .mq-gift{margin:0;transform:none}
  .mq-trip>div{font-size:11px}
 }
+
+.mq-sum{font-size:12px;line-height:1.25;color:var(--brown)}
+.mq-filter{gap:4px}
+.mq-filter select{min-width:0;max-width:48%;margin-left:auto}
+#cabinplay .mq-filter button{white-space:nowrap;flex:none}
+@media(max-width:420px),(min-width:701px) and (max-width:810px){
+ #cabinplay .mq-filter .mq-btn{padding-inline:5px;font-size:12px}
+ #pc-content .mq-filter select{font-size:12px;padding:5px 2px}
+ .mq-sum{font-size:11px}
+}
 `;
 export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers}){
  artwork();
@@ -2124,19 +2175,25 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const i=randomItem(fresh.length?fresh:pool);gear[i]={rank:(gear[i]?.rank||0)+1,owner:gear[i]?.owner??null};save();return i
  }
  let shopping=false,practice=false,qty=3,team=[],foes=[],gold,hp,wins,round,shop,locked,reserve,notice='',tab='',choice=0,chosenGear=0;
- let report=null,capacity=3;
- // A trip is created only by the victory button. Never carry stats or combat positions.
- const bonus=trip?.gold??0;
- const returning=level===gate?[]:trip?.squad?.slice()??[];
- const carryGold=()=>Math.min(carryLimit,gold);
- const pack=()=>({gold:carryGold(),squad:$('#mq-keep')?.checked?team.map(({id,p})=>({id,p})):[]});
+ let report=null,capacity=3,original=null;
+ // A stage boundary pays exactly once, like any other round. Copy the prep
+ // state, never the damaged combat units. Retrying reads the same snapshot.
+ const initialGold=trip?.gold??startingGold[level],initialSlots=trip?.capacity??3;
+ function pack(){
+  const line=level+1===gate?[]:$('#mq-keep').checked?team:deal(level+1,capacity,reserve,team);
+  return {gold:gold+report.pay.total,capacity,reserve:reserve.slice(),held:locked?shop.slice():[],
+   squad:line.map(({id,p})=>({id,p}))}
+ }
  const required=minSlots[level];
  const warmup=()=>!practice&&capacity<required;
  const income=()=>payout(gold,practice||warmup());
  const cost=()=>slotPrices[capacity-3];
  const ready=()=>affordable(capacity,gold,required);
  const short=()=>warmup()&&gold<cost();
- const opponents=()=>rivals(level,round,practice?qty:short()?capacity:0,foes,wins);
+ function opponents(){
+  const next=rivals(level,round,practice?qty:short()?capacity:0,foes,wins);
+  return trip&&!practice&&!short()&&Math.random()<.5?arrange(next,true):next
+ }
  const opposingPower=()=>rivalPower(level,round,practice||short(),wins);
  const lampsBonus=n=>t('ATK +'+n*lampAtk+'% · Shield '+n*lampShield+'%','攻击 +'+n*lampAtk+'% · 护盾 '+n*lampShield+'%');
  function expand(){
@@ -2150,26 +2207,22 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  function addHero(id,p=aim){
   if(team.length>=capacity||has(id))return;
   const pos=p>=72&&p<144&&!team.some(u=>u.p===p)?p:slot(team,id,final());
-  if(!practice){
-   const i=returning.findIndex(u=>u.id===id);
-   if(i!==-1)returning.splice(i,1)
-  }
   team.push(piece(id,pos,reserve[id]));clearPick()
- }
- function recall(n){
-  for(const {id,p} of returning.slice(0,n))addHero(id,p)
  }
  function removeHero(id){if(team.length<=1)return;team=team.filter(v=>v.id!==id);clearPick()}
  function fresh(){
   stopTimers();shopping=false;phase='prep';tab='';game=null;report=null;prize=-1;cut=null;paused=false;
-  wins=0;hp=3;round=1;gold=practice?10:startingGold[level]+bonus;locked=false;reserve=Array(36).fill(1);team=[];clearPick();
-  capacity=practice?9:3;
-  const start=practice?[0,6,17]:[[0,6,17],[13,4,14],[0,6,17],[12,0,5],[12,14,4],[0,8,15]][level];
-  if(!practice&&returning.length)recall(capacity);
-  else for(const id of start)addHero(id);
+  wins=0;hp=3;round=1;gold=practice?10:initialGold;locked=false;team=[];original=null;clearPick();
+  capacity=practice?9:initialSlots;
+  reserve=!practice&&trip?trip.reserve.slice():Array(36).fill(1);
+  if(practice||final()){
+   for(const id of practice?[0,6,17]:[0,8,15])addHero(id)
+  }else if(trip?.squad.length){
+   for(const {id,p} of trip.squad)addHero(id,p)
+  }else team=deal(level,capacity,reserve);
   foes=opponents();
-  shop=shopRoll(team,true,[],reserve,capacity);
-  if(practice||level===3)shop=[12,...shop.filter(q=>q!==12)].slice(0,4);
+  shop=shopRoll(team,true,practice?[]:trip?.held||[],reserve,capacity);
+  if(practice)shop=[12,...shop.filter(q=>q!==12)].slice(0,4);
   choice=team[0].id;render()
  }
  function meta(){
@@ -2179,12 +2232,14 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  function instruction(){
   if(warmup()&&ready().price){
    const intro=level===court?t('Match the gold tiles to light lamps.','按金格上的职业点灯。'):final()?t('Solve the seal on the gold tiles.','按线索站满九星阵。'):'';
-   if(returning.length)return intro+t('Unlock '+required+' slots. Your previous teammates will rejoin in order.','扩至 '+required+' 人，上关队友会依次归队。')
    return intro+t('Unlock '+required+' slots, then add pets for free in Heroes.','扩至 '+required+' 人，点「选将」免费上阵。')
   }
   if(warmup())return t('Expand to '+required+' slots to challenge. Warm-ups cost no hearts.','扩至 '+required+' 个位置可挑战本关。筹备战赚金币，不扣爱心。');
   if(practice)return t('Set rival count or try star levels in Heroes. Progress stays unchanged.','可调对方人数。点「选将」试不同星级，不影响闯关。');
-  if(level===0)return has(0)&&has(6)?t('Bear + Turtle are ready! Tap a hero, then a lower tile to move.','小熊和小龟已组队。点己方英雄再点下半区格子换位，开战看双宠合体！'):t('Deploy a pair. Tap an ally, then a lower tile to move.','从图鉴选一组搭档。点己方英雄再点下半区格子换位。');
+  if(level===0){
+   const duo=active().combo[0],pair=duo&&links[duo.i];
+   return (pair?name(pair[0])+' + '+name(pair[1])+' · '+tr(pair[3]):t('Deploy a pair','从选将中搭配一对伙伴'))+t('. Tap pet, then tile.','。点英雄再点下半区格子换位。')
+  }
   if(level===1)return t('Put an archer behind a guard. Win twice before losing 3.','前排放守卫，后排放射手。失去三颗心前赢下两场。');
   const rule=active(),ok=rule.ok;
   if(level===2)return (rule.types.has(0)?'✓ ':'○ ')+tr(types[0])+'  '+(rule.types.has(1)?'✓ ':'○ ')+tr(types[1])+t(' · Cast both to clear the fog.',' · 两种合体技均释放才可破雾。');
@@ -2195,6 +2250,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    return t('Facing ','对手 · ')+threat+'　'+t('Lamps ','点灯 ')+rule.count+'/'+rule.lights.length+'<br>'+
     (next?t('Move a '+tr(jobs[next.job])+' to its gold tile.','把'+tr(jobs[next.job])+'移到标有该职业的金格。'):lampsBonus(rule.count))
   }
+  if(team.length<9)return t('Stars '+team.length+'/9 · Fill free slots in Heroes.','九星阵 '+team.length+'/9 · 点「选将」免费补齐，按线索布阵。');
   const check=seal(team);
   return ok?t('The seal fits. Start the battle!','九星就位，开战破阵！'):t('Stars ','九星候选 ')+check.filled+'/9 · '+t('Lines ','行列 ')+(check.hs+check.js)+'/12 · '+t('Clues ','线索 ')+check.hints+'/3'
  }
@@ -2296,12 +2352,12 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    return button('battle',t('Warm-up','筹备战')+'　+'+coin(pay.total),'primary')
   }
   const last=wins+1>=goals[level];
-  const lastTip=level===gate||!carryGold()?t('Win to clear','获胜即通关'):t('Win · carry '+carryGold()+' gold','通关带走 '+carryGold()+' 金币');
+  const lastTip=level===gate?t('Win to clear','获胜即通关'):t('Next stage · '+(gold+pay.total)+' gold','下关 '+(gold+pay.total)+' 金币');
   const bank=practice?'':`<small class="mq-bank">${last?lastTip:t('Next interest','下轮利息')+' +'+pay.interest}</small>`;
   return button('battle',t('Start battle','开始战斗')+bank,'primary')
  }
  function prep(){
-  const multi=practice||goals[level]>1;
+  const multi=practice||!final();
   const tip=t('Green shows gains · 3 copies → 2★ · 6 → 3★','绿色为训练增量 · 3 份升 2★ · 6 份升 3★');
   return `${meta()}${hint()}
    <div class="mq-box">
@@ -2417,7 +2473,8 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const {job,house}=blocked&&capacity===9?active():sy;
   const categories=(a,start)=>a.map((v,i)=>`<option value="${i+start}"${group===i+start?' selected':''}>${tr(v)} · ${groupList(i+start).length}</option>`).join('');
   return `<div class="mq-library"><div class="mq-picker">
-   <div class="mq-filter"><strong>${t('Heroes','英雄')} · ${list.length}</strong>
+   <div class="mq-filter">${practice||final()?`<strong>${t('Heroes','英雄')} · ${list.length}</strong>`:
+    button('deal',t('Shuffle','随机组队'),'tiny')+button('arrange',t('Move','换站位'),'tiny')+(original?button('undo',t('Undo','还原'),'tiny green'):'')}
     <select id="mq-filter" aria-label="${t('Filter by job or faction','按职业或阵营筛选')}">
      <option value="-1">${t('All heroes','全部英雄')}</option>
      ${final()?`<option value="8" ${group===8?'selected':''}>${t('Nine stars','九星候选')} · 9</option>`:''}
@@ -2482,8 +2539,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const next=n=>n+payout(n,false).total;
   const intro=price?t('After expanding to '+slots+' slots, ','扩至 '+slots+' 人后，'):t('With '+slots+' slots, ','当前 '+slots+' 个位置，');
   if(wins+1===goals[level]&&!final()){
-   const keep=Math.min(balance,carryLimit);
-   return intro+t('you have '+balance+' gold. Win now to take '+keep+' into the next stage.','余 '+balance+' 枚。现在获胜，可带 '+keep+' 枚去下一关。')
+   return intro+t('you have '+balance+' gold. Win now to start the next stage with '+slots+' slots and '+next(balance)+' gold.','余 '+balance+' 枚。现在通关，下关有 '+slots+' 个位置和 '+next(balance)+' 枚金币。')
   }
   if(wins+1===goals[level])return intro+t('you have '+balance+' gold. A win ends the stage.','余 '+balance+' 枚。再赢一场就通关。')+
    (balance>=3?t(' You can train a pet now.','可以把余钱用来训练。'):t(' Add pets for free in Heroes.','可在「选将」免费补齐阵容。'));
@@ -2493,7 +2549,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  }
  function rules(){
   const entries=[
-   t('Your Bear and Turtle cast Oak guard together. Try moving the Cat behind them. A single win completes the lesson.','小熊与小龟能一起跃出，给全队加盾。试试把小猫放到它们身后。教学关赢一场就过关。'),
+   t('Each opening includes a duo. Keep the partners alive to see their skill. Put guards in front and archers behind. One win clears this stage.','每局开场都有一对搭档。把守卫放在前面，射手放在后排，保护搭档直到他们一起出招。赢一场就过关。'),
    t('The raiders grow in number. Mix tough guards with back-row archers and a medic.','对方会不断增援。用守卫吸引火力，射手在后排输出，带上医师续航。'),
    t('The fog blocks damage until both Guard and Strike combos fire. Keep both pairs alive until they cast. See Lineup for partners.','迷雾会挡住全部伤害。需要一组「守护」和一组「强攻」都完成合体。点「阵容加成」找搭档，出招前要保护好两组成员。'),
    t('Break the two towers with 4 from a faction and 6 of one job. A pet can count towards both. Open Lineup to filter heroes.','双塔要求至少 4 人同阵营、6 人同职业，一位英雄可以同时计入两项。到「阵容加成」点职业或阵营就能筛选。'),
@@ -2505,11 +2561,11 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
    ${final()?`<p>${instruction()}<br>${t('Lines count 6 house checks and 6 job checks. Select a vacant tile and open Heroes to place a pet. Tap two allies to swap.','行列进度统计 6 条阵营线和 6 条职业线。点空阵眼再选将，或先点一位己方英雄，再点目标格来移动或交换。')}</p>`:''}
    ${practice?'':`<h3>${t('Slots & savings','扩位与利息')}</h3>
    <p class="mq-budget">${budget()}</p>
-   <p>${t('You start with '+(startingGold[level]+bonus)+' gold'+(bonus?' (including '+bonus+' carried over)':'')+' and 3 slots. This stage needs '+required+' slots. Slots 4–9 cost '+slotPrices.join(', ')+' gold. Add pets for free in Heroes. If short on a required slot, play a warm-up for up to 7 gold without losing hearts or earning wins.','本关开局 '+(startingGold[level]+bonus)+' 金币'+(bonus?'（含上关带来的 '+bonus+' 枚）':'')+'、3 个上阵位，正式对战至少需要 '+required+' 个位置。第 4 至 9 位依次花 '+slotPrices.join('、')+' 金币。可一键扩至本关所需位置，再点「选将」免费上阵。凑不够下一必需位置时，可打筹备战拿最多 7 枚，不扣爱心、不计胜场。')}</p>
+   <p>${t('You enter this stage with '+initialGold+' gold and '+initialSlots+' slots. It needs '+required+' slots. Slots 4–9 cost '+slotPrices.join(', ')+' gold. Add heroes for free in Heroes. If short on a required slot, earn up to 7 gold in a warm-up without risking a heart.','本关开局有 '+initialGold+' 金币和 '+initialSlots+' 个位置。正式对战至少需要 '+required+' 个位置。第 4 至 9 位依次花 '+slotPrices.join('、')+' 金币。可在「选将」免费上阵。凑不够下一必需位置时，可打筹备战拿最多 7 枚，不扣爱心。')}</p>
    <p>${t('Each new round pays '+basePay+' gold, win or lose. Every '+bankStep+' unspent gold at battle start adds 1 interest, up to +'+interestCap+'. Warm-ups and practice pay no interest.','正式对战无论输赢，进入下一回合时发 '+basePay+' 金币。开战时每余 '+bankStep+' 枚多得 1 枚利息，最多 +'+interestCap+'。筹备战和演练不计息。')}</p>
    <h3>${t('Continue your run','连续闯关')}</h3>
-   <p>${t('Continue after a win to add up to '+carryLimit+' unspent gold to the next stage. No round pay or interest on a clear. Selecting a stage or restarting gives a fresh start.','通关后点「继续闯关」，最多带走 '+carryLimit+' 枚余钱，加到下一关的开局金币里。通关时不再发回合收入和利息。直接选关或重开按原配置开始。')}</p>
-   <p>${t('Keep your formation to bring the first three pets in deployment order. The rest rejoin as you buy slots, using their old tiles if free. Each stage resets training, slots and hearts. Equipment stays. Nine Stars needs a fresh formation.','勾选「沿用阵容和站位」，按上阵顺序先带前三位，其他队友扩位后依次归队。原格被占用时改站空位。每关重新计算星级、上阵位和爱心，装备保留。第六关九星之门需要重新布阵。')}</p>`}
+   <p>${t('After a win, tap Continue or the next stage number. Keep all your gold, slots, training and held cards. Collect one round of income and interest, plus three fresh hearts for the next stage. Retry stage restores the stage entry. Jumping to a different stage starts a separate run.','通关后点「继续闯关」或下一关的数字，保留全部余钱、已开位置、训练进度与锁定的卡牌。照常结算一次收入和利息，爱心回满。重试本关会回到本关刚开始时的状态，跳选其他关会另开一局。')}</p>
+   <p>${t('Keep formation preserves your team and tiles. Uncheck it for a new team. In Heroes, shuffle teammates or change positions for free. Undo restores the lineup from before the first shuffle of this round. Nine Stars requires its own formation.','默认沿用原队和站位，取消勾选可随机换队。在「选将」里可免费随机组队或只换站位，点「还原」回到本回合第一次随机前的阵容。第六关九星之门需要重新布阵。')}</p>`}
    <h3>${t('Lineup & tactics','布阵与战斗')}</h3>
    <p>${t('Pick different heroes for free within the slot limit. Your half is at the bottom. Tap two tiles to swap. In battle, each hero moves, picks targets and attacks on its own. Every third hit triggers a skill. Melee pets close in, ranged pets step away. Stunned or frozen pets cannot act. The clock keeps running during duo skills.','在空位内可从图鉴免费选择不同英雄。点下半区己方英雄，再点格子即可移动或换位。开战后自动走位寻敌，攻速各异，每三次攻击释放一次技能。近战贴身追击，远程会拉开距离。眩晕和冰冻会阻止行动，合体技期间其他英雄继续战斗。')}</p>
    <p>${t('Three allies from one faction activate its perk. Job bonuses apply to matching pets at 3, 6 and 9. Take the highest tier only. Duo skills need just two partners.','同阵营 3 人激活一次加成。职业按 3、6、9 人取最高档，阵营和职业加成都只作用于对应成员。两只搭档即可自动合体。')}</p>
@@ -2630,6 +2686,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   }
  }
  function fight(){
+  original=null;
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
   camera=null;pinned=null;tracking=null;watched=null;watchKey='';
   game=startBattle(team,foes,level,round,gear,practice||warmup(),wins);
@@ -2668,7 +2725,7 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   if(phase==='over'&&won)prize=loot();
   // Keep just the latest scorecard, independent of training and the next opponent.
   report={round,won,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
-   pay:phase==='over'?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
+   pay:phase==='over'&&(!won||level===gate)?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
    teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
   render();
   if(phase==='over')result(won?t('Stage cleared','通关成功'):t('Defeated','挑战结束'),won,won&&level<gate?pack:null)
@@ -2707,8 +2764,9 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
   const next=level+1;
   if(next>gate)return drop?`<div class="mq-loot">${drop}</div>`:'';
   const keep=next===gate?t('New formation','九星重新布阵'):`<label><input id="mq-keep" type="checkbox" checked autocomplete="off">${t('Keep formation','沿用阵容和站位')}</label>`;
-  const total=startingGold[next]+carryGold();
-  return `<div class="mq-loot mq-trip">${drop}<div>${t('Next','下关')} ${coin(total)}${t(' ('+carryGold()+' saved)','（带入 '+carryGold()+'）')} ${keep}</div></div>`
+  const {base,interest,total}=report.pay;
+  return `<div class="mq-loot mq-trip">${drop}<div>${t('Next · '+capacity+' slots','下关保留 '+capacity+' 个位置')} · ${coin(gold+total)}　${keep}
+   <div class="mq-sum">${t('Saved '+gold+' + pay '+base+' + interest '+interest,'余钱 '+gold+' + 收入 '+base+' + 利息 '+interest)}</div></div></div>`
  }
  function showReport(host,past){
   const end=phase==='over';
@@ -2770,24 +2828,32 @@ export function mount({root,t,level,trip,quiet,act,board,result,delay,stopTimers
  }
  function mode(){
   if(!practice){
-   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity};
+   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original};
    practice=true;fresh()
   }else{
-   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity}=stash);
+   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original}=stash);
    stash=null;tab='';clearPick();choice=team[0].id;render()
   }
  }
  function setup(action){
   const [op,k]=action.split(':'),id=Number(k);
   const hadShortfall=short();
+  if(['deal','arrange','undo'].includes(op)&&!practice&&!final()){
+   if(op==='undo'){
+    if(!original)return;
+    team=original.map(({id,p})=>piece(id,p,reserve[id]));original=null
+   }else{
+    original??=team.map(({id,p})=>({id,p}));
+    team=op==='deal'?deal(level,capacity,reserve,team):arrange(team)
+   }
+   clearPick();choice=team[0].id;group=-1;tab='';shopping=false;render();return
+  }
   if(op==='report'&&report){tab='report';render();return}
   if(op==='expand'||op==='ready'){
    if(practice||capacity>=9||gold<cost())return;
    const {slots,price}=op==='ready'?ready():{slots:capacity+1,price:cost()};
    if(!price)return;
-   const added=slots-capacity;
    gold-=price;capacity=slots;notice='';
-   recall(added);
    if(short()){foes=opponents();clearPick()}
    if(op==='ready'){shopping=false;tab='heroes';group=final()?8:-1;choice=team[0].id}
    render();return

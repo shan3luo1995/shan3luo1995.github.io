@@ -34,7 +34,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
  }
  function score(s){$('#gscore').textContent=s}
  function hint(s){$('#glegend').textContent=s}
- let nextTrip;
+ let nextTrip,entry;
  function result(s,win=true,pack){
   ended=true;stop();
   if(win){
@@ -45,12 +45,18 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
   $('#glegend').innerHTML=(win?star:'')+s;
   $('#glegend').className=win?'good':'oops';
   $('#gagain').classList.add('gmain');
-  $('#gagain').textContent=t('Play again','再玩一次');
+  $('#gagain').textContent=entry?t('Retry stage','重试本关'):t('Play again','再玩一次');
   if(win&&level<levelCount-1){
    $('#gagain').classList.remove('gmain');
    nextTrip=pack;
    $('#gagain').insertAdjacentHTML('afterend',act('next',(pack?t('Continue','继续闯关'):t('Next level','下一级'))+' ›','gmain'))
-  }else if(win)$('#glegend').append(t(' Level '+levelCount+' cleared!',' 第 '+levelCount+' 级通关！'))
+  }else if(win){
+   $('#glegend').append(t(' Level '+levelCount+' cleared!',' 第 '+levelCount+' 级通关！'));
+   if(i===6){
+    $('#gagain').classList.remove('gmain');
+    $('#gagain').insertAdjacentHTML('afterend',act('newrun',t('New run','再闯一轮')+' ›','gmain'))
+   }
+  }
  }
  function board(line,count,html,bar=''){
   root.innerHTML=`<style>#cabinplay{font:600 clamp(14px,3vw,16px)/1.45 var(--ui);color:#4e3822;user-select:none;-webkit-user-select:none}
@@ -127,16 +133,24 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
   }
  }
  function start(trip){
-  stop();ended=false;cols=0;flag=null;nextTrip=null;
+  stop();ended=false;cols=0;flag=null;nextTrip=null;entry=trip;
   [pairs,sweeper,mining,fish,flowers,paperFlight,petChess,fruitCatch][i](trip);mark()
  }
  root.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
-  if(b.dataset.level!==undefined){const k=+b.dataset.level;if(Number.isInteger(k)&&k>=0&&k<levelCount&&k!==level){level=k;start();$('[data-level="'+level+'"]').focus({preventScroll:true})}return}
+  if(b.dataset.level!==undefined){
+   const k=+b.dataset.level;
+   if(Number.isInteger(k)&&k>=0&&k<levelCount&&k!==level){
+    const trip=k===level+1?nextTrip?.():null;
+    level=k;start(trip);$('[data-level="'+level+'"]').focus({preventScroll:true})
+   }
+   return
+  }
   if(b.dataset.act==='next'&&ended&&level<levelCount-1){const trip=nextTrip?.();level++;start(trip);return}
-  if(b.dataset.act==='again'){start();return}
+  if(b.dataset.act==='newrun'&&i===6&&ended){level=0;start();return}
+  if(b.dataset.act==='again'){start(entry);return}
   if(!ended)onAction(b.dataset.act??Number(b.dataset.cell))
  };
  root.oncontextmenu=e=>{
@@ -1033,11 +1047,12 @@ function petChess(trip){
     onAction=mount({root,t,level:view,trip,quiet,act,board,result,delay,stopTimers:()=>{
       queue.forEach(clearTimeout);queue.clear()
     }});
+    if(trip)$('#gagain').textContent=t('Retry stage','重试本关');
     mark()
   }
   if(meadowMount)return ready(meadowMount);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=1').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=2').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
