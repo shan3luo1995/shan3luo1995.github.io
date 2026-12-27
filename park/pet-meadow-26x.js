@@ -46,7 +46,8 @@ const links=[
 ];
 const levels=['First picnic|新芽草坡','Brook raid|溪谷追兵','Veiled woods|迷雾森林','Echo towers|回声双塔','Lantern court|星灯庭院','Nine stars|九星之门'];
 const goals=[1,2,3,4,5,1];
-const court=4,gate=5;
+const towers=3,court=4,gate=5;
+const flameWidth=2,flamePct=30,freezeSec=3;
 const slotPrices=[3,3,4,5,6,8];
 const minSlots=[3,3,4,6,6,9];
 const startingGold=[3,6,10,13,15,slotPrices.reduce((a,n)=>a+n,0)];
@@ -166,7 +167,7 @@ function deal(lv,count,reserve,previous=[]){
   // One pair and a lead for the other. The player still clears the fog.
   const type=randomItem([0,1]);
   ids.push(...pair(v=>v[2]===type),randomItem(pair(v=>v[2]===1-type)))
- }else if(lv===3){
+ }else if(lv===towers){
   const job=randomItem([0,3]);
   for(let i=0;i<Math.min(4,count);i++)pick(h=>h.job===job&&h.house===0)
  }else{
@@ -182,7 +183,7 @@ function deal(lv,count,reserve,previous=[]){
  while(ids.length<count)pick(()=>true);
  const prior=previous.length?previous.map(u=>u.id):lastDraw[lv]||[];
  if(prior.length===count&&ids.every(id=>prior.includes(id))){
-  const i=lv===3?0:count-1;
+  const i=lv===towers?0:count-1;
   ids[i]=pool.find(id=>!ids.includes(id)&&hero[id].job===hero[ids[i]].job)
  }
  lastDraw[lv]=ids;
@@ -207,12 +208,33 @@ function seal(team){
  const hints=Number(a[0]===0)+Number(a[1]===8)+Number(hero[a[3]]?.house===1);
  return {filled,hs,js,hints,valid:filled===9&&new Set(a).size===9&&hs===6&&js===6&&hints===3}
 }
+// Lock onto the last winning deployment. Moving pets and retrying never retarget the towers.
+function echoZone(team,wins,saved){
+ if(wins<1||wins>=goals[towers])return null;
+ // Old saves have no imprint. In that case use the saved board once.
+ function busiest(fixed,first,last,test){
+  if(Number.isInteger(fixed)&&fixed>=first&&fixed<=last)return fixed;
+  let best=first,high=-1;
+  for(let i=first;i<=last;i++){
+   const count=team.filter(u=>test(u.p,i)).length;
+   if(count>high){best=i;high=count}
+  }
+  return best
+ }
+ const x=wins===2?-1:busiest(saved?.x,0,12-flameWidth,(p,i)=>col(p)>=i&&col(p)<i+flameWidth);
+ const y=wins===1?-1:busiest(saved?.y,6,11,(p,i)=>row(p)===i);
+ return {x,y}
+}
+function inEcho(p,z){
+ if(!z||p<72)return 0;
+ return (z.x>=0&&col(p)>=z.x&&col(p)<z.x+flameWidth?1:0)|(row(p)===z.y?2:0)
+}
 function conditions(team,level,practice=false,wins=0){
  const {combo,house,job}=synergy(team);
  const types=new Set(combo.map(v=>v.type));
  const lights=level===court&&!practice?lanterns(team,wins):[];
  const count=lights.filter(l=>l.on).length;
- const ok=practice || level<2 || (level===2?types.has(0)&&types.has(1):level===3?Math.max(...house)>=4&&Math.max(...job)>=6:level===court?count===lights.length:seal(team).valid);
+ const ok=practice || level<2 || (level===2?types.has(0)&&types.has(1):level===towers?Math.max(...house)>=4&&Math.max(...job)>=6:level===court?count===lights.length:seal(team).valid);
  return {ok,types,house,job,combo,lights,count}
 }
 function shopRoll(team,first=false,keep=[],reserve=[],limit=9){
@@ -262,8 +284,9 @@ function rivalPower(lv,round,training,wins=0){
  if(lv===court)return .98+.055*wins;
  return [.69,.93,1.08,1][lv]+.02*wins
 }
-function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0){
+function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null){
  const rule=conditions(team,lv,training,wins);
+ if(lv===towers&&!training&&wins&&zone)rule.zone=zone;
  const rivalScale=rivalPower(lv,round,training,wins);
  const sides=[team,enemy].map((line,s)=>{
   const sy=synergy(line);
@@ -324,7 +347,7 @@ function stepBattle(b){
   b.ward=false;add('open',{lv:b.lv});
   for(const u of living(b,0)){
    const final=b.lv===gate;
-   u.atk=Math.ceil(u.atk*(final?2.65:1.19));
+   if(!u.caught)u.atk=Math.ceil(u.atk*(final?2.65:1.19));
    u.shield+=Math.floor(u.max*(final?1.8:.3));effect('shield',u.p,u.p,0,0)
   }
  }
@@ -352,6 +375,23 @@ function stepBattle(b){
  }
  function protect(u,v,n){
   v.shield+=n;effect('shield',u.p,v.p,0,u.side)
+ }
+ if(tick===1&&b.rule.zone){
+  // Resolve once, before movement. Tower damage/CC belongs to no rival pet.
+  const tower={cc:0};
+  let n=0;
+  for(const v of living(b,0)){
+   const hit=inEcho(v.p,b.rule.zone);
+   if(!hit)continue;
+   n++;v.caught=true;
+   if(hit&1){
+    const loss=Math.round(v.max*flamePct/100);
+    v.hp-=loss;v.tally.taken+=loss;v.hitAt=tick;v.hitFrom=v.p-12;
+    effect('hit',v.hitFrom,v.p,loss,1,null,v)
+   }
+   if(hit&2)control(v,freezeSec*10,tower,'ice')
+  }
+  b.rule.caught=n;add('tower',{n})
  }
  for(const c of b.casts){
   if(c.done||tick<c.at||tick<b.nextCast)continue;
@@ -1000,7 +1040,7 @@ function glow(c,i,x,y,r){
 
 // Reuse the common orchard canvas. Only the moving actors and effects are drawn live.
 const cx=p=>26+36*col(p),cy=p=>66+36*row(p);
-function paint(c,{units,b,focus,aim,final,lights=[],frame=0,cut=null,progress=0,lit=false,tr,reduced,index=0,camera,watch}){
+function paint(c,{units,b,focus,aim,final,lights=[],zone,frame=0,cut=null,progress=0,lit=false,tr,reduced,index=0,camera,watch}){
  const battle=!!b&&!lit;
  if(battle){
   const z=2*camera.z;
@@ -1060,9 +1100,34 @@ function paint(c,{units,b,focus,aim,final,lights=[],frame=0,cut=null,progress=0,
    }
   }
  }
+ const tick=b?b.tick+frame:0;
+ // Preview only on our half. Fade the same tiles under the opening volley.
+ const mark=battle?(tick<8&&b.rule.zone):zone;
+ if(mark){
+  c.save();
+  if(battle&&!reduced)c.globalAlpha=Math.min(1,(8-tick)/5);
+  const fills=['','#d43b19b8','#1471c5c7','#8c3caddb'],edges=['','#ffbe5c','#a2ecff','#ffd4fa'];
+  for(let p=72;p<144;p++){
+   const hit=inEcho(p,mark);
+   if(!hit)continue;
+   const x=cx(p),y=cy(p);
+   cell(p,fills[hit],edges[hit]);
+   if(hit&1){
+    const a=x-(hit===3?7:0);
+    box(a-7,y-2,14,7,'#ff811d');box(a-5,y-6,3,11,'#ffab26');
+    box(a,y-10,3,11,'#ffbd32');box(a+2,y-6,3,9,'#ffcc3f');
+    box(a-5,y+1,10,6,'#ffd15b');box(a-3,y+2,6,5,'#fff9cd');box(a-1,y-3,3,6,'#fff9cd')
+   }
+   if(hit&2){
+    const a=x+(hit===3?7:0);
+    line(a,y-9,a,y+9,'#e9ffff');line(a-7,y+4,a+7,y-4,'#e9ffff');line(a-7,y-4,a+7,y+4,'#e9ffff');
+    box(a-2,y-2,4,4,'white')
+   }
+  }
+  c.restore()
+ }
  if(aim!=null)cell(aim,'#ffed8e55','#fff8d0');
  // Keep the health bars steady, even during hops and dashes.
- const tick=b?b.tick+frame:0;
  if(b?.ward)box(8,49,432,214,'#9188ce28');
  for(const u of units){
   if(u.hp<=0)continue;
@@ -1270,6 +1335,14 @@ function paint(c,{units,b,focus,aim,final,lights=[],frame=0,cut=null,progress=0,
   if(u.shield)box(x-14,y-13,28*Math.min(1,u.shield/u.max),2,'#48beff');
   if(u.star>1&&!battle)text('★'.repeat(u.star),x+9,y-7,8,'#fff395','#82541b');
   if(u.equipped)star(x-12,y+10,4);
+  if(!b&&mark&&!u.side){
+   const hit=inEcho(u.p,mark);
+   if(hit){
+    const ink=hit===1?'#ab3016':hit===2?'#145584':'#69217c';
+    disc(x+11,y+10,7,ink);ring(x+11,y+10,7,'#fff7ca',1.5);
+    text(hit===3?'!!':'!',x+11,y+10,11,'#fff',ink)
+   }
+  }
   if(!b&&lights.length){
    const l=lights.find(q=>q.p===u.p);
    if(l?.on){disc(x+11,y+10,7,'#166247');text('✓',x+11,y+10,10,'#ffef98','#14523c')}
@@ -2105,6 +2178,11 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
  .mq-recap:has(.mq-lit){gap:4px}
 }
 
+@media(max-width:700px) and (max-height:670px){
+ .mq-recap:has(.mq-trip) .mq-scores{max-height:max(142px,calc(96dvh - 335px));overflow:auto;scrollbar-width:thin}
+ .mq-recap:has(.mq-trip) .mq-scores .mq-team{overflow:visible}
+ .mq-recap:has(.mq-trip) .mq-team thead{position:sticky;top:0;z-index:1}
+}
 .mq-trip>div{margin-left:auto;color:var(--pine);font-size:13px;line-height:1.4}
 .mq-trip label{display:inline-flex;align-items:center;gap:4px;min-height:26px;cursor:pointer;vertical-align:middle}
 .mq-trip input{accent-color:var(--pine);margin:0;width:16px;height:16px;cursor:pointer}
@@ -2376,7 +2454,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   const i=randomItem(fresh.length?fresh:pool);gear[i]={rank:(gear[i]?.rank||0)+1,owner:gear[i]?.owner??null};return i
  }
  let shopping=false,practice=false,qty=3,team=[],foes=[],gold,hp,wins,round,shop,locked,reserve,notice='',tab='',choice=0,chosenGear=0;
- let report=null,capacity=3,original=null,keepTeam=true;
+ let report=null,capacity=3,original=null,keepTeam=true,zone=null;
  // A stage boundary pays exactly once, like any other round. Copy the prep
  // state, never the damaged combat units. Retrying reads the same snapshot.
  const initialGold=trip?.gold??startingGold[level],initialSlots=trip?.capacity??3;
@@ -2444,7 +2522,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   if(level===1)return t('Put an archer behind a guard. Win twice before losing 3.','前排放守卫，后排放射手。失去三颗心前赢下两场。');
   const rule=active(),ok=rule.ok;
   if(level===2)return (rule.types.has(0)?'✓ ':'○ ')+tr(types[0])+'  '+(rule.types.has(1)?'✓ ':'○ ')+tr(types[1])+t(' · Cast both to clear the fog.',' · 两种合体技均释放才可破雾。');
-  if(level===3)return t('Faction ','同阵营 ')+Math.min(4,Math.max(...rule.house))+'/4 · '+t('job ','同职业 ')+Math.min(6,Math.max(...rule.job))+'/6';
+  if(level===towers)return t('Faction ','同阵营 ')+Math.min(4,Math.max(...rule.house))+'/4 · '+t('job ','同职业 ')+Math.min(6,Math.max(...rule.job))+'/6';
   if(level===court){
    const next=rule.lights.find(l=>!l.on);
    const threat=tr(links[lamps[wins][2]][3]);
@@ -2456,8 +2534,17 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   return ok?t('The seal fits. Start the battle!','九星就位，开战破阵！'):t('Stars ','九星候选 ')+check.filled+'/9 · '+t('Lines ','行列 ')+(check.hs+check.js)+'/12 · '+t('Clues ','线索 ')+check.hints+'/3'
  }
  function hint(){
-  const good=active().ok;
-  return `<button type="button" class="mq-hint ${good?'':'locked'}" data-act="rules"><span>${notice||instruction()}</span><b>${t('Tips','线索')} ›</b></button>`
+  const activeZone=zone&&!practice&&!warmup();
+  const n=activeZone?team.filter(u=>inEcho(u.p,zone)).length:0;
+  const good=active().ok&&!n;
+  let tip=notice||instruction();
+  if(activeZone){
+   const action=n?t(n+' at risk',n+' 只在险区'):t('✓ All clear','✓ 全部避开');
+   const fire=t('Red −'+flamePct+'% HP','红列扣血 '+flamePct+'%');
+   const ice=t('Blue freezes '+freezeSec+'s','蓝行冰冻 '+freezeSec+' 秒');
+   tip+='<br>'+[zone.x>=0&&fire,zone.y>=0&&ice,action].filter(Boolean).join(' · ')
+  }
+  return `<button type="button" class="mq-hint ${good?'':'locked'}" data-act="rules"><span>${tip}</span><b>${t('Tips','线索')} ›</b></button>`
  }
  function header(){
   const play=phase!=='prep';
@@ -2583,7 +2670,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   }else units=game.all;
   camera=cameraForBattle();
   const lights=phase==='prep'&&level===court&&!practice&&!short()?lanterns(team,wins):[];
-  paint(canvas.getContext('2d'),{units,camera,watch:phase==='fight'?watched:null,b:phase==='prep'?null:game,focus:pick,aim,final:final(),lights,frame,cut:paused&&pinned?null:cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:level})
+  paint(canvas.getContext('2d'),{units,camera,watch:phase==='fight'?watched:null,b:phase==='prep'?null:game,focus:pick,aim,final:final(),lights,zone:phase==='prep'&&!practice&&!warmup()?zone:null,frame,cut:paused&&pinned?null:cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:level})
  }
  function tap(p){
   if(phase!=='prep'||p<0||p>=144)return;
@@ -2606,7 +2693,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    return
   }
   if(!practice&&phase!=='fight')files.save({level,trip,team,foes,gold,hp,wins,round,shop,locked,reserve,
-   gear,capacity,original,phase,report,prize,keepTeam,cleared:phase==='over'&&won?cleared|(1<<level):cleared})
+   gear,capacity,original,phase,report,prize,keepTeam,...(zone?{zone}:{}),cleared:phase==='over'&&won?cleared|(1<<level):cleared})
  }
  function render(){
   checkpoint();
@@ -2770,6 +2857,9 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   ];
   return `<article class="mq-rules"><strong>${levelName()}</strong>
    <p>${practice?t('Choose 1–9 heroes on either side. Practice has no seals, rewards or recorded wins.','双方都可上阵 1 至 9 位。演练不设结界，不掉落装备，也不计入通关。'):entries[level]}</p>
+   ${level===towers&&!practice?`<h3>${t('Dodge the towers','躲避塔击')}</h3>
+   <p>${t('After each win, the towers mark the busiest lanes in your starting formation. The fire tower hits red columns for '+flamePct+'% of max HP. Next, the ice tower freezes the blue row for '+freezeSec+'s. In the last battle both strike once at the start. Purple tiles take both effects.','双塔会记住你上一场获胜时的开局站位，瞄准站得最密的区域。第二场火塔打红色两列，扣除生命上限的 '+flamePct+'%。第三场冰塔冻住蓝色横排 '+freezeSec+' 秒。最后一场双塔齐发，紫色交叉格同时受两种影响。')}</p>
+   <p>${t('Tap a marked pet, then an unmarked empty tile. The marks stay fixed until you win. All allies get a shield when the seal breaks. Only pets that dodge the strike get +19% ATK.','开战时只打一次。先点带叹号的小动物，再点没有标记的空格。赢之前，标记不会变。破塔后全队获得护盾，躲开塔击的英雄还能加 19% 攻击。')}</p>`:''}
    ${final()?`<p>${instruction()}<br>${t('Lines count 6 house checks and 6 job checks. Select a vacant tile and open Heroes to place a pet. Tap two allies to swap.','行列进度统计 6 条阵营线和 6 条职业线。点空阵眼再选将，或先点一位己方英雄，再点目标格来移动或交换。')}</p>`:''}
    ${practice?'':`<h3>${t('Slots & savings','扩位与利息')}</h3>
    <p class="mq-budget">${budget()}</p>
@@ -2874,11 +2964,15 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    <div class="mq-options">${button('zoom',autoZoom?t('Full map','全图'):t('Zoom in','放大'),'tiny')}${button('slow',speed===.5?t('Normal ×1','常速 ×1'):t('Slow ×0.5','慢放 ×0.5'),'tiny')}</div>
    <div class="mq-actions">${button('pause',t('Pause','暂停'))}${button('speed','×'+speed)}${button('skip',t('Finish','直接看结果'),'green')}</div>`
  }
+ function towerResult(n){
+  return n?t('Caught by towers · '+n,'被塔击中 '+n+' 只'):t('Perfect dodge!','完美闪避！')
+ }
  function log(){
   const list=feed.slice(-4).reverse();
   return list.map(e=>{
+   if(e.kind==='tower')return `<div class="mq-open">✦ ${towerResult(e.n)}</div>`;
    if(e.kind==='light')return `<div class="mq-open">✦ ${t('Lamps','星灯')} × ${e.n} · ${lampsBonus(e.n)}</div>`;
-   if(e.kind==='open')return `<div class="mq-open">✦ ${t('Seal broken · team boosted','结界已破 · 全队强化')}</div>`;
+   if(e.kind==='open')return `<div class="mq-open">✦ ${game.rule.caught?t('Seal broken · all shielded','结界已破 · 全队获得护盾'):t('Seal broken · team boosted','结界已破 · 全队强化')}</div>`;
    const title=e.s?t('Rival','对方'):t('Team','我方');
    if(e.kind==='cast')return `<div class="mq-entry" style="--tag:${tints[e.type]}">${duo(e.i)}<span>${title} · <b>${tr(links[e.i][3])}</b><small>${tr(effects[e.type])}</small></span></div>`;
    if(e.seconds)return `<div class="mq-entry">${icon(e.id)}<span>${title} · <b>${tr(skills[e.id])}</b><small>${t('Stunned ','眩晕 ')}${e.count}${t(' foes · ',' 只 · ')}${e.seconds}${t('s',' 秒')}</small></span></div>`;
@@ -2903,7 +2997,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   original=null;
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
   camera=null;pinned=null;tracking=null;watched=null;watchKey='';
-  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins);
+  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins,zone);
   render();update();last=performance.now();delay(play,30)
  }
  function play(){
@@ -2933,12 +3027,14 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   won=game.result===0;
   if(!practice&&!warmup()){
    if(won)wins++;else hp--;
+   if(won&&level===towers)zone=echoZone(team,wins);
    if(wins>top){top=wins;try{localStorage.setItem(bestKey,String(wins))}catch{}}
   }
   phase=practice?'practice':wins>=goals[level]||hp<=0?'over':'between';
   if(phase==='over'&&won)prize=loot();
   // Keep just the latest scorecard, independent of training and the next opponent.
   report={round,won,ward:game.ward,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
+   caught:game.rule.caught,
    pay:phase==='over'&&(!won||level===gate)?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
    teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
   recap()
@@ -2988,7 +3084,10 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  function showReport(host,past){
   const end=phase==='over';
   const title=report.won?(end?t('Stage cleared!','通关成功！'):t('Victory!','本场获胜！')):t('Defeated','本场惜败');
+  const towersHit=Number.isInteger(report.caught);
   const why=report.lamps?t('Lamps ','点灯 ')+report.lit+'/'+report.lamps+' · '+lampsBonus(report.lit):
+   towersHit&&report.ward?t('Seal held · 4 in a faction + 6 in a job','结界未破 · 需同阵营 4 只、同职业 6 只')+' · '+towerResult(report.caught):
+   towersHit?towerResult(report.caught)+(report.caught&&!report.won?t(' · Move marked pets to clear tiles.',' · 把标有叹号的小动物移到安全格。'):''):
    past||report.warmup?'':report.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':+report.time>=55?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
   const context=practice?t('Practice','演练'):report.warmup?t('Warm-up','筹备战'):t('R'+report.round,'第 '+report.round+' 回合');
   const progress=past||practice?'':report.warmup?t('Safe','不扣爱心'):t('Wins ','胜场 ')+wins+'/'+goals[level]+' '+'♥'.repeat(hp);
@@ -2999,12 +3098,13 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   host.innerHTML=`<div class="mq-recap">
    <div class="mq-result ${report.won?'win':''}"><strong>${title}</strong><span>${context} · ${report.time}s</span><span>${progress}</span>
     ${past||!game?'':`<button type="button" class="mq-btn tiny" data-board>${field}</button>`}</div>
-   ${why?`<div class="mq-reason ${report.lamps?'mq-lit':''}">${why}</div>`:''}
+   ${why?`<div class="mq-reason ${report.lamps||(!report.ward&&report.caught===0)?'mq-lit':''}">${why}</div>`:''}
    <div class="mq-ledger">
     <div class="mq-teamtabs">${[t('My team','我方'),t('Rival','对手')].map((s,i)=>`<button type="button" class="mq-btn tiny" aria-pressed="${!i}" data-pickside="${i}">${s} · ${report.teams[i].length}</button>`).join('')}</div>
     <div class="mq-scores" data-current="0"></div>
     <details><summary>${t('Tap to rank · Gold marks team highs','点表头排名 · 金色为本队单项最高')}　<b>${t('Scoring','统计说明')}</b></summary>
      ${t('Damage dealt and taken include absorbed shields after mitigation. Excess damage and overhealing do not count. CC adds up the seconds each enemy spent stunned, frozen or slowed. Overlaps count once, with stun and freeze first. Partners share direct duo effects equally.','伤害与承伤包括护盾实际吸收的部分，扣除减伤和溢出。治疗只算实际回血。控制按每个敌人眩晕、冰冻或减速的秒数累加，同一目标重叠时只算一次，优先计眩晕和冰冻。合体技直接产生的数值由两位搭档平分。')}
+     ${report.caught?t('Tower damage counts as damage taken. Tower effects are not credited to rivals.','塔伤计入我方承伤。塔的伤害和控制不计入对方英雄。'):''}
     </details>
    </div>
    <div class="mq-endmap" hidden></div>
@@ -3142,6 +3242,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  if(files)$('#gagain').insertAdjacentHTML('beforebegin',act('saves',t('Saves','存档'),'mq-saves'));
  if(resume){
   ({team,foes,gold,hp,wins,round,shop,locked,reserve,capacity,original,phase,report,prize,keepTeam}=resume);
+  if(level===towers)zone=echoZone(team,wins,resume.zone);
   choice=team[0].id;won=!!report?.won;
   recap()
  }else fresh();
