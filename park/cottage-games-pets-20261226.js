@@ -34,7 +34,8 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
  }
  function score(s){$('#gscore').textContent=s}
  function hint(s){$('#glegend').textContent=s}
- function result(s,win=true){
+ let nextTrip;
+ function result(s,win=true,pack){
   ended=true;stop();
   if(win){
    cleared|=1<<level;
@@ -47,7 +48,8 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
   $('#gagain').textContent=t('Play again','再玩一次');
   if(win&&level<levelCount-1){
    $('#gagain').classList.remove('gmain');
-   $('#gagain').insertAdjacentHTML('afterend',act('next',t('Next level','下一级')+' ›','gmain'))
+   nextTrip=pack;
+   $('#gagain').insertAdjacentHTML('afterend',act('next',(pack?t('Continue','继续闯关'):t('Next level','下一级'))+' ›','gmain'))
   }else if(win)$('#glegend').append(t(' Level '+levelCount+' cleared!',' 第 '+levelCount+' 级通关！'))
  }
  function board(line,count,html,bar=''){
@@ -124,16 +126,16 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
    }
   }
  }
- function start(){
-  stop();ended=false;cols=0;flag=null;
-  [pairs,sweeper,mining,fish,flowers,paperFlight,petChess,fruitCatch][i]();mark()
+ function start(trip){
+  stop();ended=false;cols=0;flag=null;nextTrip=null;
+  [pairs,sweeper,mining,fish,flowers,paperFlight,petChess,fruitCatch][i](trip);mark()
  }
  root.onclick=e=>{
   const b=e.target.closest('button');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
   if(b.dataset.level!==undefined){const k=+b.dataset.level;if(Number.isInteger(k)&&k>=0&&k<levelCount&&k!==level){level=k;start();$('[data-level="'+level+'"]').focus({preventScroll:true})}return}
-  if(b.dataset.act==='next'){level=Math.min(levelCount-1,level+1);start();return}
+  if(b.dataset.act==='next'&&ended&&level<levelCount-1){const trip=nextTrip?.();level++;start(trip);return}
   if(b.dataset.act==='again'){start();return}
   if(!ended)onAction(b.dataset.act??Number(b.dataset.cell))
  };
@@ -1022,20 +1024,20 @@ function paperFlight(){
 }
 // Only the pet cottage needs the meadow, sprites and battle rules.
 let meadowMount;
-function petChess(){
+function petChess(trip){
   const view=level;
   let live=true;
   detach=()=>{live=false};
   function ready(mount){
     if(!live||!root.isConnected||view!==level)return;
-    onAction=mount({root,t,level:view,quiet,act,board,result,delay,stopTimers:()=>{
+    onAction=mount({root,t,level:view,trip,quiet,act,board,result,delay,stopTimers:()=>{
       queue.forEach(clearTimeout);queue.clear()
     }});
     mark()
   }
   if(meadowMount)return ready(meadowMount);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=1').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
