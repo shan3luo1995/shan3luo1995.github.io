@@ -144,11 +144,11 @@ function conditions(team,level,practice=false){
  const ok=practice || level<2 || (level===2?types.has(0)&&types.has(1):level===3?Math.max(...house)>=4&&Math.max(...job)>=6:seal(team).valid);
  return {ok,types,house,job,combo}
 }
-function shopRoll(team,first=false,keep=[],reserve=[]){
+function shopRoll(team,first=false,keep=[],reserve=[],limit=9){
  const ok=id=>!keep.includes(id)&&(reserve[id]||1)<6;
  const owned=team.map(v=>v.id);
  const buddies=owned.map(i=>links[hero[i].link]).map(([a,b])=>owned.includes(a)?b:a).filter(id=>!owned.includes(id));
- const pool=[...new Set([...shuffle(owned.filter(ok)).slice(0,2),
+ const pool=[...new Set([...shuffle(owned.filter(ok)).slice(0,team.length>=limit?4:2),
    ...(team.length<9?shuffle(buddies.filter(ok)).slice(0,1):[]),
    ...shuffle((team.length<9?all:owned).filter(ok)),...shuffle(owned.filter(x=>!keep.includes(x)))])];
  const options=shuffle(pool.slice(0,4));
@@ -186,7 +186,7 @@ function startBattle(team,enemy,lv,round,gear=[],training=false){
  const sides=[team,enemy].map((line,s)=>{
   const sy=synergy(line);
   const units=line.map(u=>({...stats(u,sy,s?[]:gear,s?rivalScale:1),side:s,from:u.p,walkAt:-6,nextMove:Math.floor(Math.random()*4)+1,
-    attackAt:5+Math.floor(Math.random()*6),hits:0,stun:0,slow:0,damage:0}));
+    attackAt:5+Math.floor(Math.random()*6),hits:0,stun:0,slow:0,tally:{damage:0,taken:0,healing:0,cc:0}}));
   return {units,sy,max:units.reduce((a,u)=>a+u.max,0)}
  });
  const casts=[];
@@ -200,23 +200,41 @@ function startBattle(team,enemy,lv,round,gear=[],training=false){
   ward:sealOn,rule,lit:new Set(),effects:[],notes:[]}
 }
 const living=(b,s)=>b.sides[s].units.filter(v=>v.hp>0);
+// A shared cast splits its effective output. Alternate the odd point (or tick)
+// so the totals are exact even for repeated heals and multi-target freezes.
+function credit(src,key,n){
+ if(!src.a){src[key]+=n;return}
+ const first=Math.floor((n+src.odd)/2);
+ src.odd=(n+src.odd)%2;
+ src.a[key]+=first;src.d[key]+=n-first
+}
 function stepBattle(b){
  if(b.result!=null)return;
  const tick=++b.tick;
+ // Credit the elapsed 0.1s before this tick's actions. Only one effect per
+ // target counts. Hard control takes priority while a slow keeps ticking.
+ for(const v of b.all){
+  if(!v.hp)continue;
+  const hard=v.hard?.[0],soft=v.soft?.[0],active=hard||soft;
+  if(active)credit(active.src,'cc',1);
+  if(hard?.end===tick)v.hard.shift();
+  if(soft?.end===tick)v.soft.shift()
+ }
  b.events=[];
  const add=(kind,data)=>{b.events.push({kind,tick,...data})};
  const effect=(kind,p,to,n=0,side=0,u,v)=>{if(b.effects.length<100)b.effects.push({kind,p,to,n,side,tick,u,v})};
  b.effects=b.effects.filter(e=>tick-e.tick<8);
- function heal(u,n){
+ function heal(u,n,src){
   const gain=Math.min(u.max-u.hp,Math.round(n));
-  if(gain>0&&u.hp>0){u.hp+=gain;effect('heal',u.p,u.p,gain,u.side)}
+  if(gain>0&&u.hp>0){u.hp+=gain;credit(src,'healing',gain);effect('heal',u.p,u.p,gain,u.side)}
  }
- function hurt(u,v,n,kind,crit=false){
+ function hurt(u,v,n,kind,crit=false,src=u.tally){
   if(!v||v.hp<=0)return;
   if(v.side&&b.ward){effect('barrier',u.p,v.p,0,u.side);return}
   const loss=Math.max(1,Math.round(n*(1-v.armor))),block=Math.min(loss,v.shield);
   v.shield-=block;const dealt=Math.min(v.hp,loss-block);
-  v.hp-=dealt;u.damage+=dealt;v.hitAt=tick;v.hitFrom=u.p;
+  v.hp-=dealt;v.hitAt=tick;v.hitFrom=u.p;
+  credit(src,'damage',dealt+block);v.tally.taken+=dealt+block;
   effect(kind,u.p,v.p,crit?-dealt:dealt,u.side,u,v);
   if(!v.hp){v.out=tick;effect('out',v.p,v.p,0,v.side)}
  }
@@ -231,9 +249,15 @@ function stepBattle(b){
  if(tick===2&&b.ward&&b.lv!==2&&b.rule.ok)openGate();
  const weak=(a,z)=>a.hp/a.max-z.hp/z.max;
  // Casts share the combat clock. A disabled pair waits until both can act.
- function control(v,len,kind='stun'){
+ function control(v,len,src,kind='stun'){
   if(!v.hp||v.side&&b.ward)return;
-  if(tick+len>v.stun){v.stun=tick+len;v.control=kind}
+  const soft=kind==='slow',key=soft?'slow':'stun',end=tick+len;
+  if(end>v[key]){
+   // An extension earns only the extra time. Cleanse drops all pending time.
+   v[key]=end;
+   if(!soft)v.control=kind;
+   (v[soft?'soft':'hard']??=[]).push({src,end})
+  }
   if(kind==='ice')effect('frost',v.p,v.p,0,1-v.side)
  }
  function protect(u,v,n){
@@ -252,18 +276,18 @@ function stepBattle(b){
    b.lit.add(type);
    if(b.lit.has(0)&&b.lit.has(1))openGate()
   }
-  const strength=(a.atk+d.atk)/35;
+  const strength=(a.atk+d.atk)/35,pair={a:a.tally,d:d.tally,odd:0};
   if(type===0)for(const v of us)protect(a,v,Math.round(34*strength));
   if(type===1)for(const v of foes.slice(0,3)){
-   hurt(a,v,24*strength,'slash',true);hurt(d,v,24*strength,'slash',true)
+   hurt(a,v,24*strength,'slash',true,pair);hurt(d,v,24*strength,'slash',true,pair)
   }
   if(type===2)for(const v of us){
    const rate=strength*Math.max(a.cure,d.cure);
-   heal(v,48*rate);v.regen=4;v.regenHP=Math.round(10*rate);effect('petals',a.p,v.p,0,s)
+   heal(v,48*rate,pair);v.regen=4;v.regenHP=Math.round(10*rate);v.regenBy=pair;effect('petals',a.p,v.p,0,s)
   }
   if(type===3)for(const v of us){v.atk+=Math.ceil(4*strength);effect('star',d.p,v.p,0,s)}
-  if(type===4)for(const v of foes.slice(0,5))hurt(d,v,31*strength,'bolt',true);
-  if(type===5)for(const v of foes)control(v,12,'ice')
+  if(type===4)for(const v of foes.slice(0,5))hurt(d,v,31*strength,'bolt',true,pair);
+  if(type===5)for(const v of foes)control(v,12,pair,'ice')
  }
  const taken=new Set(b.all.filter(v=>v.hp>0).map(v=>v.p));
  function move(u,to){
@@ -280,7 +304,7 @@ function stepBattle(b){
  }
  for(const u of shuffle(b.all)){
   if(!u.hp)continue;
-  if(u.regen&&tick%9===0){heal(u,u.regenHP);u.regen--}
+  if(u.regen&&tick%9===0){heal(u,u.regenHP,u.regenBy);u.regen--}
   if(u.stun>tick)continue;
   const enemies=living(b,1-u.side);if(!enemies.length)break;
   const byDistance=(a,z)=>dist(a.p,u.p)-dist(z.p,u.p);
@@ -311,9 +335,8 @@ function stepBattle(b){
    switch(kind){
     case 'roar':{
      const targets=near(u.p,radius);
-     for(const z of targets)control(z,duration);
+     for(const z of targets)control(z,duration,u.tally);
      if(!b.ward||u.side){
-      u.roared=tick;u.center=u.p;u.radius=radius;
       event.count=targets.length;event.seconds=duration/10
      }
      break
@@ -323,9 +346,9 @@ function stepBattle(b){
      for(const z of allies)protect(u,z,power);
      break
     }
-    case 'bash':strike(v);control(v,duration);break;
+    case 'bash':strike(v);control(v,duration,u.tally);break;
     case 'sweep':for(const z of near(u.p,radius))strike(z);break;
-    case 'drain':strike(v);heal(u,power);break;
+    case 'drain':strike(v);heal(u,power,u.tally);break;
     case 'leap':{
      const low=enemies.slice().sort(weak)[0],free=neighbors(low.p);
      if(free.length){move(u,randomItem(free));v=low}
@@ -343,20 +366,25 @@ function stepBattle(b){
      const center=kind==='chill'?u.p:v.p;
      for(const z of near(center,kind==='bind'?1:radius)){
       strike(z,'orb');
-      if(kind==='bind')control(z,duration,'ice');
-      else if(!z.side||!b.ward)z.slow=tick+20
+      if(kind==='bind')control(z,duration,u.tally,'ice');
+      else control(z,20,u.tally,'slow')
      }
      break
     }
-    case 'mist':if(!v.side||!b.ward)v.slow=tick+20;heal(same[0],power);break;
-    case 'siphon':hurt(u,v,Math.round(u.atk*.85),'orb',true);heal(same[0],power);break;
+    case 'mist':control(v,20,u.tally,'slow');heal(same[0],power,u.tally);break;
+    case 'siphon':hurt(u,v,Math.round(u.atk*.85),'orb',true);heal(same[0],power,u.tally);break;
     case 'heal':case 'mend':case 'tide':
      for(const z of same.slice(0,n)){
-      if(kind==='mend'){z.stun=0;z.slow=0}
-      heal(z,power);effect('leaf',u.p,z.p,0,u.side)
+      if(kind==='mend'){z.stun=0;z.slow=0;z.hard=z.soft=null}
+      heal(z,power,u.tally);effect('leaf',u.p,z.p,0,u.side)
      }
      break
    }
+   // One short-lived cue per caster. The impact follows the actual target.
+   u.castAt=tick;u.castFrom=event.p;
+   const support=['heal','mend','tide','mist'].includes(kind);
+   const mark=support?same[0]:kind==='cover'?(n===1?same[0]:u):v;
+   u.castTo=mark.p;u.castSide=mark.side;u.castId=mark.id;
    add('skill',event)
   }
   u.target=v.p;u.foeId=v.id;
@@ -789,14 +817,15 @@ function artwork(){
 
 // Only one tinted field is kept alongside the base turf.
 let scene,sceneIndex=-1;
-function terrainImage(index){
- if(!index)return land;
- if(sceneIndex===index)return scene;
+function terrainImage(index,battle){
+ if(!index&&!battle)return land;
+ const key=index+(battle?5:0);
+ if(sceneIndex===key)return scene;
  if(!scene){scene=document.createElement('canvas');scene.width=448;scene.height=490}
  const c=scene.getContext('2d');
  c.drawImage(land,0,0);
  const [tone,light,dark,flower]=[
-  [],['#1480ae29','#4ad8d349','#0599bf53','#cef9ff'],['#7055a848','#ada5dc68','#4a77ac58','#ffdbec'],
+  ['#164a4211','#edffd80c','#1c4c5015','#fffbc5'],['#1480ae29','#4ad8d349','#0599bf53','#cef9ff'],['#7055a848','#ada5dc68','#4a77ac58','#ffdbec'],
   ['#ff8a2745','#ffcc5494','#ee9a388c','#fff0a6'],['#2a28508c','#346394db','#293f79da','#ffefad']
  ][index];
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
@@ -818,8 +847,50 @@ function terrainImage(index){
    rect(x-5,y-7,11,2,'#502e25');rect(x-2,y-10,5,3,'#ffe8a7')
   }
  }
- sceneIndex=index;
+ if(battle){
+  // Bake the theatre lighting into the same cached field as the grass.
+  const shade=c.createRadialGradient(208,236,30,224,264,301);
+  shade.addColorStop(0,['#10584b46','#00698155','#58398144','#a7422144','#22375f25'][index]);
+  shade.addColorStop(.63,['#0443438f','#103e6199','#35276a88','#722a1e77','#12194568'][index]);
+  shade.addColorStop(1,'#081831ec');
+  rect(0,40,448,450,shade);
+  c.save();c.translate(224,264);
+  const rim=(r,ink,w)=>{c.beginPath();c.arc(0,0,r,0,6.284);c.strokeStyle=ink;c.lineWidth=w;c.stroke()};
+  rim(89,'#fff1ab55',1);rim(94,'#feefad5c',1);rim(64,'#ffedab36',1);
+  for(let i=0;i<24;i++){
+   c.rotate(Math.PI/12);
+   if(i%3===0){
+    c.beginPath();c.moveTo(0,16);c.lineTo(8,42);c.lineTo(0,82);c.lineTo(-8,42);c.closePath();
+    c.fillStyle='#fff6bd1f';c.fill();c.strokeStyle='#fff2b62f';c.stroke()
+   }
+   rect(-1,-96,2,i%3===0?10:4,'#fff3bc99')
+  }
+  c.restore();
+  for(const x of [6,442])for(const y of [55,161,264,370,477]){
+   const light=c.createRadialGradient(x,y,1,x,y,44);
+   light.addColorStop(0,'#fffbb3');light.addColorStop(.16,'#ffbf54a3');light.addColorStop(1,'#ff9d2800');
+   rect(x-44,y-44,88,88,light);rect(x-2,y-5,4,10,'#fffcdc')
+  }
+ }
+ sceneIndex=key;
  return scene
+}
+
+// Tiny reusable light sprites. Each hero also has a distinct motion or silhouette.
+const hues=['#f8ffff','#58ceff','#ff502d','#66f9a2','#ffce46','#bc91ff','#ff929e','#39eff6'];
+const aura=[4,4,4,0,3,6,7,7,1,1,7,3,0,4,4,2,4,6,1,4,1,1,6,5,5,5,5,5,6,4,4,2,3,7,3,3];
+let lights;
+function glow(c,i,x,y,r){
+ if(!lights){
+  lights=document.createElement('canvas');lights.width=64*hues.length;lights.height=64;
+  const g=lights.getContext('2d');
+  hues.forEach((ink,k)=>{
+   const x=k*64+32,d=g.createRadialGradient(x,32,1,x,32,32);
+   d.addColorStop(0,'#fffff8ed');d.addColorStop(.24,ink+'c0');d.addColorStop(.65,ink+'45');d.addColorStop(1,ink+'00');
+   g.fillStyle=d;g.fillRect(x-32,0,64,64)
+  })
+ }
+ c.drawImage(lights,i*64,0,64,64,x-r,y-r,r*2,r*2)
 }
 
 // Reuse the common orchard canvas. Only the moving actors and effects are drawn live.
@@ -830,7 +901,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   const z=2*camera.z;
   c.setTransform(z,0,0,z,-camera.x*z,-camera.y*z)
  }else c.setTransform(2,0,0,2,0,0);
- c.imageSmoothingEnabled=false;c.drawImage(terrainImage(index),0,0);
+ c.imageSmoothingEnabled=false;c.drawImage(terrainImage(index,battle),0,0);
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const disc=(x,y,r,color,ratio=1)=>{
   c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,r*ratio,0,0,Math.PI*2);c.fill()
@@ -885,30 +956,166 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   }
   u.hop=Math.sin(Math.PI*r);
  }
- const lead=watch?.attacker,enemy=watch?.target;
- const pointing=lead&&enemy&&lead.hp&&enemy.hp&&(watch.pinned||tick-lead.fired<6);
- // Draw the same square radius used by the eight-direction distance check.
- if(battle)for(const u of units){
-  const age=tick-u.roared;
-  if(!(age>=0&&age<8))continue;
-  const x=cx(u.center),y=cy(u.center),limit=u.radius*36+17;
-  const t=age/8,r=reduced?limit:limit*(1-(1-t)**3);
-  c.save();
-  c.globalAlpha=1-t*t;
-  box(x-limit,y-limit,2*limit,2*limit,'#ffc44028');
-  c.lineWidth=2;c.strokeStyle='#ffe575';c.strokeRect(x-r,y-r,2*r,2*r);
-  for(const q of [-1,1]){
-   for(const j of [-1,1])star(x+j*r,y+q*r,6);
-   if(!reduced)ring(x,y,Math.max(1,r*.8+q*5),q===1?'#fff1a5':'#efa439',2)
+ const lead=battle?watch?.attacker:null,enemy=battle?watch?.target:null;
+ // A short, non-blocking layer behind the pieces. Only live casts cost drawing time.
+ if(battle){
+  if(!reduced)for(let i=0;i<20;i++){
+   const a=tick*.04+i*3.18;
+   const x=(i*137+27)%448+6*Math.sin(a),y=489-(tick*.46+i*61)%448;
+   c.globalAlpha=.4+.32*Math.sin(a*2+i);
+   glow(c,4,x,y,5);box(x-1,y-1,2,2,'#fff4b4')
   }
-  text(tr('Roar|狮子吼'),x,y-23,11,'#fff4ac','#87381a');
-  c.restore()
- }
- if(pointing){
-  const ax=lead.sx,ay=lead.sy,dx=enemy.sx,dy=enemy.sy;
-  const stroke=lead.side?'#d94b2a':'#116f96';
-  // A single link under the pieces avoids a web of paths during 9v9.
-  line(ax,ay,dx,dy,'#fff9d4',4);line(ax,ay,dx,dy,stroke,2)
+  c.globalAlpha=1;
+  for(const u of units){
+   if(!(tick-u.castAt<9))continue;
+   const id=u.id,k=aura[id],ink=hues[k],s=hero[id].kind;
+   const dest=b.sides[u.castSide].units.find(v=>v.id===u.castId);
+   const a=cx(u.castFrom),d=cy(u.castFrom);
+   const x=dest?.hp?dest.sx:cx(u.castTo),y=dest?.hp?dest.sy:cy(u.castTo);
+   const angle=Math.atan2(y-d,x-a);
+   const elapsed=(tick-u.castAt)/9,t=reduced?.63:elapsed;
+   const fade=Math.min(1,(1-elapsed)*2.2),r=Math.min(1,t*2.4),out=1-(1-t)**3;
+   const px=a+(x-a)*r,py=d+(y-d)*r;
+   c.save();
+   c.globalAlpha=fade*(units.length>10&&lead!==u?.83:1);
+   const arc=(x,y,r,start,len,color,w)=>{
+    c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.arc(x,y,r,start,start+len);c.stroke()
+   };
+   // Two-tone facets give ice, feathers, leaves and stone their own edges.
+   function shard(x,y,ang,len,w,color=ink){
+    const dx=Math.cos(ang),dy=Math.sin(ang);
+    for(const j of [-1,1]){
+     c.beginPath();c.moveTo(x-dx*len*.18,y-dy*len*.18);
+     c.lineTo(x+dx*len*.25-dy*w*j,y+dy*len*.25+dx*w*j);
+     c.lineTo(x+dx*len,y+dy*len);c.closePath();
+     c.fillStyle=j>0?color:'#fffdf0';c.fill()
+    }
+   }
+   const burst=(x,y,n,r,len,w,spin=0)=>{
+    for(let j=0;j<n;j++){
+     const q=j*6.283/n+spin;
+     shard(x+r*Math.cos(q),y+r*Math.sin(q),q,len*(j%2?.76:1),w)
+    }
+   };
+   const spiral=(x,y,n,r)=>{
+    for(let j=0;j<n;j++){
+     const q=j*6.283/n+t*4;
+     arc(x,y,r,q,3/n,ink,4);arc(x,y,r+1,q,2.8/n,'#ffffee',1.4);
+     star(x+r*Math.cos(q),y+r*Math.sin(q),3)
+    }
+   };
+   const slash=(ang,w=24,off=0)=>{
+    const dx=Math.cos(ang)*w,dy=Math.sin(ang)*w;
+    const p=x-Math.sin(ang)*off,q=y+Math.cos(ang)*off;
+    line(p-dx,q-dy,p+dx*r,q+dy*r,ink,4);line(p-dx,q-dy,p+dx*r,q+dy*r,'#fff4d2',1.5)
+   };
+   const flame=(x,y,h)=>{
+    glow(c,2,x,y-h*.25,23);
+    for(let j=-1;j<=1;j++){
+     const z=x+j*8,top=y-h*(j?.6:1);
+     c.beginPath();c.moveTo(z-7,y);
+     c.quadraticCurveTo(z-10,y-h*.45,z+Math.sin(j*3+t*9)*7,top);
+     c.quadraticCurveTo(z+3,y-h*.48,z+8,y);
+     c.fillStyle=j?'#ff4326':'#ff8921';c.fill();
+     shard(z,y,-1.6,h*.45,4,'#ffe438')
+    }
+   };
+   const shot=(n,curve)=>{
+    for(let j=0;j<n;j++){
+     const f=reduced?1:Math.min(1,Math.max(0,t*2.05-j*.11));
+     const z=a+(x-a)*f,h=d+(y-d)*f-Math.sin(f*Math.PI)*(j+1)*curve;
+     glow(c,k,z,h,12);disc(z,h,5,ink);disc(z-1,h-1,2.6,'#fffceb')
+    }
+   };
+   glow(c,k,a,d,25);glow(c,k,px,py,30);
+   if(s==='roar'){
+    const wave=(1+u.star)*36+15;
+    for(let j=0;j<3;j++){
+     const r=wave*(reduced?1-j*.24:Math.max(.01,Math.min(1,t*1.65-j*.24)));
+     if(r<3)continue;
+     ring(a,d,r,'#a0edff73',7-j);ring(a,d,r,'#ffffff',2.6-j*.55);
+     arc(a,d,r+5,angle-.72,1.44,'#fff',2)
+    }
+    burst(a,d,14,16+out*22,18*(1-t),2,.11);
+    if(!b.ward||u.side)text(tr('Roar|狮子吼'),a,d-27,11,'#fff','#365475')
+   }else if(id===15||id===31){
+    if(id===15){
+     for(let j=5;j>=0;j--){
+      const f=Math.max(0,r-j*.05);
+      const X=a+(x-a)*f,Y=d+(y-d)*f-Math.sin(f*Math.PI)*15;
+      glow(c,2,X,Y,16-j);disc(X,Y,7-j,j>1?'#ff341d':'#ffa32e')
+     }
+     if(r>.72){
+      flame(x,y+8,53+9*Math.sin(11*t));
+      for(let j of [-1,1])flame(x+j*19,y+13,28+8*Math.cos(10*t+j))
+     }
+    }else{
+     for(let j=-1;j<=1;j++){slash(-.83,25,8*j);flame(x+j*17,y+10,25+8*Math.cos(j+t*9))}
+    }
+   }else if(s==='bind'||s==='chill'||s==='frost'){
+    const X=s==='chill'?a:x,Y=s==='chill'?d:y;
+    if(id===33||id===27){
+     for(let j=0;j<4;j++){
+      c.save();c.translate(X,Y+10-j*10);c.scale(1,.43);
+      arc(0,0,14+j*4+t*5,t*7+j,4.45,j%2?'#f5ffff':ink,3);c.restore()
+     }
+    }else if(id===20){
+     burst(X,Y,6,13,21,4,t);ring(X,Y,32*out,'#9aefff',2)
+    }else{
+     const R=(id===18?55:32)*out;
+     ring(X,Y,R,'#7edfff',2);
+     for(let j=0;j<7;j++){
+      const q=j*.898;
+      shard(X+R*Math.cos(q),Y+R*.67*Math.sin(q)+8,-1.57+.45*Math.cos(q),16+(j%3)*8,6,'#2582fb')
+     }
+    }
+   }else if(s==='cover'){
+    spiral(x,y,id===24?2:3,18+t*7);
+    if(id===0)burst(x,y,5,19,9,4,t);
+    if(id===6)for(let j=0;j<6;j++)arc(x,y,26,j*1.047,.93,'#75f1ff',2);
+    if(id===24)arc(x,y,29,t*4,2.6,'#fff6db',5)
+   }else if(s==='heal'||s==='mend'||s==='tide'||s==='mist'){
+    if(id===9||id===3)spiral(x,y,id===9?4:2,20+t*18);
+    for(let j=0;j<5;j++){
+     const q=j*1.257+t*2,R=22+5*Math.sin(j+t*7);
+     const X=x+R*Math.cos(q),Y=y+R*Math.sin(q)-7*t;
+     if(id===28)star(X,Y,6,ink);
+     else if(id===4)for(let h=0;h<4;h++)disc(X+Math.cos(h*1.57)*3,Y+Math.sin(h*1.57)*3,2.5,'#96ff87');
+     else if(id===16){disc(X,Y,5,'#ffb720');disc(X,Y,2,'#fffa9d')}
+     else if(id===10||id===22){disc(X,Y,5,ink);ring(X,Y,id===22?6:8,'#fff6ff',1.4)}
+     else shard(X,Y,q+1.35,11,4)
+    }
+   }else if(s==='leap'||s==='bash'){
+    line(a,d,px,py,ink+'88',6);line(a,d,px,py,'#fffde4',1.4);
+    if(id===17||id===23){
+     for(let j=-1;j<=1;j++)slash(id===17?-.87:.94,25,7*j);
+     if(id===23)arc(x,y,23,1,3.1,'#f1e4ff',4)
+    }else if(id===35){
+     for(let j=-2;j<=2;j++)shard(x+j*12,y+13,-1.8,49-Math.abs(j)*4,4)
+    }else if(id===11){ring(x,y,17+out*16,'#83ff9d',3);burst(x,y,7,20,8,3)}
+    else if(id===29)spiral(px,py,3,24);
+    else burst(x,y,id===5?5:9,18+t*8,id===5?11:16,6,t)
+   }else if(s==='sweep'){
+    if(id===1)burst(a,d,16,12+out*25,17,2,angle);
+    else if(id===19)burst(a,d,8,16+out*21,12,7,angle);
+    else{arc(a,d,8+out*33,angle-1.4,2.8,ink,7);arc(a,d,10+out*33,angle-1.4,2.8,'#fffee1',2)}
+   }else if(s==='drain'){
+    if(id===7){for(let j=0;j<6;j++)shard(x-20+j*8,y+18,-1.57,14,4)}
+    else slash(1.04,30);
+    spiral(a,d,id===7?3:2,31-12*t)
+   }else if(id===26){slash(angle,42);burst(x,y,4,17,13,3,angle)}
+   else if(id===14){shot(2,9);burst(a,d,12,19,13,3,t)}
+   else if(id===32)for(let j=-2;j<=2;j++)shard(px-j*9,py+j*7,angle+j*.37,35,6,hues[j+4]);
+   else if(id===8){shot(3,5);ring(x,y,27*out,ink,1.5)}
+   else{
+    shot(3,13);
+    for(let j=0;j<3;j++){
+     const q=t*5+j*2.094,X=x+Math.cos(q)*22,Y=y+Math.sin(q)*22;
+     disc(X,Y,5,'#ffdc60');box(X-5,Y-5,10,4,'#b46123');box(X-1,Y-7,3,2,'#ffe08c')
+    }
+   }
+   c.restore()
+  }
  }
  for(const u of units){
   if(!u.hp)continue;
@@ -921,7 +1128,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   disc(x,y+12,16,'#27442d70',.34);disc(x,y+11,15,hue,.29);
   disc(x,y+10,12,u.side?'#ffa783':'#95f7ba',.25);
   if(stun)disc(x,y,17,u.control==='ice'?'#9ff9ffcc':'#ffd14ac4');
-  if(u.shield>0)ring(x,y,16,'#a5edff',2.5);
+  if(u.shield>0)ring(x,y,16,'#a5edff',2);
   if(b?.ward&&u.side)ring(x,y,17,'#9772dc',1.7);
   let px=x,py=y+1-u.hop*6,tilt=u.hop*Math.sign(col(u.p)-col(u.from??u.p))*.17;
   if(swing){
@@ -937,10 +1144,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
    px+=sx/mag*bounce*4;py+=sy/mag*bounce*4;
    tilt+=Math.sign(sx||1)*bounce*.16
   }
-  if(u===lead){
-   ring(x,y,17,'#fffcce',2.5);
-   if(watch.pinned)text('▼',x,y-20,10,'#fffabc','#81511a')
-  }
+  if(battle&&u===lead&&watch.pinned)ring(x,y,17,'#fff8b0',2.3);
   u.px=px;u.py=py;
   pet(u.id,px,py,battle?32:31,tilt);
   box(x-15,y-18,30,5,'#473432');box(x-14,y-17,28,3,'#774333');
@@ -952,14 +1156,23 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   if(stun){
    const ice=u.control==='ice',count=Math.ceil((u.stun-tick)/10);
    const ang=reduced?0:tick*.44;
+   if(ice){
+    for(let j=-1;j<=1;j++){
+     c.beginPath();c.moveTo(x+10*j-6,y+13);c.lineTo(x+14*j,y-9+j*3);c.lineTo(x+j*10+7,y+13);
+     c.fillStyle='#358df790';c.fill();c.strokeStyle='#c9fcff';c.lineWidth=1;c.stroke()
+    }
+   }
    for(let q=0;q<3;q++){
     const a=ang+2.094*q;
     star(x+Math.cos(a)*12,y-6+Math.sin(a)*5,3,ice?'#cdffff':'#ffde40')
    }
    text((ice?tr('❄|冻'):tr('★|晕'))+count,x,y+10,9,ice?'#cdf8ff':'#fff39d',ice?'#174367':'#793e21')
-  }else if(battle&&u.slow>tick)text('↓',x+11,y+9,11,'#cdf9ff','#2b5980')
+  }else if(battle&&u.slow>tick){
+   disc(x+11,y+9,5.7,'#194c72');ring(x+11,y+9,5,'#b7f8ff',1);
+   line(x+11,y+6,x+11,y+9,'white',1.3);line(x+11,y+9,x+14,y+9,'white',1.3)
+  }
 
-  if(!b&&focus?.p===u.p)text('▼',x,y-25,13,'#fffeb2','#b36818')
+  if(!b&&focus?.p===u.p)star(x,y-23,5)
  }
  if(battle){
   const floated=new Set(),swings=new Set(),busy=units.length>10;
@@ -971,16 +1184,16 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
    const r=Math.min(1,t*2.5);
    const color=e.side?'#f15b27':'#047eb5',shine=e.side?'#ffe3a7':'#d6feff';
    const chosen=e.u===lead&&lead!=null;
-   c.globalAlpha=Math.min(1,(1-t)*1.6)*(busy&&!chosen?(watch.pinned?.57:.79):1);
+   c.globalAlpha=Math.min(1,(1-t)*1.6)*(busy&&!chosen?(watch?.pinned?.57:.79):1);
    if(e.kind==='arrow'||e.kind==='orb'||e.kind==='leaf'){
     const dx=a+(x-a)*r,dy=d+(y-d)*r-(reduced?0:Math.sin(Math.PI*r)*7);
-    const tone=e.kind==='leaf'?'#369952':e.kind==='orb'?'#a669ed':color;
+    const tone=e.kind==='leaf'?'#54dd87':e.kind==='orb'?hues[aura[e.u.id]]:color;
     if(r<1&&!reduced){
      const len=Math.hypot(a-x,d-y)||1,tail=Math.min(16,len*r);
      const tx=dx+(a-x)/len*tail,ty=dy+(d-y)/len*tail;
      line(dx,dy,tx,ty,tone,4);line(dx,dy,tx,ty,shine,1.7);
      disc(dx,dy,3.8,tone);disc(dx,dy,2.1,'#fffdeb')
-    }else if(e.kind==='orb')ring(x,y,10+t*10,'#fdb9fe',2);
+    }else if(e.kind==='orb')ring(x,y,10+t*10,tone,2);
     else if(t<.58)star(x,y,5,shine)
    }else if(e.kind==='bolt'){
     const mid=(a+x)/2+9,midY=(d+y)/2;
@@ -1000,7 +1213,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
     }
    }else if(e.kind==='shield'||e.kind==='barrier')ring(x,y,12+r*7,e.kind==='shield'?'#cefcff':'#a584ff',2);
    else if(e.kind==='heal'||e.kind==='petals'){
-    box(x-2,y-13,5,18,'#e1ffbc');box(x-9,y-6,19,5,'#e1ffbc');ring(x,y,20*r,'#ffafc9')
+    box(x+9,y-9,3,11,'#baffab');box(x+5,y-5,11,3,'#baffab');ring(x,y,20*r,'#acffce')
    }else if(e.kind==='frost'){
     for(let q=0;q<3;q++){let w=Math.cos(q*1.047)*16,h=Math.sin(q*1.047)*16;line(x+w,y+h,x-w,y-h,'#f5ffff',2)}
    }else star(x,y,10*r);
@@ -1010,21 +1223,6 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
    }
   }
   c.globalAlpha=1;
-  if(pointing){
-   const a=lead.sx,d=lead.sy,x=enemy.sx,y=enemy.sy;
-   const angle=Math.atan2(y-d,x-a);
-   const stroke=lead.side?'#d04325':'#116a9b';
-   // Bracket the target so adjacent pieces are easy to distinguish.
-   for(const i of [-1,1])for(const j of [-1,1]){
-    const left=x+16*i,top=y+14*j;
-    for(const [color,w] of [['#fff8cf',3.8],[stroke,1.9]]){
-     line(left,top,left-i*5,top,color,w);line(left,top,left,top-j*5,color,w)
-    }
-   }
-   c.save();c.translate(x,y);c.rotate(angle);
-   c.fillStyle=stroke;c.strokeStyle='#fff8cf';c.lineWidth=1.6;
-   c.beginPath();c.moveTo(-10,0);c.lineTo(-21,-6);c.lineTo(-19,0);c.lineTo(-21,6);c.closePath();c.fill();c.stroke();c.restore()
-  }
   // Cut-ins stay screen sized. Project their endpoints through the field camera.
   c.setTransform(2,0,0,2,0,-84)
  }
@@ -1046,11 +1244,20 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
   const t=reduced?.48:progress;
   const v=Math.max(0,Math.min(1,t*3.4,(1-t)*3.5)),ease=1-(1-v)**3;
   const accent=tints[type];
-  c.globalAlpha=.93*v;
-  box(51,y-29,346,59,'#4c2e36');box(54,y-26,340,53,accent);
-  box(54,y-26,340,2,'#ffdda3');box(54,y+25,340,2,'#ffdda3');
-  text((s?tr('Rival|对手'):tr('Team|我方'))+' · '+tr(types[type]),224,y-10,12,'#fff2bf');
-  text(tr(title),224,y+10,19,'#ffffed','#452737',164);
+  c.globalAlpha=.95*v;
+  const ribbon=c.createLinearGradient(15,0,433,0);
+  for(const [f,h] of [[0,accent+'00'],[.19,accent],[.45,'#171735'],[.55,'#171735'],[.81,accent],[1,accent+'00']])ribbon.addColorStop(f,h);
+  c.save();c.translate(224,y);c.transform(ease,0,-.32,1,0,0);c.translate(-224,0);
+  box(15,-26,418,52,ribbon);
+  for(const sign of [-1,1]){
+   box(15,sign*30,418,2,ribbon);box(55,sign*25,338,1,'#ffed9a');
+   box(104,sign*21,240,1,'#fffca63d');
+   const x=224+sign*(t-.5)*346;
+   glow(c,4,x,sign*25,18);star(x,sign*25,5)
+  }
+  c.restore();
+  text((s?tr('Rival|对手'):tr('Team|我方'))+' · '+tr(types[type]),224,y-10,11,'#ffdf82','#242038');
+  text(tr(title),224,y+8,19,'#ffffed','#211635',164);
   c.globalAlpha=1;
   if(!reduced&&t>.45&&t<.88){
    const r=(t-.45)/.43;
@@ -1077,7 +1284,7 @@ function paint(c,{units,b,focus,aim,final,frame=0,cut=null,progress=0,lit=false,
      const angle=k*.898+t*2;star(x+Math.cos(angle)*v*42,height+Math.sin(angle)*v*36,3+2*v)
     }
    }
-   disc(x,height,36*v,'#fff0bc');ring(x,height,36*v,'#fff9df',2);
+   glow(c,[7,2,6,4,5,1][type],x,height,63*v);ring(x,height,35*v,'#fff9df',1.5);
    pet(j?d:a,x,height,Math.round(30+v*43),sign*v*.11)
   }
  }
@@ -1493,7 +1700,7 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
 .mq-who.red{color:#aa3824}
 .mq-who small{display:block;font-size:11px}
 .mq-aim{max-width:76px;color:#7c5a35;font-size:11px}
-.mq-aim b{display:block;font-size:21px;line-height:1}
+.mq-aim{font-weight:800;color:#825217;background:#ffedb0;padding:4px 6px;border-radius:9px}
 .mq-combat #pc-content .mq-actions button{min-width:0;padding-inline:6px}
 @media(min-width:701px) and (max-height:800px){
  .mq-combat #mq-log{min-height:188px}
@@ -1572,6 +1779,186 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
 @media(max-height:350px){
  .mq-combat #mq-log{display:none}
 }
+
+.mq-recap{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+.mq-recap .mq-result{justify-content:flex-start;gap:14px}
+.mq-recap .mq-result span{color:var(--brown)}
+.mq-recap .mq-result button{margin-left:auto}
+.mq-recap .mq-loot{padding:8px 13px}
+.mq-recap .mq-loot small{margin-left:12px}
+.mq-endmap .mq-map{width:min(100%,450px,50dvh);margin:auto}
+#pc-content .mq-endmap .mq-chips:not(:empty){justify-content:center;margin-top:8px}
+.mq-scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.mq-team{--ink:#19614f;--end:#2e8264;min-width:0;background:#fffaf0;border-radius:12px;box-shadow:0 2px #b5783940;border:1px solid #d4ac69;overflow:hidden}
+.mq-team[data-team="1"]{--ink:#91381f;--end:#bd5939}
+.mq-teamline{display:flex;align-items:center;justify-content:space-between;color:white;background:linear-gradient(90deg,var(--ink),var(--end));padding:6px 10px;gap:4px}
+.mq-teamline b{color:#ffdc68}
+.mq-teamline span{font-size:12px;color:#fffce7}
+.mq-team table{table-layout:fixed;border-collapse:collapse;width:100%;text-align:center;font-size:14px;font-weight:700;line-height:1.25}
+.mq-team th:first-child{width:31%}
+.mq-team thead{background:#ffedc3;font-size:13px}
+.mq-team thead button{width:100%;min-height:32px}
+#pc-content .mq-team [aria-sort=descending] button{background:var(--ink);color:white;border-radius:6px;min-height:26px}
+.mq-team tbody th div{display:flex;align-items:center;gap:6px;padding:3px 0 3px 8px;text-align:left;min-height:clamp(35px,5.35dvh,47px);font-size:13px}
+.mq-team small{font-size:11px;color:#896440;display:block;font-weight:600}
+.mq-team small b{color:#b9630c;letter-spacing:-1px}
+.mq-team img{width:32px;height:32px}
+.mq-team tr+tr{border-top:1px solid #ead9b8}
+.mq-team tbody tr:nth-child(even){background:#fff6df}
+.mq-team tbody tr:hover{background:#f8edcc}
+.mq-team td{--bar:#ce5933;padding:0 1px}
+.mq-team td:nth-child(3){--bar:#3677a4}
+.mq-team td:nth-child(4){--bar:#2a8a58}
+.mq-team td:nth-child(5){--bar:#8454ab}
+.mq-team i{display:block;width:80%;margin:3px auto 0;border-radius:4px;height:4px;background:linear-gradient(90deg,var(--bar) var(--pct),#eae0cb var(--pct))}
+.mq-team .peak{background:#ffe3a0;color:#60320a;font-weight:850}
+.mq-team .zero{color:#997f60;font-weight:500}
+.mq-team tfoot{background:#ffedc3;color:var(--ink);height:30px;border-top:1px solid #e7c487}
+.mq-ledger details{padding-top:7px;font-weight:500;line-height:1.6;font-size:12px}
+.mq-ledger summary{cursor:pointer;color:#79542e;text-align:center;line-height:1.8}
+.mq-ledger summary b{color:var(--pine);text-decoration:underline;text-underline-offset:2px}
+.mq-teamtabs{display:none}
+@media(max-width:845px),(max-height:740px){
+ .mq-recap{gap:6px}
+ .mq-scores{gap:8px}
+ .mq-team table,.mq-teamline{font-size:13px}
+ .mq-team thead,.mq-team tbody th div{font-size:12px}
+ .mq-team tbody th div{min-height:34px;padding:2px 0 2px 4px;gap:4px}
+ .mq-team img{width:27px;height:27px}
+ .mq-team small{font-size:10px}
+ .mq-recap .mq-loot small{display:block;margin:0}
+}
+@media(max-width:700px){
+ .mq-teamtabs{display:flex;gap:7px;margin-bottom:7px}
+ .mq-teamtabs button{flex:1}
+ #cabinplay .mq-teamtabs [aria-pressed=true]{background:#1d7058;color:white;border-color:#144c3c;box-shadow:0 2px #174d40}
+ #cabinplay .mq-teamtabs [data-pickside="1"][aria-pressed=true]{background:#a54328;border-color:#7c3822;box-shadow:0 2px #72301c}
+ .mq-scores{display:block}
+ .mq-scores[data-current="0"] [data-team="1"],.mq-scores[data-current="1"] [data-team="0"]{display:none}
+ .mq-teamline{justify-content:center;padding:4px}
+ .mq-teamline strong{display:none}
+ .mq-recap .mq-result{gap:7px;flex-wrap:wrap}
+ .mq-recap .mq-result strong{font-size:17px}
+ .mq-recap .mq-result span:empty{display:none}
+ .mq-recap .mq-loot b{font-size:13px}
+ .mq-team tbody th div{min-height:clamp(33px,5.2dvh,44px)}
+ .mq-team img{height:clamp(26px,4dvh,34px);width:clamp(26px,4dvh,34px)}
+ .mq-team thead button{min-height:34px}
+ .mq-team tfoot{height:27px}
+}
+@media(max-width:370px),(min-width:701px) and (max-width:765px){
+ .mq-team thead,.mq-team tbody th div{font-size:11px}
+ .mq-team table{font-size:12px}
+ .mq-team img{width:24px;height:24px}
+ .mq-team tbody th div{padding-left:3px;gap:2px}
+ .mq-recap .mq-result span,.mq-ledger summary{font-size:11px}
+ .mq-recap .mq-result strong{font-size:15px}
+ .mq-shop .mq-row{gap:4px}
+ .mq-shop .mq-row strong{font-size:12px}
+}
+@media(max-height:660px){
+ .mq-team thead button,.mq-team tfoot{min-height:25px;height:25px}
+ .mq-team tbody th div{min-height:28px;padding-block:1px;font-size:11px}
+ .mq-team img{width:24px;height:24px}
+ .mq-team i{margin-top:1px;height:3px}
+ .mq-ledger details{padding-top:3px}
+ .mq-recap{gap:4px}
+}
+
+#cabinplay .mq-btn.mq-expand{background:linear-gradient(#fff6ca,#ffda78);color:#6c3814;border-color:#c38927;white-space:nowrap}
+.mq-roles{display:flex;align-items:center;flex-wrap:wrap;font-size:12px}
+.mq-roles .mq-tag{padding:3px 5px;font-size:11px}
+.mq-profile small+small{color:#835834;font-size:10px;margin-top:0}
+.mq-cap strong{white-space:nowrap}
+.mq-recap .mq-result span{white-space:nowrap}
+@media(max-width:880px){
+ .mq-cap{gap:4px}
+ .mq-cap strong{font-size:13px}
+ #cabinplay .mq-cap .mq-btn{font-size:12px;padding:4px 6px}
+}
+@media(max-width:700px){
+ .mq-panel.mq-shopping .mq-box:has(.mq-expand){display:block}
+ #pc-content .mq-shopping .mq-box>:not(.mq-cap),.mq-shopping button[data-act=reroll]{display:none}
+ .mq-shopping .mq-shop{padding-top:6px}
+ .mq-roles .mq-tag{font-size:10px}
+}
+@media(max-width:380px){
+ .mq-cap strong{font-size:12px}
+ #cabinplay .mq-cap .mq-btn{font-size:11px;padding:3px 4px}
+ .mq-recap .mq-result{gap:4px}
+}
+@media(max-height:820px){
+ .mq-team tbody th div{min-height:clamp(30px,calc(10dvh - 42px),38px);padding-block:2px}
+ .mq-team img{width:clamp(24px,calc(9dvh - 41px),32px);height:clamp(24px,calc(9dvh - 41px),32px)}
+ .mq-recap{gap:5px}
+ .mq-ledger details{padding-top:4px}
+ .mq-team tr+tr{border-top:none;box-shadow:inset 0 1px #eddfc1}
+ .mq-team table{border-spacing:0}
+ .mq-team th,.mq-team td{padding-block:0}
+}
+@media(max-height:710px){
+ .mq-team tbody th div{font-size:11px;min-height:28px;padding-block:1px}
+ .mq-team img{width:24px;height:24px}
+ .mq-team thead button,.mq-team tfoot{min-height:26px;height:26px}
+ .mq-recap .mq-loot{padding-block:4px}
+ .mq-recap .mq-loot small{display:none}
+ .mq-teamline{padding-block:3px}
+ .mq-recap .mq-result strong{font-size:15px}
+ .mq-team i{height:3px;margin-top:1px}
+}
+@media(max-height:640px){
+ .mq-recap .mq-result{font-size:11px;gap:4px}
+ .mq-recap .mq-loot small{display:none}
+ .mq-recap .mq-loot .mq-gift{transform:none;margin:0}
+ .mq-recap .mq-loot{font-size:11px}
+ .mq-recap .mq-loot b{font-size:12px}
+ .mq-recap .mq-reason{font-size:11px}
+ .mq-teamtabs{margin-bottom:4px}
+ .mq-ledger summary{font-size:11px}
+ .mq-team{border-radius:8px}
+ .mq-recap{gap:4px}
+}
+@media(max-width:350px){
+ #cabinplay .glevels{gap:3px}
+ #cabinplay .glevels .mq-btn{padding-inline:4px}
+ #cabinplay .mq-recap .mq-btn.tiny{font-size:10px}
+ .mq-team small{font-size:9px}
+ .mq-profile span small{font-size:9px;line-height:1.15}
+ .mq-shop .mq-row strong{font-size:11px}
+}
+@media(max-height:605px){
+ .mq-recap .mq-result{justify-content:space-between}
+ .mq-teamline{padding-block:1px}
+ .mq-scores{max-height:max(164px,calc(96dvh - 267px));overflow:auto;scrollbar-width:thin}
+ .mq-scores .mq-team{overflow:visible}
+ .mq-team thead{position:sticky;top:0;z-index:1}
+}
+
+#pc-content .mq-tile span{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+@media(min-width:701px) and (max-width:850px){
+ #pc-content .mq-grid:not(.mq-short) .mq-tile{font-size:10px}
+}
+@media(max-width:375px),(min-width:701px) and (max-width:842px){
+ #pc-content .mq-profile{display:flex;text-align:left;gap:2px}
+ #pc-content .mq-profile img{width:23px;height:23px}
+ #pc-content .mq-profile small{font-size:9px;line-height:1.15}
+ #pc-content .mq-profile b{font-size:11px}
+ .mq-offer{grid-template-columns:30% 1fr 56px}
+ .mq-profile span{white-space:normal}
+ .mq-cap,.mq-shop .mq-row{gap:3px}
+ #cabinplay .mq-cap .mq-btn{font-size:11px;padding-inline:4px}
+}
+@media(max-height:620px) and (max-width:700px){
+ .mq-map{width:min(100%,36dvh)}
+ .mq-shopping .mq-shop{padding-block:0}
+ .mq-shopping .mq-offer,.mq-shopping .mq-off{padding-block:2px;min-height:49px}
+ .mq-shopping .mq-fine{padding:0;margin-top:1px}
+}
+@media(min-width:701px) and (max-height:520px){
+ .mq-recap .mq-scores{max-height:max(132px,calc(97dvh - 245px))}
+ #cabinplay:has(.mq-recap) .glevels{margin-bottom:5px}
+ #cabinplay:has(.mq-recap) .gfoot{margin-top:6px}
+}
 `;
 export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  artwork();
@@ -1613,23 +2000,34 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   const i=randomItem(fresh.length?fresh:pool);gear[i]={rank:(gear[i]?.rank||0)+1,owner:gear[i]?.owner??null};save();return i
  }
  let shopping=false,practice=false,qty=3,team=[],foes=[],gold,hp,wins,round,shop,locked,reserve,notice='',tab='',choice=0,chosenGear=0;
+ let report=null,capacity=3;
+ const required=[3,3,4,6,9][level];
+ const warmup=()=>!practice&&capacity<required;
+ const income=()=>Math.min(7,15-gold);
+ const cost=()=>[3,3,4,4,5,5][capacity-3];
+ const opponents=()=>rivals(level,round,practice?qty:warmup()?capacity:0,foes);
+ function expand(){
+  if(capacity===9)return '';
+  return button('expand',t('Slots '+(capacity+1),'扩至'+(capacity+1)+'人')+' '+coin(cost()),'tiny mq-expand',gold<cost())
+ }
  let phase='prep',pick=null,aim=null,game=null,prize=-1,speed=1,paused=false,cut=null,progress=0,frame=0,feed=[],won=false;
  const final=()=>!practice&&level===4;
  const has=id=>team.find(u=>u.id===id),active=()=>conditions(team,level,practice);
  const clearPick=()=>{pick=null;aim=null;notice=''};
  function addHero(id,p=aim){
-  if(team.length>=9||has(id))return;
+  if(team.length>=capacity||has(id))return;
   const pos=p>=72&&p<144&&!team.some(u=>u.p===p)?p:slot(team,id,final());
   team.push(piece(id,pos,reserve[id]));clearPick()
  }
  function removeHero(id){if(team.length<=1)return;team=team.filter(v=>v.id!==id);clearPick()}
  function fresh(){
-  stopTimers();shopping=false;phase='prep';tab='';game=null;prize=-1;cut=null;paused=false;
+  stopTimers();shopping=false;phase='prep';tab='';game=null;report=null;prize=-1;cut=null;paused=false;
   wins=0;hp=3;round=1;gold=10;locked=false;reserve=Array(36).fill(1);team=[];clearPick();
-  const start=practice?[0,6,17]:[[0,6,17],[13,1,4,14],[0,6,14,4,2],[12,17,15,14,4,3],[0,8]][level];
+  capacity=practice?9:3;
+  const start=practice?[0,6,17]:[[0,6,17],[13,4,14],[0,6,17],[12,17,15],[0,8,15]][level];
   for(const id of start)addHero(id);
-  foes=rivals(level,round,practice?qty:0,foes);
-  shop=shopRoll(team,true);
+  foes=opponents();
+  shop=shopRoll(team,true,[],reserve,capacity);
   if(practice||level===3)shop=[12,...shop.filter(q=>q!==12)].slice(0,4);
   choice=team[0].id;render()
  }
@@ -1638,6 +2036,8 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
     `<b>${t('Round '+round,'第 '+round+' 回合')}</b><span class="mq-lives" aria-label="${t('Lives','生命')} ${hp}">${'♥'.repeat(hp)}<i>${'♥'.repeat(3-hp)}</i></span><b>${t('Wins','胜场')} ${wins}/${goals[level]}</b>`}<span class="mq-desktop">${coin(gold)}</span>${button('store',(shopping?t('Lineup','返回阵容'):t('Shop','训练铺'))+' '+coin(gold)+' ›','tiny mq-mobile')}</div>`
  }
  function instruction(){
+  if(warmup()&&gold===15)return t('Gold full! Buy slots for up to '+required+' heroes.','金币已满。点「扩至」增加上阵位，达到 '+required+' 位即可挑战。');
+  if(warmup())return t('Expand to '+required+' slots to challenge. Warm-ups cost no hearts.','扩至 '+required+' 个位置可挑战本关。筹备战赚金币，不扣爱心。');
   if(practice)return t('Set rival count or try star levels in Heroes. Progress stays unchanged.','可调对方人数。点「选将」试不同星级，不影响闯关。');
   if(level===0)return has(0)&&has(6)?t('Bear + Turtle are ready! Tap a hero, then a lower tile to move.','小熊和小龟已组队。点己方英雄再点下半区格子换位，开战看双宠合体！'):t('Deploy a pair. Tap an ally, then a lower tile to move.','从图鉴选一组搭档。点己方英雄再点下半区格子换位。');
   if(level===1)return t('Bring a ranged ally behind a guard. Win 3 before losing 3.','前排放守卫，后排放射手。失去三颗心前赢下三场。');
@@ -1684,7 +2084,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  function detail(){
   if(!pick)return lineup();
   const u=stats(pick,synergy(pick.side?foes:team),pick.side?[]:gear,pick.side?rivalPower(level,round,practice):1);
-  return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(skills[u.id])}<br>
+  return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(houses[u.house])} · ${tr(skills[u.id])}<br>
    ♥ ${u.hp}　${t('ATK','攻')} ${u.atk}　${t('Range','射程')} ${u.range}</span>
    ${button('details',t('Info','详情'),'tiny')}${pick.side?'':button('bench',t('Bench','下阵'),'tiny',team.length===1)}${button('unpick','×','tiny')}</div>`
  }
@@ -1715,42 +2115,44 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  }
  function preview(id){
   const copies=reserve[id],owned=has(id);
-  const blocked=!owned&&team.length>=9;
-  const set=owned?team:blocked?[piece(id,-1)]:[...team,piece(id,-1)];
+  const blocked=!owned&&team.length>=capacity;
+  const full=blocked&&capacity===9;
+  const set=owned?team:full?[piece(id,-1)]:[...team,piece(id,-1)];
   const sy=synergy(set);
   const value=n=>stats(piece(id,-1,n),sy,gear);
-  const u=value(copies),next=copies>=6||blocked?null:value(copies+1);
+  const u=value(copies),next=copies>=6||full?null:value(copies+1);
   return {u,next,blocked,owned:!!owned,copies,sy}
  }
  function storeCard(id,i){
   if(id==null)return `<div class="mq-off">✓ ${t('Trained','训练完成')}</div>`;
   const {u,next,blocked,owned,copies}=preview(id);
   const up=next&&next.star>u.star;
-  const msg=blocked?t('Full','满员'):!next?t('Max','已满星'):up?t('To ','升至 ')+next.star+'★':owned?t('Train','训练')+` ${copies}→${copies+1}`:t('Hire +1','招募 +1');
+  const msg=blocked?capacity<9?t('Expand','需扩位'):t('Full','满员'):!next?t('Max','已满星'):up?t('To ','升至 ')+next.star+'★':owned?t('Train','训练')+` ${copies}→${copies+1}`:t('Hire +1','招募 +1');
   const detail=skillText(u,next);
   const role=tr(jobs[u.job]),label=name(id),kind=styleOf(id);
   return `<div class="mq-offer ${up?'rise':''}" style="--tag:${colors[u.house]}">
    <button type="button" class="mq-profile" data-act="inspect:${id}" aria-label="${label} · ${tr(houses[u.house])} · ${kind}${role} · ${t('Details','查看详情')}">
-    ${icon(id)}<span><b>${label}</b><small>${kind} · ${role}</small></span></button>
+    ${icon(id)}<span><b>${label}</b><small>${kind} · ${role}</small><small>${tr(houses[u.house])}${t('','阵营')}</small></span></button>
    <div class="mq-compare"><span>${t('ATK','攻<span class="mq-long">击</span>')} ${addStat(u,next,'atk')}</span><span>${t('HP','血<span class="mq-long">量</span>')} ${addStat(u,next,'hp')}</span>
     <small><b>${tr(skills[id])}</b> ${detail}</small></div>
-   <button type="button" class="mq-train" data-act="buy:${i}" ${next&&gold>=3?'':'disabled'} aria-label="${label} · ${msg}${next?t(' · 3 gold',' · 3 金币'):''}"><b>${msg}</b>${next?coin(3):''}</button></div>`
+   <button type="button" class="mq-train" data-act="buy:${i}" ${!blocked&&next&&gold>=3?'':'disabled'} aria-label="${label} · ${msg}${next&&!blocked?t(' · 3 gold',' · 3 金币'):''}"><b>${msg}</b>${next&&!blocked?coin(3):''}</button></div>`
  }
  function prep(){
   const multi=practice||goals[level]>1;
   const tip=t('Green shows gains · 3 copies → 2★ · 6 → 3★','绿色为训练增量 · 3 份升 2★ · 6 份升 3★');
   return `${meta()}${hint()}
    <div class="mq-box">
-    <div class="mq-row"><strong>${t('Squad','出战阵容')} ${team.length}/9</strong>
-    ${button('reroll',t('New rival','换对手'),'tiny')}${button('heroes',t('Pick heroes','选将')+' ＋','tiny green')}</div>
+    <div class="mq-row mq-cap"><strong>${t('Squad','阵容')} ${team.length}/${capacity}</strong>${expand()}
+    ${button('reroll',t('Rival','换对手'),'tiny')}${button('heroes',t('Heroes','选将')+' ＋','tiny green')}</div>
     ${detail()}</div>
    <div class="mq-shop">
     <div class="mq-row"><strong>${t('Training shop','萌宠训练铺')}</strong>
+     ${report?button('report',t('Last battle','上场战报'),'tiny green'):''}
      ${multi?button('lock',locked?t('Held ✓','已锁定 ✓'):t('Hold','锁店'),'tiny '+(locked?'green':''),shop.every(id=>id==null)):''}
      ${button('roll','↻ '+t('Roll','刷新')+' '+coin(1),'tiny',locked||!gold)}</div>
     <div class="mq-cards">${shop.map(storeCard).join('')}</div>
     <div class="mq-fine" role="status">${shopping&&notice?notice:tip}</div></div>
-    ${button('battle',t('Start battle','开始战斗')+'　▷','primary')}`
+    ${button('battle',warmup()?t('Warm-up','筹备战')+'　+'+coin(income()):t('Start battle','开始战斗'),'primary')}`
  }
  function draw(){
   const canvas=$('#pc-content canvas');if(!canvas)return;
@@ -1780,16 +2182,17 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   root.closest('dialog')?.classList.toggle('mq-combat',phase==='fight');
   nav.querySelectorAll('[data-act]').forEach(x=>x.remove());
   if(phase==='prep'){
-   nav.insertAdjacentHTML('beforeend',tab?button('back',t('Back to board','返回棋盘'),'tiny green'):
+   nav.insertAdjacentHTML('beforeend',tab?button('back',tab==='report'?t('Back to shop','返回训练铺'):t('Back to board','返回棋盘'),'tiny green'):
     button('practice',practice?t('Campaign','闯关'):t('Practice','演练'),'tiny')+button('heroes',t('Heroes','图鉴'),'tiny')+button('gear',t('Gear','装备'),'tiny'));
   }
   nav.classList.toggle('mq-simple',!!tab||phase!=='prep');
   const old=host.querySelector('.mq-scroll')?.scrollTop||0,contentTab=host.dataset.tab;host.dataset.tab=tab;
+  if(tab==='report'||phase!=='prep'&&phase!=='fight'){showReport(host,tab==='report');return}
   if(tab){host.innerHTML=book();const sc=$('.mq-scroll');if(sc&&contentTab===tab)sc.scrollTop=old;
    const filter=$('#mq-filter');
    if(filter)filter.onchange=()=>setup('filter:'+filter.value);
    return}
-  host.innerHTML=`<div class="mq-layout">${arena()}<div class="mq-panel ${shopping?'mq-shopping':''}">${phase==='prep'?prep():phase==='fight'?livePanel():summary()}</div></div>`;
+  host.innerHTML=`<div class="mq-layout">${arena()}<div class="mq-panel ${shopping?'mq-shopping':''}">${phase==='prep'?prep():livePanel()}</div></div>`;
   const cv=$('canvas');
   if(phase==='fight'){
    cv.setAttribute('aria-label',t('Tap a pet to follow. Use arrows and Enter to select.','点英雄追踪攻击，或用方向键选择并按回车。'));
@@ -1847,7 +2250,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   const u=hero[choice],[a,b,type,title]=links[u.link],mate=choice===a?b:a;
   const {u:v,next,blocked,owned,sy}=preview(choice);
   const ix=own(choice),list=groupList(group);
-  const {job,house}=blocked?active():sy;
+  const {job,house}=blocked&&capacity===9?active():sy;
   const categories=(a,start)=>a.map((v,i)=>`<option value="${i+start}"${group===i+start?' selected':''}>${tr(v)} · ${groupList(i+start).length}</option>`).join('');
   return `<div class="mq-library"><div class="mq-picker">
    <div class="mq-filter"><strong>${t('Heroes','英雄')} · ${list.length}</strong>
@@ -1861,10 +2264,10 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
     ${has(id)?'<i>✓</i>':''}${icon(id)}<span>${name(id)}${group<0?'':`<small>${tr(houses[hero[id].house])} · ${tr(jobs[hero[id].job])}</small>`}</span></button>`).join('')}</div></div>
    <div class="mq-info">
    <div class="mq-name">${icon(choice)}<div><strong>${name(choice)} ${'★'.repeat(v.star)}</strong> <small>${reserve[choice]}/6</small>
-    <div>${badge(tr(houses[u.house]),colors[u.house])}${badge(tr(jobs[u.job]),'#865539')}${styleOf(choice)}</div></div>
-    ${button('toggle',has(choice)?t('Bench','下阵'):t('Deploy','上阵'),has(choice)?'':'green',has(choice)?team.length<=1:team.length>=9)}</div>
+    <div class="mq-roles">${badge(t('Job · ','职业 · ')+tr(jobs[u.job]),'#865539')}${badge(t('Faction · ','阵营 · ')+tr(houses[u.house]),colors[u.house])}${styleOf(choice)}</div></div>
+    ${button('toggle',has(choice)?t('Bench','下阵'):t('Deploy','上阵'),has(choice)?'':'green',has(choice)?team.length<=1:team.length>=capacity)}</div>
    <div class="mq-stats">${[[t('HP','生命'),v.hp],[t('ATK','攻击'),v.atk],[t('Range','射程'),v.range],[t('Interval','攻击间隔'),(v.period/10).toFixed(1)+'s']].map(([k,d])=>`<span>${k}<b>${d}</b></span>`).join('')}</div>
-   ${blocked?`<small>${t('Squad full. Showing solo stats.','阵容已满，显示单独上阵数值。')}</small>`:owned?'':`<small>${t('Preview includes the bonuses after deployment.','预览已计入上阵后的阵容加成。')}</small>`}
+   ${blocked?`<small>${capacity<9?t('Preview after expansion. Buy a slot or bench an ally.','预览扩位后上阵的数值。可先扩位或下阵一位。'):t('Solo stats. Bench an ally first.','显示单独上阵数值。请先下阵一位。')}</small>`:owned?'':`<small>${t('Preview includes the bonuses after deployment.','预览已计入上阵后的阵容加成。')}</small>`}
    ${practice?`<div class="mq-try"><b>${t('Practice stars','演练试星')}</b>${[1,2,3].map(n=>button('test:'+n,n+'★','tiny '+(n===v.star?'green':''),n===v.star)).join('')}<small>${t('Practice only','不带入闯关')}</small></div>`:''}
    <div class="mq-spell"><b>${tr(skills[choice])} · ${skillText(v)}</b>
     <p>${t('Every third hit. ','每三次攻击触发。')}${description(v)}</p>
@@ -1918,8 +2321,9 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   return `<article class="mq-rules"><strong>${levelName()}</strong>
    <p>${practice?t('Choose 1–9 heroes on either side. Practice has no seals, rewards or recorded wins.','双方都可上阵 1 至 9 位。演练不设结界，不掉落装备，也不计入通关。'):entries[level]}</p>
    ${final()?`<p>${instruction()}<br>${t('Lines count 6 house checks and 6 job checks. Select a vacant tile and open Heroes to place a pet. Tap two allies to swap.','行列进度统计 6 条阵营线和 6 条职业线。点空阵眼再选将，或先点一位己方英雄，再点目标格来移动或交换。')}</p>`:''}
+   ${practice?'':`<p>${t('Start each stage with 3 slots. Buy one slot at a time for 3, 3, 4, 4, 5 and 5 gold, up to 9. Open Heroes to fill new slots. Stages 3, 4 and 5 require 4, 6 and 9 slots respectively. Until then, play warm-ups for gold without spending lives or counting wins.', '每关从 3 个上阵位开始。点「扩至」逐个增加到 9 位，依次花 3、3、4、4、5、5 金币，扩位后点「选将」补人。第 3、4、5 关分别需 4、6、9 个位置。扩位前可以打筹备战拿金币，不扣爱心，不计胜场。')}</p>`}
    <h3>${t('Lineup & tactics','布阵与战斗')}</h3>
-   <p>${t('Deploy 1 to 9 different heroes for free from Heroes. Your half is at the bottom. Tap two tiles to swap. In battle, each hero moves, picks targets and attacks on its own. Every third hit triggers a skill. Melee pets close in, ranged pets step away. Stunned or frozen pets cannot act. The clock keeps running during duo skills.','从图鉴免费挑选 1 至 9 位不同英雄。点下半区己方英雄，再点格子即可移动或换位。开战后自动走位寻敌，攻速各异，每三次攻击释放一次技能。近战贴身追击，远程会拉开距离。眩晕和冰冻会阻止行动，合体技期间其他英雄继续战斗。')}</p>
+   <p>${t('Pick different heroes for free within the slot limit. Your half is at the bottom. Tap two tiles to swap. In battle, each hero moves, picks targets and attacks on its own. Every third hit triggers a skill. Melee pets close in, ranged pets step away. Stunned or frozen pets cannot act. The clock keeps running during duo skills.','在空位内可从图鉴免费选择不同英雄。点下半区己方英雄，再点格子即可移动或换位。开战后自动走位寻敌，攻速各异，每三次攻击释放一次技能。近战贴身追击，远程会拉开距离。眩晕和冰冻会阻止行动，合体技期间其他英雄继续战斗。')}</p>
    <p>${t('Three allies from one faction activate its perk. Job bonuses apply to matching pets at 3, 6 and 9. Take the highest tier only. Duo skills need just two partners.','同阵营 3 人激活一次加成。职业按 3、6、9 人取最高档，阵营和职业加成都只作用于对应成员。两只搭档即可自动合体。')}</p>
    <p>${t('Training shows starting stats with gear and lineup bonuses. New recruits are previewed in your squad. Green numbers are gains. Skill figures show extra effects before defenses. Tap the portrait for details.','训练铺按开战前的装备和阵容显示攻、血。新成员按加入后计算，绿色加号只算本次训练。技能数值为额外效果，未扣除敌人减伤和护盾。点头像可看详情。')}</p>
    <h3>${t('Training & rewards','训练与掉落')}</h3>
@@ -1930,7 +2334,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  function book(){
   return `<div class="mq-tabs">${['heroes','links','gear','rules'].map((k,j)=>button(k,[t('Heroes · 36','英雄 · 36'),t('Lineup','阵容加成'),t('Gear','装备'),t('Tips','线索与玩法')][j],tab===k?'green':'')).join('')}</div>
    <div class="mq-scroll">${({heroes:roster,links:combos,gear:bag,rules})[tab]()}</div>
-   ${tab==='heroes'||tab==='links'?`<div class="mq-bench"><b>${t('Squad','阵容')} ${team.length}/9</b>${team.map(v=>button('view:'+v.id,icon(v.id),'portrait')).join('')}<small role="status">${notice}</small></div>`:''}`
+   ${tab==='heroes'||tab==='links'?`<div class="mq-bench"><b>${t('Squad','阵容')} ${team.length}/${capacity}</b>${expand()}${!practice?coin(gold):''}${team.map(v=>button('view:'+v.id,icon(v.id),'portrait')).join('')}<small role="status">${notice}</small></div>`:''}`
  }
 
  let stash=null,last=0,closing=0;
@@ -1994,7 +2398,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   const hint=pinned?t('Following · tap to release','追踪中 · 点此取消'):t('Tap a pet to follow its attacks','点棋盘上的英雄，追踪它的攻击');
   const status=disabled?(attacker.control==='ice'?t('Frozen ','冰冻 '):t('Stunned ','眩晕 '))+timer+t('s',' 秒'):attacker?t('Seeking a target','寻找目标'):t('Waiting for an attack…','等待出击…');
   $('#mq-watch').innerHTML=`<span class="mq-duel">${attacker?chip(attacker):''}${strike?
-   `<span class="mq-aim">${!target.hp?t('Out','已退场'):attacker.hits%3===0?tr(skills[attacker.id]):t('Hit','普攻')}<b>➜</b></span>${chip(target)}`:
+   `<span class="mq-aim">${!target.hp?t('Out','已退场'):attacker.hits%3===0?tr(skills[attacker.id]):t('Hit','普攻')}</span>${chip(target)}`:
    `<span>${status}</span>`}</span><small>${hint}</small>`;
   $('#mq-watch').disabled=!pinned
  }
@@ -2039,7 +2443,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  function fight(){
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
   camera=null;pinned=null;tracking=null;watched=null;watchKey='';
-  game=startBattle(team,foes,level,round,gear,practice);
+  game=startBattle(team,foes,level,round,gear,practice||warmup());
   render();update();last=performance.now();delay(play,30)
  }
  function play(){
@@ -2067,45 +2471,121 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
  function finish(){
   stopTimers();cut=null;frame=1;paused=false;
   won=game.result===0;
-  if(!practice){
+  if(!practice&&!warmup()){
    if(won)wins++;else hp--;
    if(wins>top){top=wins;try{localStorage.setItem(bestKey,String(wins))}catch{}}
   }
   phase=practice?'practice':wins>=goals[level]||hp<=0?'over':'between';
   if(phase==='over'&&won)prize=loot();
+  // Keep just the latest scorecard, independent of training and the next opponent.
+  report={round,won,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
+   teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
   render();
   if(phase==='over')result(won?t('Stage cleared','通关成功'):t('Defeated','挑战结束'),won)
  }
- function summary(){
+ const columns=['damage','taken','healing','cc'];
+ const statName={damage:t('DMG','伤害'),taken:t('Taken','承伤'),healing:t('Heal','治疗'),cc:t('CC','控制')};
+ const fullName={damage:t('Damage','伤害'),taken:t('Damage taken','承伤'),healing:t('Healing','治疗'),cc:t('Control time','控制时间')};
+ const value=(key,n)=>key==='cc'?(n/10).toFixed(1)+'s':n;
+ function scoreTable(rows,side){
+  const team=side?t('Rival','对手'):t('My team','我方'),key=report.sort;
+  const best={},sum={};
+  for(const k of columns){
+   best[k]=Math.max(...rows.map(u=>u[k]));
+   sum[k]=rows.reduce((n,u)=>n+u[k],0)
+  }
+  const sorted=rows.slice().sort((a,b)=>b[key]-a[key]);
+  const tied=sorted.filter(u=>u[key]===best[key]).length;
+  const lead=tied===1?name(sorted[0].id):t(tied+' tied',tied+' 位并列');
+  const title=best[key]?`<b>★</b> ${fullName[key]}${t(' leader',key==='cc'?'最长':'最高')} · ${lead}`:t('No '+fullName[key].toLowerCase(),'暂无'+fullName[key]);
+  const head=columns.map(k=>`<th scope="col" aria-sort="${key===k?'descending':'none'}"><button type="button" data-sort="${k}" aria-label="${t('Rank by '+fullName[k],'按'+fullName[k]+'从高到低排名')}">${statName[k]}${key===k?'↓':''}</button></th>`).join('');
+  function cell(u,k){
+   const n=u[k],pct=n?100*n/best[k]:0;
+   return `<td class="${!n?'zero':n===best[k]?'peak':''}">${value(k,n)}<i style="--pct:${pct.toFixed(1)}%"></i></td>`
+  }
+  return `<section class="mq-team" data-team="${side}">
+   <div class="mq-teamline"><strong>${team} · ${rows.length}</strong><span>${title}</span></div>
+   <table aria-label="${team} ${t('battle stats','战报')}">
+    <thead><tr><th scope="col">${t('Hero','英雄')}</th>${head}</tr></thead>
+    <tbody>${sorted.map(u=>`<tr><th scope="row"><div>${icon(u.id)}<span>${name(u.id)}<small>${tr(jobs[hero[u.id].job])} <b>${'★'.repeat(u.star)}</b></small></span></div></th>${columns.map(k=>cell(u,k)).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th scope="row">${t('Total','合计')}</th>${columns.map(k=>`<td>${value(k,sum[k])}</td>`).join('')}</tr></tfoot>
+   </table>
+  </section>`
+ }
+ function showReport(host,past){
   const end=phase==='over';
-  const mvp=game.sides[0].units.slice().sort((a,z)=>z.damage-a.damage)[0];
-  const casts=game.notes.filter(e=>e.kind==='cast'&&!e.s);
-  const title=won?(end?t('Stage cleared!','通关成功！'):t('Victory!','本场获胜！')):t('Defeated','本场惜败');
-  const why=game.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':game.tick>=550?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
-  return `<div class="mq-result ${won?'win':''}"><strong>${title}</strong><span>${practice?t('Practice','演练'):t('Wins ','胜场 ')+wins+'/'+goals[level]+'　'+'♥'.repeat(hp)}　${(game.tick/10).toFixed(1)} s</span></div>
-   ${why?`<p class="mq-reason">${why}</p>`:''}
-   <div class="mq-entry">${icon(mvp.id)}<span>${t('Top damage','最高伤害')} · <b>${name(mvp.id)}</b><br>${mvp.damage}</span></div>
-   ${casts.length?`<div class="mq-chips">${casts.map(c=>`<span class="mq-pair" style="--tag:${tints[c.type]}">${duo(c.i)} ${tr(links[c.i][3])}</span>`).join('')}</div>`:''}
-   ${prize>=0?`<div class="mq-loot">${giftIcon(prize)}<div><b>${t('Drop','通关掉落')} · ${tr(gearNames[prize])} ${'★'.repeat(gear[prize].rank)}</b><br>${gearText(prize)}<br>${t('Use Gear before the next fight.','下场开战前可在「装备」穿戴。')}</div></div>`:''}
-   ${end?'':button('continue',practice?t('Back to practice','返回演练'):t('Next round','下一回合')+'　+'+coin(Math.min(7,15-gold)),'primary')}`
+  const title=report.won?(end?t('Stage cleared!','通关成功！'):t('Victory!','本场获胜！')):t('Defeated','本场惜败');
+  const why=past||report.warmup?'':game.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':game.tick>=550?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
+  const context=practice?t('Practice','演练'):report.warmup?t('Warm-up','筹备战'):t('R'+report.round,'第 '+report.round+' 回合');
+  const progress=past||practice?'':report.warmup?t('Safe','不扣爱心'):t('Wins ','胜场 ')+wins+'/'+goals[level]+' '+'♥'.repeat(hp);
+  const back=t('Back to shop','返回训练铺');
+  const field=t('Board','看棋盘'),stats=t('Stats','看战报');
+  host.innerHTML=`<div class="mq-recap">
+   <div class="mq-result ${report.won?'win':''}"><strong>${title}</strong><span>${context} · ${report.time}s</span><span>${progress}</span>
+    ${past?'':`<button type="button" class="mq-btn tiny" data-board>${field}</button>`}</div>
+   ${why?`<div class="mq-reason">${why}</div>`:''}
+   <div class="mq-ledger">
+    <div class="mq-teamtabs">${[t('My team','我方'),t('Rival','对手')].map((s,i)=>`<button type="button" class="mq-btn tiny" aria-pressed="${!i}" data-pickside="${i}">${s} · ${report.teams[i].length}</button>`).join('')}</div>
+    <div class="mq-scores" data-current="0"></div>
+    <details><summary>${t('Tap to rank · Gold marks team highs','点表头排名 · 金色为本队单项最高')}　<b>${t('Scoring','统计说明')}</b></summary>
+     ${t('Damage dealt and taken include absorbed shields after mitigation. Excess damage and overhealing do not count. CC adds up the seconds each enemy spent stunned, frozen or slowed. Overlaps count once, with stun and freeze first. Partners share direct duo effects equally.','伤害与承伤包括护盾实际吸收的部分，扣除减伤和溢出。治疗只算实际回血。控制按每个敌人眩晕、冰冻或减速的秒数累加，同一目标重叠时只算一次，优先计眩晕和冰冻。合体技直接产生的数值由两位搭档平分。')}
+    </details>
+   </div>
+   <div class="mq-endmap" hidden></div>
+   ${!past&&prize>=0?`<div class="mq-loot">${giftIcon(prize)}<span><b>${t('Drop','通关掉落')} · ${tr(gearNames[prize])} ${'★'.repeat(gear[prize].rank)}</b>　${gearText(prize)}<small>${t('Equip in Gear before the next battle.','下场开战前可在「装备」穿戴。')}</small></span></div>`:''}
+   ${past?button('back',back,'primary'):end?'':button('continue',practice?t('Back to practice','返回演练'):(report.warmup?t('Collect gold','领取金币'):t('Next round','下一回合'))+'　+'+coin(income()),'primary')}
+  </div>`;
+  const grid=$('.mq-scores'),map=$('.mq-endmap'),ledger=$('.mq-ledger');
+  const rank=()=>{grid.innerHTML=report.teams.map(scoreTable).join('')};
+  rank();
+  // Result controls stay local: the cottage stops routing moves after the final round.
+  $('.mq-recap').onclick=e=>{
+   const btn=e.target.closest('button');
+   if(!btn||btn.hasAttribute('data-act'))return;
+   e.stopPropagation();
+   const {sort,pickside,board}=btn.dataset;
+   if(sort){
+    const team=btn.closest('.mq-team').dataset.team;
+    report.sort=sort;rank();
+    grid.querySelector(`[data-team="${team}"] [data-sort="${sort}"]`).focus({preventScroll:true})
+   }else if(pickside!=null){
+    grid.dataset.current=pickside;
+    for(const b of host.querySelectorAll('[data-pickside]'))b.setAttribute('aria-pressed',String(b===btn))
+   }else if(board!=null&&!past){
+    ledger.hidden=map.hidden;map.hidden=!map.hidden;btn.textContent=map.hidden?field:stats;
+    if(!map.hidden&&!map.firstChild){
+     const casts=game.notes.filter(e=>e.kind==='cast'&&!e.s);
+     map.innerHTML=arena()+`<div class="mq-chips">${casts.map(c=>`<span class="mq-pair" style="--tag:${tints[c.type]}">${duo(c.i)} ${tr(links[c.i][3])}</span>`).join('')}</div>`;
+     draw()
+    }
+   }
+  }
  }
  function next(){
   phase='prep';shopping=false;game=null;clearPick();
-  if(!practice)round++;
-  gold=Math.min(15,gold+7);shop=shopRoll(team,false,locked?shop:[],reserve);locked=false
-  foes=rivals(level,round,practice?qty:0,foes);render()
+  if(!practice&&!warmup())round++;
+  gold+=income();shop=shopRoll(team,false,locked?shop:[],reserve,capacity);locked=false;
+  foes=opponents();render()
  }
  function mode(){
   if(!practice){
-   stash={team,foes,gold,hp,wins,round,shop,locked,reserve};
+   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity};
    practice=true;fresh()
   }else{
-   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve}=stash);
+   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity}=stash);
    stash=null;tab='';clearPick();choice=team[0].id;render()
   }
  }
  function setup(action){
   const [op,k]=action.split(':'),id=Number(k);
+  if(op==='report'&&report){tab='report';render();return}
+  if(op==='expand'){
+   if(practice||capacity>=9||gold<cost())return;
+   const preparing=warmup();
+   gold-=cost();capacity++;notice='';
+   if(preparing&&!warmup()){foes=opponents();clearPick()}
+   render();return
+  }
   if(op==='test'&&practice&&[1,2,3].includes(id)){
    const copies=[0,1,3,6][id];reserve[choice]=copies;
    if(has(choice))has(choice).copies=copies;
@@ -2137,7 +2617,7 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
    if(has(choice))removeHero(choice);else addHero(choice)
   }else if(op==='pair'){
    const ids=links[id].slice(0,2).filter(q=>!has(q));
-   if(team.length+ids.length>9)notice=t('Bench a hero first.','请先下阵一位英雄')
+   if(team.length+ids.length>capacity)notice=t('Not enough slots.','空位不足，请扩位或先下阵。')
    else if(ids.length){for(const q of ids)addHero(q);notice=t('Pair ready!','搭档已上阵')}
    else{choice=links[id][0];group=-1;tab='heroes';notice=''}
   }else if(op==='gearPick')chosenGear=id;
@@ -2148,13 +2628,13 @@ export function mount({root,t,level,quiet,act,board,result,delay,stopTimers}){
   else if(op==='practice'){mode();return}
   else if(op==='less'||op==='more'||op==='reroll'){
    qty=Math.min(9,Math.max(1,qty+(op==='less'?-1:op==='more'?1:0)));
-   foes=rivals(level,round,practice?qty:0,foes);clearPick()
+   foes=opponents();clearPick()
   }else if(op==='lock'){
    locked=!locked;notice=locked?t('Unused offers stay for one round.','未买的训练卡会保留到下一回合。'):''
   }else if(op==='roll'&&gold&&!locked){
-   gold--;shop=shopRoll(team,false,[],reserve);clearPick()
+   gold--;shop=shopRoll(team,false,[],reserve,capacity);clearPick()
   }else if(op==='buy'){
-   const q=shop[id];if(q==null||gold<3||reserve[q]>=6||(!has(q)&&team.length===9))return;
+   const q=shop[id];if(q==null||gold<3||reserve[q]>=6||(!has(q)&&team.length>=capacity))return;
    const info=preview(q);reserve[q]++;gold-=3;shop[id]=null;
    if(shop.every(v=>v==null))locked=false;
    if(has(q))has(q).copies=reserve[q];else addHero(q);
