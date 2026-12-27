@@ -216,6 +216,7 @@ function stats(u,sy,gear=[],scale=1){
 function rivalPower(lv,round,training,wins=0){
  if(training)return 1;
  if(lv===gate)return 1.53+.04*(round-1);
+ if(lv===court&&round===1&&wins===0)return .91;
  if(lv===court)return .98+.055*wins;
  return [.69,.93,1.08,1][lv]+.02*wins
 }
