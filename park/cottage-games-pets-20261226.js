@@ -8,9 +8,17 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet}){
  const svg=(s,w=400,h=285)=>`<svg class="gscene" aria-hidden="true" viewBox="0 0 ${w} ${h}">${s}</svg>`;
  const star='<svg class="hutpic" viewBox="0 0 24 24" aria-hidden="true" stroke="#633514" stroke-width="1.45" stroke-linejoin="round"><path fill="#ffd639" d="M12 1l3.5 7 7.5 1-5.6 5.4 1.5 7.6-6.9-3.6L5 22l1.5-7.6L1 9l7.5-1Z"/></svg>';
  let level=0,cleared=0;
- const levelCount=i===1?8:5;
- const record=i===6?'park.hut.petChess.v1':i===5?'park.hut.paperFlight.v1':i===4?'park.hut.parkDrive.v1':'park.hut.v2.'+i;
- try{cleared=Number(localStorage.getItem(record))&((1<<levelCount)-1)}catch{}
+ const levelCount=i===1?8:i===6?6:5;
+ const record=i===6?'park.hut.petChess.v2':i===5?'park.hut.paperFlight.v1':i===4?'park.hut.parkDrive.v1':'park.hut.v2.'+i;
+ try{
+  cleared=Number(localStorage.getItem(record))&((1<<levelCount)-1);
+  if(i===6){
+   // Nine Stars moved one spot. Keep the new fifth stage unearned on old saves.
+   const legacy=Number(localStorage.getItem('park.hut.petChess.v1'))&31;
+   const merged=cleared|(legacy&15)|((legacy&16)<<1);
+   if(merged!==cleared){cleared=merged;localStorage.setItem(record,String(cleared))}
+  }
+ }catch{}
  const choose=(...a)=>a[level];
  let detach,ended=false,frame=0,queue=new Set(),onAction,flag=null,cols=0;
  const delay=(fn,ms)=>{const id=setTimeout(()=>{queue.delete(id);if(!ended)fn()},ms);queue.add(id)};
@@ -1027,7 +1035,7 @@ function petChess(){
   }
   if(meadowMount)return ready(meadowMount);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6').then(({mount})=>{meadowMount=mount;ready(mount)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
