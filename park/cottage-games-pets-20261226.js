@@ -382,7 +382,7 @@ function airRace(trip,resume,restart){
  };
  if(air||window.orchardAir)return ready(air||window.orchardAir);
  root.textContent=t('Opening the airfield…','正在准备跑道…');
- import('./orchard-air-27.js').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
+ import('./orchard-air-27.js?board=2').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
 }
 function sweeper(){
  // Keep the first five fields; later fields grow vertically to preserve touch targets.
