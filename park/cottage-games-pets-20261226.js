@@ -9,9 +9,12 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
  const star='<svg class="hutpic" viewBox="0 0 24 24" aria-hidden="true" stroke="#633514" stroke-width="1.45" stroke-linejoin="round"><path fill="#ffd639" d="M12 1l3.5 7 7.5 1-5.6 5.4 1.5 7.6-6.9-3.6L5 22l1.5-7.6L1 9l7.5-1Z"/></svg>';
  let level=startLevel,cleared=0;
  const levelCount=i===1?8:i===6?6:5;
- const record=i===0?'park.hut.flight.v1':i===6?'park.hut.petChess.v2':i===5?'park.hut.rescue.v1':i===7?'park.hut.harvest.v1':i===4?'park.hut.parkDrive.v1':'park.hut.v2.'+i;
- const medalKey='park.hut.stars.'+(i||'flight');
- let medals='';
+ let classic=false,record,medalKey,medals;
+ function ledger(){
+ cleared=0;medals='';
+ const fresh=!classic&&(i===0||i===7)?i?'watch':'rally':'';
+ record=fresh?'park.hut.'+fresh+'.v1':i===0?'park.hut.flight.v1':i===6?'park.hut.petChess.v2':i===5?'park.hut.rescue.v1':i===7?'park.hut.harvest.v1':i===4?'park.hut.parkDrive.v1':'park.hut.v2.'+i;
+ medalKey='park.hut.stars.'+(fresh||i||'flight');
  try{
   if(i!==6)medals=localStorage.getItem(medalKey)||'';
   cleared=Number(localStorage.getItem(record))&((1<<levelCount)-1);
@@ -22,6 +25,8 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
    if(merged!==cleared){cleared=merged;localStorage.setItem(record,String(cleared))}
   }
  }catch{}
+ }
+ ledger();
  const choose=(...a)=>a[level];
  let detach,ended=false,frame=0,queue=new Set(),onAction,flag=null,cols=0;
  const delay=(fn,ms)=>{const id=setTimeout(()=>{queue.delete(id);if(!ended)fn()},ms);queue.add(id)};
@@ -139,6 +144,8 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
 #cabinplay .glevels button{flex:1;min-height:34px;color:#714018;background:#fff2cc;border:1px solid #c28b42;box-shadow:0 2px #ddb77a}
 #cabinplay .glevels button[aria-pressed=true]{background:#226854;color:white;border-color:#174538;box-shadow:0 2px #143e32}
 #cabinplay .gfoot{flex-wrap:wrap}
+#cabinplay .gfoot .gvariant{background:#ebf3db;color:#295e46;border-color:#99b374;box-shadow:0 2px #a1b889}
+@media(max-width:470px){#cabinplay .gfoot:has(.gvariant){gap:5px}#cabinplay .gfoot:has(.gvariant) button{padding-inline:5px;font-size:12px}}
 #cabinplay .game1{grid-template-columns:repeat(${cols||1},minmax(0,1fr))}
 #cabinplay .game1 button{min-width:0;padding:0}
 #cabinplay .game1 button{font-size:clamp(14px,4vw,23px)}
@@ -181,7 +188,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   <div class="gline"><div id="glegend" role="status">${line}</div><strong id="gscore">${count}</strong></div>
   <div class="gbasin game${i}">${html}</div>${bar?'<div class="gbar">'+bar+'</div>':''}
   ${i===6?'':'<div id="gmedal"></div>'}
-  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
+  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}${i===0||i===7?act('classic',i===7?classic?t('Defense','果园保卫战'):t('Links','果园连线'):classic?t('Sprint','双骰竞速'):t('Classic','经典飞行棋'),'gvariant'):''}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
  }
  function mark(){
   for(const b of $$('[data-level]')){
@@ -193,14 +200,22 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
  }
  function start(trip,resume,restart=false){
   stop();ended=false;cols=0;flag=null;nextTrip=null;entry=trip;
+  if(i===0||i===7){
+   const title=root.closest('dialog')?.querySelector('#dtitle')?.lastChild;
+   if(title?.nodeType===3)title.textContent=i===0?classic?t('Orchard Air Race','经典飞行棋'):t('Sky Rally','双骰飞行棋'):classic?t('Orchard Links','果园连线'):t('Orchard Watch','果园保卫战')
+  }
   if(i===6&&files)cleared=resume?.cleared??(trip?cleared:0);
   onAction=()=>{};
-  [airRace,sweeper,mining,fish,parkDrive,cloudRescue,petChess,harvest][i](trip,resume,restart);mark()
+  [airRace,sweeper,mining,fish,parkDrive,cloudRescue,petChess,classic?harvest:watch][i](trip,resume,restart);mark()
  }
  root.onclick=e=>{
   const b=e.target.closest('button,.game0 [data-act]');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
+  if((i===0||i===7)&&b.dataset.act==='classic'){
+   classic=!classic;level=0;ledger();if(i===0)restoreAir();start();return
+  }
+  if(i===6&&files&&b.dataset.act==='trail'){files.reset();level=6;start();return}
   if(i===6&&b.dataset.act==='saves'){
    stop();ended=true;nextTrip=null;files.show();return
   }
@@ -364,25 +379,41 @@ function harvest(){
 }
 
 // Load the race board only when the orchard opens.
-let air,local=false;
-if(i===0)try{
- const last=localStorage.getItem('park.hut.air.last');
- if(/^[0-4]\.(duo|solo)$/.test(last)&&localStorage.getItem('park.hut.air.v1.'+last)){
+let air,orchard,local=false;
+function watch(){
+ let live=true;detach=()=>{live=false};
+ const ready=api=>{
+  if(!live||!root.isConnected)return;
+  orchard=api;
+  onAction=api.mount({level,t,root,act,board,quiet,delay,hint,score,goalNote,finishGame,result,fruit});mark()
+ };
+ if(orchard||window.orchardWatch)return ready(orchard||window.orchardWatch);
+ root.textContent=t('Planting the orchard…','正在布置果园…');
+ import('./orchard-watch.js?v=1').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
+}
+function restoreAir(){
+ local=false;
+ const prefix=classic?'park.hut.air.':'park.hut.rally.';
+ try{
+ const last=localStorage.getItem(prefix+'last');
+ if(/^[0-4]\.(duo|solo)$/.test(last)&&localStorage.getItem(prefix+'v1.'+last)){
   level=Number(last[0]);local=last.endsWith('.duo')
  }
 }catch{}
+}
+if(i===0)restoreAir();
 function airRace(trip,resume,restart){
  let live=true;detach=()=>{live=false};
  const ready=api=>{
   if(!live||!root.isConnected)return;
   air=api;
-  onAction=api.mount({level,local,restart,quiet,t,root,act,board,delay,hint,score,goalNote,finishGame,result,
+  onAction=api.mount({sprint:!classic,level,local,restart,quiet,t,root,act,board,delay,hint,score,goalNote,finishGame,result,
    switchMode:()=>{local=!local;start()}});
   mark()
  };
  if(air||window.orchardAir)return ready(air||window.orchardAir);
  root.textContent=t('Opening the airfield…','正在准备跑道…');
- import('./orchard-air-27.js?board=2').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
+ import('./orchard-air-27.js?board=3').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
 }
 function sweeper(){
  // Keep the first five fields; later fields grow vertically to preserve touch targets.
@@ -1135,8 +1166,8 @@ function petChess(trip,resume){
   function ready(api){
     if(!live||!root.isConnected||view!==level)return;
     if(!files){
-     files=api.createSaves({root,t,board,load:state=>{
-      level=state?.level??0;start(state?.trip,state)
+     files=api.createSaves({root,t,board,load:(state,stage=0)=>{
+      level=state?.level??stage;start(state?.trip,state)
      }});
      if(files.show(true))return
     }
@@ -1148,7 +1179,7 @@ function petChess(trip,resume){
   }
   if(meadow||window.savedMeadow)return ready(meadow||window.savedMeadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=5').then(api=>{meadow=api;ready(api)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=6').then(api=>{meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))

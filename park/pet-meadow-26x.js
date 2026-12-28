@@ -44,14 +44,36 @@ const links=[
  [25,30,3,'Drum line|战鼓齐鸣'],[20,29,4,'Polar flash|极地闪光'],
  [27,33,5,'Frost wing|霜翼'],[34,35,5,'Cold snap|竹林初雪']
 ];
-const levels=['First picnic|新芽草坡','Brook raid|溪谷追兵','Veiled woods|迷雾森林','Echo towers|回声双塔','Lantern court|星灯庭院','Nine stars|九星之门'];
-const goals=[1,2,3,4,5,1];
-const towers=3,court=4,gate=5;
+const levels=['First picnic|新芽草坡','Brook raid|溪谷追兵','Veiled woods|迷雾森林','Echo towers|回声双塔','Lantern court|星灯庭院','Nine stars|九星之门','Endless trek|无尽远征'];
+const goals=[1,2,3,4,5,1,Infinity];
+const towers=3,court=4,gate=5,trail=6;
 const flameWidth=2,flamePct=30,freezeSec=3;
 const slotPrices=[3,3,4,5,6,8];
-const minSlots=[3,3,4,6,6,9];
-const startingGold=[3,6,10,13,15,slotPrices.reduce((a,n)=>a+n,0)];
+const minSlots=[3,3,4,6,6,9,3];
+const startingGold=[3,6,10,13,15,slotPrices.reduce((a,n)=>a+n,0),4];
 const basePay=7,bankStep=5,interestCap=3;
+// Each hand lasts one round. Position-based bonuses use deployment tiles.
+const plans=[
+ ['Bulwark|盾墙','First two rows start with 22% HP as shield.|前两排开场获得生命上限 22% 的护盾。','#287599','M3 4L10 2L17 4V10Q15 16 10 18Q5 16 3 10Z M10 5V14'],
+ ['Volley|齐射','Last two rows deal 18% more basic damage.|后两排的普通攻击伤害提高 18%。','#ac5130','M2 16L16 2M7 3Q16 3 17 12L6 14Z M12 2H17V7'],
+ ['Duet|共鸣','Each duo shields both partners for 36 when they cast.|合体技释放时，两名搭档各得 36 点护盾。','#854597','M3 16Q8 3 13 7T15 14T8 9T3 4 M14 2V6M12 4H16'],
+ ['Bloom|回春','At 5s all surviving allies recover 15% HP and cleanse control.|第 5 秒，存活队友解除控制并恢复 15% 生命。','#247358','M10 17V9M10 12Q10 4 18 4Q18 12 10 12M10 14Q2 14 2 7Q9 7 10 14'],
+ ['Chill|寒霜','Each ally’s first nonlethal basic hit outside a seal slows for 2s.|每只宠物首次普攻命中存活且无结界的敌人，使其减速 2 秒。','#3262a8','M10 1V19M2 5L18 15M2 15L18 5M7 3L10 6L13 3M7 17L10 14L13 17'],
+ ['Pursuit|追击','Basic attacks deal 30% more to enemies below 40% HP.|对生命低于 40% 的敌人，普攻伤害提高 30%。','#aa3c50','M12 1L4 11H9L7 19L17 7H11Z']
+];
+const draft=()=>shuffle([randomItem([0,1]),randomItem([2,3]),randomItem([4,5])]);
+const affected=(plan,p)=>plan===0?row(p)<=7:plan===1?row(p)>=10:false;
+const threats=[
+ 'Briar king · every 5s shields all foes|荆棘王 · 每 5 秒给敌方全体加盾',
+ 'Storm king · every 5s strikes your two rearmost pets|雷霆王 · 每 5 秒雷击我方最后方两只',
+ 'Frost king · every 5s freezes your front three for 1.5s|霜雪王 · 每 5 秒冰冻我方最前方三只 1.5 秒'
+];
+const chief=wins=>(wins+1)%3===0?Math.floor(wins/3)%3:-1;
+function crown(line,wins){
+ if(chief(wins)<0)return;
+ const leader=line[0];
+ leader.boss=true;leader.max=leader.hp=Math.round(leader.hp*1.55)
+}
 function affordable(capacity,gold,target){
  let slots=capacity,price=0;
  while(slots<target&&price+slotPrices[slots-3]<=gold){
@@ -238,7 +260,7 @@ function conditions(team,level,practice=false,wins=0){
  const types=new Set(combo.map(v=>v.type));
  const lights=level===court&&!practice?lanterns(team,wins):[];
  const count=lights.filter(l=>l.on).length;
- const ok=practice || level<2 || (level===2?types.has(0)&&types.has(1):level===towers?Math.max(...house)>=4&&Math.max(...job)>=6:level===court?count===lights.length:seal(team).valid);
+ const ok=practice || level===trail || level<2 || (level===2?types.has(0)&&types.has(1):level===towers?Math.max(...house)>=4&&Math.max(...job)>=6:level===court?count===lights.length:seal(team).valid);
  return {ok,types,house,job,combo,lights,count}
 }
 function shopRoll(team,first=false,keep=[],reserve=[],limit=9){
@@ -253,8 +275,8 @@ function shopRoll(team,first=false,keep=[],reserve=[],limit=9){
 }
 function rivals(level,round,n=0,prev=[],wins=0){
  const wave=!n&&level===court;
- const size=n||Math.min(9,[2,4,5,6,6,9][level]+wins);
- const pairs=Math.min(Math.floor(size/2),n?Math.floor(size/3):[0,1,2,3,3,3][level]);
+ const size=n||(level===trail?Math.min(9,3+Math.floor(wins*.85)):Math.min(9,[2,4,5,6,6,9][level]+wins));
+ const pairs=Math.min(Math.floor(size/2),n?Math.floor(size/3):[0,1,2,3,3,3,4][level]);
  const rival=wave?links[lamps[wins][2]]:null;
  const last=prev.map(v=>v.id).sort().join();
  let ids;
@@ -264,6 +286,10 @@ function rivals(level,round,n=0,prev=[],wins=0){
   ids=[...new Set([...preset,...shuffle(all)])].slice(0,size)
  }while(last===ids.slice().sort().join());
  const front=shuffle([49,51,53,55,57,59,40,43,46]),back=shuffle([13,15,17,19,21,23,27,30,33]);
+ if(!n&&level===trail){
+  const total=Math.max(0,Math.floor((wins-2)*1.9));
+  return ids.map((id,i)=>piece(id,(hero[id].range>1?back:front).pop(),Math.min(6,1+Math.floor((total+size-1-i)/size))))
+ }
  const trained=wave?wins+1:Math.min(3,level-1);
  const progress=level===gate?round:wins+1;
  return ids.map((id,i)=>piece(id,(hero[id].range>1?back:front).pop(),n?1:1+Number(i<trained)+Number(level>=3&&i<progress)))
@@ -283,12 +309,13 @@ function stats(u,sy,gear=[],scale=1){
 }
 function rivalPower(lv,round,training,wins=0){
  if(training)return 1;
+ if(lv===trail)return .87+Math.min(wins,9)*.03+Math.max(0,wins-9)*.054;
  if(lv===gate)return 1.53+.04*(round-1);
  if(lv===court&&round===1&&wins===0)return .91;
  if(lv===court)return .98+.055*wins;
  return [.69,.93,1.08,1][lv]+.02*wins
 }
-function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null){
+function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null,plan=-1){
  const rule=conditions(team,lv,training,wins);
  if(lv===towers&&!training&&wins&&zone)rule.zone=zone;
  const rivalScale=rivalPower(lv,round,training,wins);
@@ -304,9 +331,16 @@ function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null
   if(!s&&lv===2)list.sort((a,b)=>Number(a.type>1)-Number(b.type>1));
   list.forEach((c,i)=>casts.push({...c,s,at:8+7*s+14*i}))
  }
- const sealOn=!training&&lv>=2&&lv!==court;
+ const sealOn=!training&&lv>=2&&lv!==court&&lv!==trail;
+ const boss=!training&&lv===trail?chief(wins):-1;
+ if(boss>=0){
+  crown(sides[1].units,wins);
+  sides[1].max=sides[1].units.reduce((total,v)=>total+v.hp,0)
+ }
+ for(const u of sides[0].units)u.boost=affected(plan,u.p);
+
  return {lv,sides,training,all:sides.flatMap(x=>x.units),casts:casts.sort((a,b)=>a.at-b.at),nextCast:0,tick:0,events:[],result:null,
-  ward:sealOn,rule,lit:new Set(),effects:[],notes:[]}
+  ward:sealOn,rule,plan,boss,lit:new Set(),effects:[],notes:[]}
 }
 const living=(b,s)=>b.sides[s].units.filter(v=>v.hp>0);
 // A shared cast splits its effective output. Alternate the odd point (or tick)
@@ -397,6 +431,26 @@ function stepBattle(b){
   }
   b.rule.caught=n;add('tower',{n})
  }
+ if(tick===1&&b.plan===0){
+  for(const u of living(b,0))if(u.boost)protect(u,u,Math.round(u.max*.22))
+ }
+ if(b.boss>=0&&tick%50===0){
+  const king=b.sides[1].units[0];
+  if(king.hp&&king.stun<=tick){
+   add('boss',{id:king.id});
+   const us=living(b,0).sort((a,d)=>a.p-d.p);
+   if(!b.boss)for(const u of living(b,1))protect(king,u,Math.round(u.max*.1));
+   if(b.boss===1)for(const u of us.slice(-2))hurt(king,u,king.atk*1.65,'bolt',true);
+   if(b.boss===2)for(const u of us.slice(0,3))control(u,15,king.tally,'ice')
+  }
+ }
+ if(tick===50&&b.plan===3){
+  add('bloom',{});
+  for(const u of living(b,0)){
+   u.stun=u.slow=0;u.hard=u.soft=null;
+   heal(u,u.max*.15,u.tally);effect('petals',u.p,u.p,0,0)
+  }
+ }
  for(const c of b.casts){
   if(c.done||tick<c.at||tick<b.nextCast)continue;
   const {s,i,type}=c;
@@ -406,6 +460,7 @@ function stepBattle(b){
   if(a.stun>tick||d.stun>tick)continue;
   c.done=true;b.nextCast=tick+7;
   add('cast',{s,i,type,a:a.p,d:d.p});
+  if(!s&&b.plan===2){protect(a,a,36);protect(d,d,36)}
   if(s===0&&b.lv===2&&b.ward){
    b.lit.add(type);
    if(b.lit.has(0)&&b.lit.has(1))openGate()
@@ -522,7 +577,11 @@ function stepBattle(b){
    add('skill',event)
   }
   u.target=v.p;u.foeId=v.id;
-  hurt(u,v,u.atk,hero[u.id].range>1?'arrow':'hit');
+  const boost=u.side?1:b.plan===1&&u.boost?1.18:b.plan===5&&v.hp<v.max*.4?1.3:1;
+  hurt(u,v,u.atk*boost,hero[u.id].range>1?'arrow':'hit');
+  if(!u.side&&b.plan===4&&!u.frosted&&!b.ward&&v.hp){
+   u.frosted=true;control(v,20,u.tally,'slow');effect('frost',v.p,v.p,0,0)
+  }
  }
  const live=[living(b,0),living(b,1)];
  if(!live[1].length)b.result=0;
@@ -1130,6 +1189,9 @@ function paint(c,{units,b,focus,aim,final,lights=[],zone,frame=0,cut=null,progre
   }
   c.restore()
  }
+ if(!b&&units.some(v=>!v.side&&v.boost!=null)){
+  for(const u of units)if(u.boost)cell(u.p,'#fff7a535','#ffe278',2)
+ }
  if(!b&&focus){
   const source=units.find(u=>u.p===focus.p);
   if(source){
@@ -1345,7 +1407,15 @@ function paint(c,{units,b,focus,aim,final,lights=[],zone,frame=0,cut=null,progre
   }
   if(battle&&u===lead&&watch.pinned)ring(x,y,17,'#fff8b0',2.3);
   u.px=px;u.py=py;
-  pet(u.id,px,py,battle?32:31,tilt);
+  if(u.boss){
+   glow(c,4,x,y,31);ring(x,y,17,'#ffc659',2)
+  }
+  pet(u.id,px,py,u.boss?36:battle?32:31,tilt);
+  if(u.boss){
+   box(x-7,y-10,14,5,'#763620');box(x-6,y-10,12,4,'#ffd15c');
+   for(const d of [-5,0,5])box(x+d-1,y-13,3,4,'#ffed92')
+  }
+  if(u.boost&&!b)star(x+11,y+10,4,'#fff280');
   box(x-15,y-18,30,5,'#473432');box(x-14,y-17,28,3,'#774333');
   box(x-14,y-17,28*u.hp/u.max,3,u.side?'#ff6752':'#23e8a9');
   box(x-14,y-17,28*u.hp/u.max,1,u.side?'#ffb078':'#a0ffb3');
@@ -2271,6 +2341,24 @@ dialog.cottage:has(.mq-runlist){width:min(512px,97vw)}
  .mq-filerow canvas{width:21%}
  #cabinplay .mq-filerow button{padding-inline:5px;font-size:12px}
 }
+.mq-tactics{font-size:12px;line-height:1.35;color:#59442b}
+.mq-plans{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.mq-plans>strong{color:#754e28;font-size:13px}
+#pc-content .mq-plans button{flex:1;display:flex;justify-content:center;align-items:center;gap:4px;border-radius:10px;padding:4px 1px;background:#fffbee;border:1px solid var(--ink);font-size:13px;line-height:1.3;font-weight:800;color:var(--ink);box-shadow:0 2px #48250818}
+#pc-content .mq-plans [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:inset 0 0 0 2px #ffffff42,0 2px #4d2a0e45}
+.mq-plans svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.mq-tactics em{font-weight:750;font-style:normal;color:#a53323}
+#cabinplay .mq-trek{line-height:1.4;border-radius:12px;display:flex;gap:3px;flex-wrap:wrap;justify-content:space-between;width:100%;background:linear-gradient(117deg,#28595a,#334169 76%,#504373);color:#ffeace;border:2px solid #b98743;padding:10px 13px;box-shadow:0 3px #9b692a36;margin-bottom:12px;align-items:center;font-size:15px}
+#cabinplay .mq-trek b{color:#ffde7e}
+#cabinplay .mq-trek small{color:#fff}
+#cabinplay .mq-map .mq-trek{padding:6px 11px;margin:4px 0 0;border-radius:6px 6px 11px 11px;font-size:14px}
+@media(max-width:760px),(max-height:690px){
+ .mq-tactics,.mq-plans>strong{font-size:11px}
+ #pc-content .mq-plans button{font-size:12px;padding:2px 1px}
+ .mq-plans svg{width:14px;height:14px}
+ #cabinplay .mq-map .mq-trek{font-size:12px;padding:3px 9px}
+ .mq-shopping .mq-tactics{display:none}
+}
 `;
 // One small record per run. A failed write only affects the current browser tab.
 const runKey='park.hut.petChess.run.v1.',temporary=new Map();
@@ -2307,13 +2395,14 @@ function validRun(s){
   v.every(u=>all.includes(u.id)&&num(u.p,min,min+71)&&num(u.copies??1,1,6))&&
   new Set(v.map(u=>u.id)).size===v.length&&new Set(v.map(u=>u.p)).size===v.length;
  const a=s.trip,r=s.report;
- return num(s.level,0,gate)&&num(s.cleared,0,63)&&num(s.capacity,3,9)&&num(s.round,1)&&num(s.gold)&&num(s.wins,0,goals[s.level])&&num(s.hp,0,3)&&
+ return num(s.level,0,trail)&&num(s.cleared,0,63)&&num(s.capacity,3,9)&&num(s.round,1)&&num(s.gold)&&num(s.wins,0,s.level===trail?1e7:goals[s.level])&&num(s.hp,0,3)&&
+  (s.hand==null||array(s.hand,3,k=>num(k,0,plans.length-1))&&new Set(s.hand).size===3&&s.hand.includes(s.plan))&&
   lineup(s.team,72,s.capacity)&&lineup(s.foes,0)&&training(s.reserve)&&array(s.shop,4,offer)&&
   array(s.gear,6,g=>!g||num(g.rank,1,3)&&offer(g.owner))&&num(s.prize,-1,5)&&(s.prize<0||s.gear[s.prize])&&
   (!s.original||lineup(s.original))&&(!a||num(a.gold)&&num(a.capacity,3,9)&&training(a.reserve)&&
    (array(a.held,0,offer)||array(a.held,4,offer))&&(Array.isArray(a.squad)&&a.squad.length===0||lineup(a.squad,72,a.capacity)))&&
   (s.phase==='prep'||r&&['between','over'].includes(s.phase))&&
-  (!r||num(r.round,1)&&num(r.lamps)&&num(r.lit)&&/^\d+\.\d$/.test(r.time)&&['damage','taken','healing','cc'].includes(r.sort)&&
+  (!r||(r.plan==null||num(r.plan,-1,plans.length-1))&&num(r.round,1)&&num(r.lamps)&&num(r.lit)&&/^\d+\.\d$/.test(r.time)&&['damage','taken','healing','cc'].includes(r.sort)&&
    (r.pay?['base','interest','total'].every(k=>num(r.pay[k])):s.phase==='over'&&(!r.won||s.level===gate))&&
    array(r.teams,2,side=>Array.isArray(side)&&num(side.length,1,9)&&side.every(u=>all.includes(u.id)&&num(u.star,1,3)&&
     ['damage','taken','healing','cc'].every(k=>Number.isFinite(u[k])))))
@@ -2356,16 +2445,18 @@ export function createSaves({root,t,board,load}){
   board('','',`<style>${styles}</style><div id="pc-content" class="mq-runlist">
    <div class="mq-shelfhead"><strong>${t('Saved runs','闯关存档')}</strong>
     <button type="button" class="mq-btn green" data-file="new">＋ ${t('New save','新建存档')}</button></div>
+   <button type="button" class="mq-trek" data-file="trek"><span><b>${t('Endless trek','无尽远征')}</b> · ${t('New save','新开档')}</span><small>${t('A boss every 3 waves','每三波挑战首领')} ›</small></button>
    <div class="mq-stack"></div>
    <small role="status">${t('Autosaved in this browser. A new save keeps older runs.','进度自动保存在当前浏览器。新建存档会保留旧档。')}</small>
   </div>`);
   root.querySelector('.glevels').remove();root.querySelector('#gagain').remove();
   const box=root.querySelector('.mq-runlist'),stack=box.querySelector('.mq-stack');
-  const notice=box.querySelector('small');
+  const notice=box.querySelector('small[role=status]');
   const warn=()=>{notice.className='mq-unsaved';notice.textContent=t('Storage unavailable. Unsaved runs last only on this page.','浏览器无法保存，标注「仅本页有效」的进度将在刷新后丢失。')};
   if(damaged)notice.textContent=t('A damaged save was left untouched.','有存档暂时无法读取，已保留原记录。');
   if(temporary.size)warn();
   box.querySelector('[data-file=new]').onclick=()=>{reset();load()};
+  box.querySelector('[data-file=trek]').onclick=()=>{reset();load(null,trail)};
   if(!items.length)stack.textContent=t('Start a new adventure!','新建存档，开始一段冒险吧！');
   for(const {n,data,file} of items){
    const s=file.state,d=new Date(file.time),tmp=temporary.has(n);
@@ -2373,12 +2464,12 @@ export function createSaves({root,t,board,load}){
    const when=(d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes());
    const node=document.createElement('section');node.className='mq-file';
    const label=file.title||name(n),finish=s.phase==='over';
-   const place=(s.level+1)+' · '+t(...levels[s.level].split('|'));
+   const place=s.level===trail?t('Endless trek','无尽远征'):(s.level+1)+' · '+t(...levels[s.level].split('|'));
    const progress=finish?s.hp?t('Cleared','已通关'):t('Retry','挑战结束'):t('Round '+s.round,'第 '+s.round+' 回合');
    node.innerHTML=`<div class="mq-filetop"><b></b><small class="${tmp?'mq-unsaved':''}">${tmp?t('Unsaved','仅本页有效'):when}</small>
     <button type="button" data-file="manage">${t('Edit','管理')}</button></div>
     <div class="mq-filerow"><canvas width="114" height="72" aria-hidden="true"></canvas>
-     <div><strong>${place}</strong><span>${progress} · ${t('Wins','胜场')} ${s.wins}/${goals[s.level]}</span>
+     <div><strong>${place}</strong><span>${progress} · ${t('Wins','胜场')} ${s.wins}${s.level===trail?'':'/'+goals[s.level]}</span>
      <span class="mq-filecash"><span class="mq-money"><i></i>${s.gold}</span>${t('Slots','上阵')} ${s.team.length}/${s.capacity} <b>♥ ${s.hp}</b></span></div>
      <button type="button" class="mq-btn ${stack.childElementCount?'':'green'}" data-file="open">${finish&&!s.hp?t('Review','战报'):t('Resume','继续')} ›</button></div>`;
    stack.append(node);
@@ -2437,7 +2528,13 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  const badge=(txt,bg='')=>`<span class="mq-tag" style="--tag:${bg||'#327658'}">${txt}</span>`;
  const button=(k,txt,cs='',off=false)=>`<button type="button" class="mq-btn ${cs}" data-act="${k}" ${off?'disabled':''}>${txt}</button>`;
  const coin=n=>`<span class="mq-money"><i></i>${n}</span>`;
- const levelName=()=>practice?t('Practice','自由演练'):tr(levels[level]);
+ const endless=()=>!practice&&level===trail;
+ const peak=()=>endless()?chief(wins):-1;
+ let hand,plan;
+ function dealPlan(){
+  hand=draft();plan=hand.find(i=>i<2&&team.some(u=>affected(i,u.p)))??hand[2]
+ }
+ const levelName=()=>endless()?t('Trek · Wave '+(wins+1),'远征 · 第 '+(wins+1)+' 波'):practice?t('Practice','自由演练'):tr(levels[level]);
  const bestPrefix='park.hut.petChess.best.';
  const bestKey=bestPrefix+(level<court?'v1.':'v2.')+level;
  let gear=Array(6).fill(null),top=0;
@@ -2518,6 +2615,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   }else if(trip?.squad.length){
    for(const {id,p} of trip.squad)addHero(id,p)
   }else team=deal(level,capacity,reserve);
+  dealPlan();
   foes=opponents();
   shop=shopRoll(team,true,practice?[]:trip?.held||[],reserve,capacity);
   if(practice)shop=[12,...shop.filter(q=>q!==12)].slice(0,4);
@@ -2525,7 +2623,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  }
  function meta(){
   return `<div class="mq-meta">${practice?`<b>${t('Enemy size','对方人数')}</b>${button('less','−','tiny',qty<=1)}<b>${qty}</b>${button('more','+','tiny',qty>=9)}`:
-    `<b>${t('Round '+round,'第 '+round+' 回合')}</b><span class="mq-lives" aria-label="${t('Lives','生命')} ${hp}">${'♥'.repeat(hp)}<i>${'♥'.repeat(3-hp)}</i></span><b>${t('Wins','胜场')} ${wins}/${goals[level]}</b>`}<span class="mq-desktop">${coin(gold)}</span>${button('store',(shopping?t('Lineup','返回阵容'):t('Shop','训练铺'))+' '+coin(gold)+' ›','tiny mq-mobile')}</div>`
+    `<b>${t('Round '+round,'第 '+round+' 回合')}</b><span class="mq-lives" aria-label="${t('Lives','生命')} ${hp}">${'♥'.repeat(hp)}<i>${'♥'.repeat(3-hp)}</i></span><b>${endless()?t('Best','最高')+' '+top:t('Wins','胜场')+' '+wins+'/'+goals[level]}</b>`}<span class="mq-desktop">${coin(gold)}</span>${button('store',(shopping?t('Lineup','返回阵容'):t('Shop','训练铺'))+' '+coin(gold)+' ›','tiny mq-mobile')}</div>`
  }
  function instruction(){
   if(warmup()&&ready().price){
@@ -2534,6 +2632,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   }
   if(warmup())return t('Expand to '+required+' slots to challenge. Warm-ups cost no hearts.','扩至 '+required+' 个位置可挑战本关。筹备战赚金币，不扣爱心。');
   if(practice)return t('Set rival count or try star levels in Heroes. Progress stays unchanged.','可调对方人数。点「选将」试不同星级，不影响闯关。');
+  if(endless())return peak()>=0?tr(threats[peak()]):t('Defeat wave '+(wins+1)+'. Boss at wave '+(wins+3-wins%3)+'.','击败第 '+(wins+1)+' 波敌人。第 '+(wins+3-wins%3)+' 波将有首领出战。');
   if(level===0){
    const duo=active().combo[0],pair=duo&&links[duo.i];
    return (pair?name(pair[0])+' + '+name(pair[1])+' · '+tr(pair[3]):t('Deploy a pair','从选将中搭配一对伙伴'))+t('. Tap pet, then tile.','。点英雄再点下半区格子换位。')
@@ -2571,7 +2670,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   return `<div class="mq-banner"><b><i></i>${levelName()}</b><span>${t('Team','我方')} ${a}</span><em>VS</em><span>${t('Rival','对手')} ${d}</span></div>`
  }
  function arena(){
-  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="${phase==='fight'?896:980}"></canvas></div>`
+  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="${phase==='fight'?896:980}"></canvas>${phase==='prep'&&!practice&&level===0?button('trail','<b>✦ '+t('Endless trek','无尽远征')+'</b><small>'+t('New save · Boss every 3 waves','独立新档 · 每三波挑战首领')+' ›</small>','mq-trek'):''}</div>`
  }
  function lineup(){
   const {combo,house,job}=active(),list=[];
@@ -2598,6 +2697,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  function detail(){
   if(!pick)return lineup();
   const u=stats(pick,synergy(pick.side?foes:team),pick.side?[]:gear,pick.side?opposingPower():1);
+  if(endless()&&pick.side&&pick.id===foes[0].id)crown([u],wins);
   return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(houses[u.house])} · ${tr(skills[u.id])}<br>
    ♥ ${u.hp}　${t('ATK','攻')} ${u.atk}　${t('Range','射程')} ${u.range} · ${t('In range ','射程内 ')}${(pick.side?team:foes).filter(v=>dist(pick.p,v.p)<=u.range).length}${t('',' 只')}</span>
    ${button('details',t('Info','详情'),'tiny')}${pick.side?'':button('bench',t('Bench','下阵'),'tiny',team.length===1)}${button('unpick','×','tiny')}</div>`
@@ -2658,10 +2758,17 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    if(price)return button('ready',t('Expand to '+slots+' slots','一键扩至 '+slots+' 人')+'　'+coin(price),'primary');
    return button('battle',t('Warm-up','筹备战')+'　+'+coin(pay.total),'primary')
   }
-  const last=wins+1>=goals[level];
+  const last=!endless()&&wins+1>=goals[level];
   const lastTip=level===gate?t('Win to clear','获胜即通关'):t('Next stage · '+(gold+pay.total)+' gold','下关 '+(gold+pay.total)+' 金币');
   const bank=practice?'':`<small class="mq-bank">${last?lastTip:t('Next interest','下轮利息')+' +'+pay.interest}</small>`;
   return button('battle',t('Start battle','开始战斗')+bank,'primary')
+ }
+ function planCards(){
+  if(warmup())return '';
+  const n=plan===2?active().combo.length:team.filter(u=>affected(plan,u.p)).length;
+  const count=plan>2?'':n?'<b>'+n+t(plan===2?' pairs':' pets',plan===2?' 组':' 只')+' · </b>':'<em>'+t(plan===2?'Pair required':'Empty rows',plan===2?'还没有搭档':'对应排无人')+' · </em>';
+  const choices=hand.map(k=>`<button type="button" style="--ink:${plans[k][2]}" data-act="plan:${k}" aria-pressed="${plan===k}" aria-label="${tr(plans[k][0])} · ${tr(plans[k][1])}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="${plans[k][3]}"/></svg>${tr(plans[k][0])}</button>`).join('');
+  return `<div class="mq-tactics"><div class="mq-plans"><strong>${t('Tactic','本轮战术')}</strong>${choices}</div><div aria-live="polite">${count}${tr(plans[plan][1])}</div></div>`
  }
  function prep(){
   const multi=practice||!final();
@@ -2671,6 +2778,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
     <div class="mq-row mq-cap"><strong>${t('Squad','阵容')} ${team.length}/${capacity}</strong>${expand()}
     ${button('reroll',t('Rival','换对手'),'tiny')}${button('heroes',t('Heroes','选将')+' ＋','tiny green')}</div>
     ${detail()}</div>
+   ${planCards()}
    <div class="mq-shop">
     <div class="mq-row"><strong>${t('Training shop','萌宠训练铺')}</strong>
      ${report?button('report',t('Last battle','上场战报'),'tiny green'):''}
@@ -2686,10 +2794,12 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   if(phase==='prep'){
    const a=synergy(team),d=synergy(foes);
    units=[...team.map(u=>({...stats(u,a,gear),side:0,equipped:own(u.id)>=0})),...foes.map(u=>({...stats(u,d,[],opposingPower()),side:1}))]
+   if(endless())crown(units.filter(v=>v.side),wins);
+   if(plan<2&&!warmup())for(const u of units)if(!u.side)u.boost=affected(plan,u.p);
   }else units=game.all;
   camera=cameraForBattle();
   const lights=phase==='prep'&&level===court&&!practice&&!short()?lanterns(team,wins):[];
-  paint(canvas.getContext('2d'),{units,camera,watch:phase==='fight'?watched:null,b:phase==='prep'?null:game,focus:pick,aim,final:final(),lights,zone:phase==='prep'&&!practice&&!warmup()?zone:null,frame,cut:paused&&pinned?null:cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:level})
+  paint(canvas.getContext('2d'),{units,camera,watch:phase==='fight'?watched:null,b:phase==='prep'?null:game,focus:pick,aim,final:final(),lights,zone:phase==='prep'&&!practice&&!warmup()?zone:null,frame,cut:paused&&pinned?null:cut,progress,lit:phase!=='fight',tr,reduced:quiet,index:practice?0:endless()?wins%6:level})
  }
  function tap(p){
   if(phase!=='prep'||p<0||p>=144)return;
@@ -2712,7 +2822,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    return
   }
   if(!practice&&phase!=='fight')files.save({level,trip,team,foes,gold,hp,wins,round,shop,locked,reserve,
-   gear,capacity,original,phase,report,prize,keepTeam,...(zone?{zone}:{}),cleared:phase==='over'&&won?cleared|(1<<level):cleared})
+   gear,capacity,original,phase,report,prize,keepTeam,hand,plan,...(zone?{zone}:{}),cleared:phase==='over'&&won?cleared|(1<<level):cleared})
  }
  function render(){
   checkpoint();
@@ -2876,7 +2986,8 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    t('Fill the golden tiles with the nine candidates in Heroes. Each row AND column needs Greenwood, Tides and Sunrise, plus one Guard, one Archer and one Medic. Tile 1 is the Greenwood Guard. Tile 2 is the Tides Archer. Tile 4 belongs to Tides. No repeats. Only one solution breaks the seal.','用图鉴中的九星候选填满金色阵眼。每行、每列都要集齐森林、潮汐、暖阳三个阵营，同时集齐守卫、射手、医师三种职业。1 号是森林守卫，2 号是潮汐射手，4 号来自潮汐。英雄不重复，只有一种站法能解开封印。')
   ];
   return `<article class="mq-rules"><strong>${levelName()}</strong>
-   <p>${practice?t('Choose 1–9 heroes on either side. Practice has no seals, rewards or recorded wins.','双方都可上阵 1 至 9 位。演练不设结界，不掉落装备，也不计入通关。'):entries[level]}</p>
+   <p>${practice?t('Choose 1–9 heroes on either side. Practice has no seals, rewards or recorded wins.','双方都可上阵 1 至 9 位。演练不设结界，不掉落装备，也不计入通关。'):endless()?t('You have three hearts. Beat a crowned foe every third wave to earn gear. Stun it before its five-second pulse. Keep your squad and gold until the last heart.','三颗心，输一场扣一颗。每三波击败戴王冠的首领可得装备。它每 5 秒发动一次技能，及时眩晕可打断。金币和阵容随你走到最后一波。'):entries[level]}</p>
+   <p>${t('Pick one of three tactics before battle. Stars mark pets in the selected rows. Each round brings a fresh draw.','开战前从三张战术牌里选一张，行列加成以开战时的站位为准，受益的宠物有星标。每回合重新抽取。')}</p>
    ${level===towers&&!practice?`<h3>${t('Dodge the towers','躲避塔击')}</h3>
    <p>${t('After each win, the towers mark the busiest lanes in your starting formation. The fire tower hits red columns for '+flamePct+'% of max HP. Next, the ice tower freezes the blue row for '+freezeSec+'s. In the last battle both strike once at the start. Purple tiles take both effects.','双塔会记住你上一场获胜时的开局站位，瞄准站得最密的区域。第二场火塔打红色两列，扣除生命上限的 '+flamePct+'%。第三场冰塔冻住蓝色横排 '+freezeSec+' 秒。最后一场双塔齐发，紫色交叉格同时受两种影响。')}</p>
    <p>${t('Tap a marked pet, then an unmarked empty tile. The marks stay fixed until you win. All allies get a shield when the seal breaks. Only pets that dodge the strike get +19% ATK.','开战时只打一次。先点带叹号的小动物，再点没有标记的空格。赢之前，标记不会变。破塔后全队获得护盾，躲开塔击的英雄还能加 19% 攻击。')}</p>`:''}
@@ -2990,6 +3101,8 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  function log(){
   const list=feed.slice(-4).reverse();
   return list.map(e=>{
+   if(e.kind==='boss')return `<div class="mq-open">♛ ${tr(threats[game.boss])}</div>`;
+   if(e.kind==='bloom')return `<div class="mq-open">✿ ${t('Bloom · healed and cleansed','回春 · 解除控制并回血')}</div>`;
    if(e.kind==='tower')return `<div class="mq-open">✦ ${towerResult(e.n)}</div>`;
    if(e.kind==='light')return `<div class="mq-open">✦ ${t('Lamps','星灯')} × ${e.n} · ${lampsBonus(e.n)}</div>`;
    if(e.kind==='open')return `<div class="mq-open">✦ ${game.rule.caught?t('Seal broken · all shielded','结界已破 · 全队获得护盾'):t('Seal broken · team boosted','结界已破 · 全队强化')}</div>`;
@@ -3017,7 +3130,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   original=null;
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
   camera=null;pinned=null;tracking=null;watched=null;watchKey='';
-  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins,zone);
+  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins,zone,warmup()?-1:plan);
   render();update();last=performance.now();delay(play,30)
  }
  function play(){
@@ -3051,9 +3164,10 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    if(wins>top){top=wins;try{localStorage.setItem(bestKey,String(wins))}catch{}}
   }
   phase=practice?'practice':wins>=goals[level]||hp<=0?'over':'between';
+  if(endless())prize=won&&game.boss>=0?loot():-1;
   if(phase==='over'&&won)prize=loot();
   // Keep just the latest scorecard, independent of training and the next opponent.
-  report={round,won,ward:game.ward,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
+  report={round,won,plan:game.plan,boss:game.boss,ward:game.ward,warmup:warmup(),time:(game.tick/10).toFixed(1),sort:'damage',
    caught:game.rule.caught,
    pay:phase==='over'&&(!won||level===gate)?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
    teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
@@ -3109,8 +3223,8 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    towersHit&&report.ward?t('Seal held · 4 in a faction + 6 in a job','结界未破 · 需同阵营 4 只、同职业 6 只')+' · '+towerResult(report.caught):
    towersHit?towerResult(report.caught)+(report.caught&&!report.won?t(' · Move marked pets to clear tiles.',' · 把标有叹号的小动物移到安全格。'):''):
    past||report.warmup?'':report.ward?t('The seal held. Check the stage clues.','未能破除结界。查看线索，再调阵容。'):won?'':+report.time>=55?t('Time ran out.','战斗超时。'):t('Try changing the front line.','试试调整前排和输出搭配。');
-  const context=practice?t('Practice','演练'):report.warmup?t('Warm-up','筹备战'):t('R'+report.round,'第 '+report.round+' 回合');
-  const progress=past||practice?'':report.warmup?t('Safe','不扣爱心'):t('Wins ','胜场 ')+wins+'/'+goals[level]+' '+'♥'.repeat(hp);
+  const context=(report.plan>=0?tr(plans[report.plan][0])+' · ':'')+(practice?t('Practice','演练'):report.warmup?t('Warm-up','筹备战'):t('R'+report.round,'第 '+report.round+' 回合'));
+  const progress=past||practice?'':report.warmup?t('Safe','不扣爱心'):(endless()?t('Cleared ','已过 ')+wins+t(' waves',' 波'):t('Wins ','胜场 ')+wins+'/'+goals[level])+' '+'♥'.repeat(hp);
   const back=t('Back to shop','返回训练铺');
   const field=t('Board','看棋盘'),stats=t('Stats','看战报');
   const pay=report.pay;
@@ -3128,7 +3242,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
     </details>
    </div>
    <div class="mq-endmap" hidden></div>
-   ${end&&won?rewards():''}
+   ${end&&won?rewards():endless()&&prize>=0&&report.won?'<div class="mq-loot">'+giftIcon(prize)+t('Boss drop · ','首领掉落 · ')+tr(gearNames[prize])+' '+gearText(prize)+'</div>':''}
    ${past?button('back',back,'primary'):end?'':button('continue',practice?t('Back to practice','返回演练'):(report.warmup?t('Collect gold','领取金币'):t('Next round','下一回合'))+'　+'+coin(pay.total)+breakdown,'primary')}
   </div>`;
   const keep=$('#mq-keep');
@@ -3165,15 +3279,15 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  function next(){
   phase='prep';shopping=false;game=null;clearPick();
   if(!practice&&!warmup())round++;
-  gold+=report.pay.total;shop=shopRoll(team,false,locked?shop:[],reserve,capacity);locked=false;
+  dealPlan();gold+=report.pay.total;shop=shopRoll(team,false,locked?shop:[],reserve,capacity);locked=false;
   foes=opponents();render()
  }
  function mode(){
   if(!practice){
-   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear};
+   stash={team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear,hand,plan,prize};
    gear=gear.map(g=>g&&{...g});practice=true;fresh()
   }else{
-   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear}=stash);
+   practice=false;({team,foes,gold,hp,wins,round,shop,locked,reserve,report,capacity,original,gear,hand,plan,prize}=stash);
    stash=null;tab='';clearPick();choice=team[0].id;render()
   }
  }
@@ -3189,6 +3303,9 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
     team=op==='deal'?deal(level,capacity,reserve,team):arrange(team,false,op==='layout'?id:undefined)
    }
    clearPick();choice=team[0].id;group=-1;tab='';shopping=false;render();return
+  }
+  if(op==='plan'&&hand.includes(id)){
+   plan=id;render();return
   }
   if(op==='report'&&report){tab='report';render();return}
   if(op==='expand'||op==='ready'){
@@ -3263,6 +3380,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
  if(resume){
   ({team,foes,gold,hp,wins,round,shop,locked,reserve,capacity,original,phase,report,prize,keepTeam}=resume);
   if(level===towers)zone=echoZone(team,wins,resume.zone);
+  if(resume.hand)({hand,plan}=resume);else dealPlan();
   choice=team[0].id;won=!!report?.won;
   recap()
  }else fresh();

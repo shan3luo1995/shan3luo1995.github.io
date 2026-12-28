@@ -1666,7 +1666,7 @@ const revButton=(u,x)=>ctrl('review/'+keyOf(u,x),`<span>${exLabel(x)}</span><b>$
 const returnBtn=(to,label)=>ctrl(to,'‹ '+label,'rvback');
 function hub(){
  const sections=units.slice(1),nx=sections.find(u=>revStats(u)<unitSizes[u.id]),pending=nx?.list.find(x=>x.fields&&!rvWon.has(keyOf(nx,x)));
- return `<div class="revhead"><div><h1>${revTitle}</h1><p>${t('36 worked examples · 69 exercises','36 道例题 · 69 道练习')}</p></div><div class="revgoal"><b>${coin} ${rvWon.size} / ${rvTotal} ${t('solved','已答对')}</b><progress max="56" value="${rvWon.size}"></progress></div></div>
+ return `<div class="revhead"><div><h1>${revTitle}</h1><p>${t('36 worked examples · 69 exercises','36 道例题 · 69 道练习')}</p></div><div class="revgoal"><b>${coin} ${rvWon.size} / ${rvTotal} ${t('solved','已答对')}</b><progress max="${rvTotal}" value="${rvWon.size}"></progress></div></div>
  <div class="revtools">${pending?ctrl('review/'+keyOf(nx,pending),ic('play')+(rvWon.size?t('Continue','继续练习'):t('Try an exercise','开始练习')),'primary'):''}${ctrl('review/retry',t('Retry','错题再练')+' · '+missed.size,'paperbtn')}<small>${t('First correct answer earns 10 coins. Pick any topic.','每题首次答对得 10 金币。任选一个主题开始。')}</small></div>
  <div class="units">${sections.map(u=>`<button class="unit" style="${deck(PARK[revStation[u.id]].c)}" data-do="review/${u.id}"><span class="unitimg" style="${picture(revStation[u.id])}">${stillMill(revStation[u.id])}<b>${unitBadge(u.id)}</b></span><span><b>${u.name}</b><small>${u.list.length-unitSizes[u.id]} ${t('examples','道例题')} · ${revStats(u)}/${unitSizes[u.id]} ${t('exercises','道习题')}</small></span><i>›</i></button>`).join('')}${ctrl('visit.10',ic('spark')+t('Explore research questions','去图书馆看研究问题')+' ›','morelab')}</div>`
 }
@@ -1832,16 +1832,16 @@ function nav(){if(rv)return revNav();
 }
 // Cottage bounds and the little sign beside each door, in landscape coordinates.
 const huts=[
- [416,665,282,134,447,866,t('Orchard Air Race','飞行棋')],
+ [416,665,282,134,447,866,t('Sky Rally','双骰飞行棋')],
  [717,888,165,126,775,1001,t('Minesweeper','花田扫雷')],
  [925,969,166,133,993,1091,t('Dig for Gold','挖金子')],
  [2849,840,145,128,2869,959,t('Brook Fishing','溪边钓鱼')],
  [3010,760,169,123,3131,876,t('Park Drive','模拟驾驶')],
  [3544,805,134,111,3584,903,t('Cloud Rescue','云海救援')],
  [3334,1032,184,136,3401,1161,t('Pet Auto Chess','萌宠自走棋')],
- [615,1120,54,43,642,1140,t('Orchard Links','果园连线')]
+ [615,1120,54,43,642,1140,t('Orchard Watch','果园保卫战')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=2';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=3';
 function hutIcon(i){
  const paths=[
  '<g transform="rotate(33 12 12)" stroke="#803415" stroke-width="1.4" stroke-linejoin="round"><path fill="#ed6650" d="M10 8l-8 5v3l8-2v4l-3 2v2l5-1 5 1v-2l-3-2v-4l8 2v-3l-8-5V5q-2-7-4 0Z"/><path fill="#fff1c7" d="M10 7q2-2 4 0v2h-4Z"/></g>',
@@ -1863,17 +1863,23 @@ function quitHut(){if(unloadHut){unloadHut();unloadHut=null}}
 modal.addEventListener('close',()=>{if(!modal.open)quitHut()});
 function hutProgress(i){
  const key=i===0?'flight.v1':i===6?'petChess.v2':i===5?'rescue.v1':i===7?'harvest.v1':i===4?'parkDrive.v1':'v2.'+i;
+ let extra=0,shine='';
+ if(i===0||i===7)try{
+  const mode=i?'watch':'rally';
+  extra=Number(localStorage.getItem('park.hut.'+mode+'.v1'));
+  shine=localStorage.getItem('park.hut.stars.'+mode)||''
+ }catch{}
  let mask=0,stars='';
  try{
   mask=Number(localStorage.getItem('park.hut.'+key));
   if(i===6){const old=Number(localStorage.getItem('park.hut.petChess.v1'));mask|=(old&15)|((old&16)<<1)}
   else stars=localStorage.getItem('park.hut.stars.'+(i||'flight'))||''
  }catch{}
- return Array.from({length:i===1?8:i===6?6:5},(_,j)=>mask&(1<<j)?(stars[j]==='3'?3:1):0)
+ return Array.from({length:i===1?8:i===6?6:5},(_,j)=>(mask|extra)&(1<<j)?(stars[j]==='3'||shine[j]==='3'?3:1):0)
 }
 function hutList(){
  const fields=huts.map((_,i)=>hutProgress(i)),done=fields.filter(a=>a.some(Boolean)).length;
- const tips=t(['Roll, jump and land','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Plan a formation','Trace fruit chains'],['掷骰起飞，可双人','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','搭配阵容和站位','连 5 个清一行']);
+ const tips=t(['Pick a die, race home','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Choose tactics · Endless trek','Plant and defend'],['两骰选一，抢先抵达','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','选战术，挑战无尽远征','布防升级，守住果篮']);
  const tint=['#fce2c1','#deebbb','#ffdf93','#cdebe6','#d4e9d8','#cfe9ff','#f4d7bb','#f8d6d0'];
  const tiles=huts.map((h,i)=>{
   const a=fields[i],n=a.filter(Boolean).length;
@@ -1883,7 +1889,7 @@ function hutList(){
  showCard('hutlist',[hutNames,`<div class="huttrail">${done===8?t('All eight visited!','八座小屋全部点亮！'):t('Cottages lit · ','点亮小屋 ')+done+' / 8'}${ctrl('surprise',ic('spark')+t('Surprise me','随便玩一个'))}</div><div class="huttiles">${tiles}</div><p class="key">${t('Green marks a clear, gold marks three stars. Pet saves are separate.','通过一关点亮小屋。绿色通关，金色三星。自走棋独立存档。')}</p>`])
 }
 function enterHut(i){
- const next=dstate==='hutlist'&&i!==6&&i!==0?Math.max(0,hutProgress(i).indexOf(0)):0;
+ const next=dstate==='hutlist'&&i!==6&&i!==0&&i!==7?Math.max(0,hutProgress(i).indexOf(0)):0;
  if(!huts[i])return;
  showCard('cottage',[hutIcon(i)+huts[i][6],'<div id="cabinplay" role="group" aria-labelledby="dtitle">'+t('Opening…','正在开门…')+'</div>']);
  const root=$('#cabinplay');
@@ -1991,7 +1997,7 @@ const missingNotes=[
  [t('Weighting','按回复概率加权'),t('Whose response should count twice?','谁的一份回复可以代表两个人？'),
  t('Let e(X) be the response probability and N the full class size. Each observed score gets weight 1/e(X).','记回复概率为 e(X)，总人数为 N。给每份已回复的成绩赋权 1/e(X)。'),
  t('Assume MAR given X, positive response probabilities and correct response probabilities. Sum only recorded scores, then divide by N.','假设给定 X 满足 MAR，且回复概率为正并已正确给出。只对已观测成绩求加权和，再除以总人数。'),
- ['e(X)=pr(R=1 ∣ X)','μ̂=1/N ∑_{i:R_i=1} Y_i/e(X_i)'],
+ ['e(X)=pr(R=1 ∣ X)','μ̂=«1¦N» ∑_{i:R_i=1} «Y_i¦e(X_i)»'],
  t('Two out of four pupils in A respond at random and average 70. All four in B average 90. The weighted mean is (2 × 2 × 70 + 4 × 90)/8 = 80.','甲班 4 人中随机抽 2 人，均分 70，权重为 2。乙班 4 人全部回复，均分 90，权重为 1。总均分估计为 (2 × 2 × 70 + 4 × 90)/8 = 80。')]
 ];
 ideas[7]=missingNotes;
@@ -2684,7 +2690,7 @@ function tours(){
 function rich(title,content){return [title,'<div class="prose rich">'+content+'</div>']}
 function supplemental(k){
  if(k==='bounds')return rich(t('Who needed tutoring?','谁必须参加才会通过？'),t(`<p>Assume random assignment of tutoring, consistency and no spillovers. Call a pass Y = 1. Of 100 pupils, 80 would pass with tutoring and 60 without. Both rates are known here for illustration.</p><h3>Pair the two possible outcomes</h3><p>Suppose h pupils would pass only without tutoring. Then 60 − h would always pass. Of the 80 who would pass with tutoring, the remaining 20 + h need it to pass. The last 20 − h would always fail.</p><div class="math">PN = pr{Y(0) = 0 ∣ Z = 1, Y = 1} = (20 + h) / 80</div><p>Every count must be non-negative, so 0 ≤ h ≤ 20. At one end PN is 25%. At the other it is 50%. Both ends are possible. If tutoring never turns a pass into a fail, h = 0.</p><h3>Three paths to the same question</h3><p>Potential outcomes define the missing score. Mediation asks how a change came about. Negative controls can flag bias in the rates used for attribution. A bias check alone cannot tell us how two potential outcomes pair up.</p>`,`<p>假定辅导随机分配、满足一致性且没有干扰。Z = 1 表示参加，Y = 1 表示通过。设 100 人都参加时 80 人会通过，都不参加时 60 人会通过。</p><h3>把两种潜在结果配到同一个人身上</h3><p>如果有 h 人只在不参加时通过，那么无论如何都会通过的有 60 − h 人。参加时通过的 80 人里，剩下 20 + h 人只在参加时通过。还有 20 − h 人无论如何都无法通过。</p><div class="math">PN = pr{Y(0) = 0 ∣ Z = 1, Y = 1} = (20 + h) / 80</div><p>所有人数都非负，故 0 ≤ h ≤ 20。两端分别给出 25% 和 50%，都能达到。若再假设辅导不会让任何人由通过变为不通过，则 h = 0。</p><h3>三条路都可以来这里</h3><p>潜在结果帮我们定义没看到的情形。中介分析追问作用经过了哪条路径。若使用观察数据，阴性对照能帮助检查用来归因的组间比较是否有偏倚。仅靠偏倚诊断仍无法确定两种潜在结果的配对。</p>`)+`<div class="inline">${small(t('Attribution timeline','归因时间线'),'history.8')}${small(t('Field notes','知识卡'),'topic.8')}</div>`);
- if(k==='refs')return rich(t('About the park','关于乐园'),t(`<p>Explore ten chapters, 61 field notes and 30 challenges. The book icon at the garden maze opens the revision exercises. The clock castle links to adjustment, regression, weighting and doubly robust estimation. Explore missing data at the wheel and research questions in the library.</p><h3>Revision</h3><p>Worked examples and exercises draw on nine course units. Figures are for teaching. Named examples include Angrist’s lottery study, Card’s college study and JOBS II.</p><h3>Controls</h3><p>Select a path to walk, a building to enter or the train to explore the timeline. Use + or − to zoom and 0 to reset. Drag the map to pan. Use arrows or WASD to walk, N to toggle names, 1–9 to enter or R for Research and Esc to return. Use left and right on the time train. Each historical stop links to a selected reading. Save a copy for offline use. External readings require a connection.</p>`,`<p>全园有 10 章、61 张知识卡和 30 道景点挑战。花园迷宫旁的书本标志通往期末复习。中央城堡里可以练习协变量调整、结果回归、逆概率加权和双重稳健估计。在摩天轮探索缺失数据，到图书馆了解研究问题。</p><h3>期末复习</h3><p>例题与习题按九个课程主题改编。数据用于教学，研究案例包括 Angrist 的征兵抽签、Card 的教育回报与 JOBS II。</p><h3>操作</h3><p>用双指或加减号缩放，拖动地图平移，点百分比还原。点小路、按方向键或 WASD 都可以散步。按 N 显示或收起景点名称，点建筑或按 1–9 进入景点，按 0 还原缩放，按 Esc 返回。点火车看时间线。左右键切换时光列车的历史节点，各站附延伸阅读。可保存离线版，打开外部文献才需要联网。</p>`));
+ if(k==='refs')return rich(t('About the park','关于乐园'),t(`<p>Explore ten chapters, 61 field notes and 30 challenges. The book icon at the garden maze opens the revision exercises. The clock castle links to adjustment, regression, weighting and doubly robust estimation. Explore missing data at the wheel and research questions in the library.</p><h3>Revision</h3><p>Worked examples and exercises draw on nine course units. Figures are for teaching. Named examples include Angrist’s lottery study, Card’s college study and JOBS II.</p><h3>Controls</h3><p>Select a path to walk, a building to enter or the train to explore the timeline. Use + or − to zoom and 0 to reset. Drag the map to pan. Use arrows or WASD to walk, N to toggle names, 1–9 to enter or R for Research and Esc to return. Use left and right on the time train. Each historical stop links to a selected reading. Save a copy for offline use. External readings require a connection.</p>`,`<p>全园有 10 章、61 张知识卡和 30 道景点挑战。花园迷宫旁的书本标志通往期末复习。中央城堡里可以练习协变量调整、结果回归、逆概率加权和双重稳健估计。在摩天轮探索缺失数据，到图书馆了解研究问题。</p><h3>期末复习</h3><p>例题与习题按九个课程主题改编。数据用于教学，研究案例包括 Angrist 的征兵抽签、Card 的教育回报与 JOBS II。</p><h3>操作</h3><p>用双指或加减号缩放，拖动地图平移，点百分比还原。点小路、按方向键或 WASD 都可以散步。按 N 显示或收起景点名称，点建筑或按 1–9 进入景点，按 R 去图书馆看研究前沿，按 0 还原缩放，按 Esc 返回。点火车看时间线。左右键切换时光列车的历史节点，各站附延伸阅读。可保存离线版，打开外部文献才需要联网。</p>`));
  if(CN)return cnsupplemental(k);
  if(k==='orders')return rich('Following 40 orders',`<h3>Average extra items</h3><p>Among 20 orders without a voucher, 17, 2 and 1 have 0, 1 and 2 extra items respectively. The mean is (2 + 2 × 1)/20 = 0.2. For 20 voucher orders the counts are 12, 6 and 2, giving (6 + 2 × 2)/20 = 0.5.</p><h3>Two changes</h3><p>Use Y = 20 − 5Z + 10M. Z marks a voucher and M counts extra items. Without the voucher the mean payment is ¥22. Apply the voucher while keeping each person’s original count. The estimated mean becomes ¥17. The direct change is −¥5.</p><p>Allow the count to respond. The mean becomes ¥20, giving an indirect change of +¥3. The total change is −¥2.</p><h3>What is assumed?</h3><p>Here we know the payment rule. In other studies randomising a voucher alone cannot identify natural effects. We need assumptions about confounding, support and how potential outcomes combine across scenarios.</p>`);
  if(k==='wald')return rich('Why divide?',`<p>Let Z denote invitation, D attendance and Y score. A complier attends only when invited. Write π<sub>c</sub> for their share and τ<sub>c</sub> for their average effect of attending.</p><h3>Take the attendance difference</h3><p>Assume random invitation, consistency and no defiers. Only compliers change their attendance when invited. The population attendance difference therefore equals π<sub>c</sub>.</p><h3>Take the score difference</h3><p>Under exclusion, invitations affect scores only through attendance. Always-takers and never-takers do not change attendance. The score difference is π<sub>c</sub> τ<sub>c</sub>.</p><div class="math">τ<sub>c</sub> = [E(Y ∣ Z = 1) − E(Y ∣ Z = 0)] / π<sub>c</sub></div><p>For π<sub>c</sub> &gt; 0, the sample ratio gives the Wald estimate. If everyone has the same effect β₁, then τ<sub>c</sub> = ATE = β₁.</p>`);
@@ -2821,7 +2827,7 @@ function paint(){
  refresh();app.innerHTML=loc===0?makeMap():makeRoom(loc);
  if(!loc)mountScene();
  document.title=loc?PARK[loc].name+' · '+title:title;
- $('#msg').textContent=loc?PARK[loc].name+' · '+roomQ(loc):t('Select any building or press 1–9 to visit a chapter, R for Research. Press 0 to reset zoom. Tap land to walk or water to row. Steer with the arrow keys or WASD.','点建筑或按 1–9 进入景点，按 0 还原缩放。点小路或草坪散步，点水面划船。方向键或 WASD 可以控制方向。');
+ $('#msg').textContent=loc?PARK[loc].name+' · '+roomQ(loc):t('Select any building or press 1–9 to visit a chapter, R for Research. Press 0 to reset zoom. Tap land to walk or water to row. Steer with the arrow keys or WASD.','点建筑或按 1–9 进入景点，按 R 去图书馆看研究前沿，按 0 还原缩放。点小路或草坪散步，点水面划船。方向键或 WASD 可以控制方向。');
 }
 const pageid=()=>rv||PARK[loc].id+(loc===10&&!route&&s.wheel?'/topic'+(s.wheel+1):'')+(loc&&route?'/tour'+route:'');
 function setHash(replace){
@@ -4382,15 +4388,15 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=2','../park/pet-meadow-26x.js?stages=6&trip=5'].map(url=>fetch(url)));
-  if(!airGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=6','../park/orchard-watch.js?v=1'].map(url=>fetch(url)));
+  if(!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
    return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
   };
   const [bank,land,portal,ridge,music]=await Promise.all([questions.text(),asURL(map),asURL(tunnel),asURL(hill),asURL(pianoSound)]);
   const embed=async(res,key,api)=>'\n;window.'+key+'=(()=>{\n'+(await res.text()).replace(/^export function /gm,'function ')+'\nreturn {'+api+'}})();\n';
-  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount');
+  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount');
   mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
  }catch{showCard('save',[t('Offline copy','离线版'),t('Connect and try again to save the park, games and exercises.','请联网后重新保存地图、游戏和题库。')]);return}
  }
