@@ -389,7 +389,7 @@ function watch(){
  };
  if(orchard||window.orchardWatch)return ready(orchard||window.orchardWatch);
  root.textContent=t('Planting the orchard…','正在布置果园…');
- import('./orchard-watch.js?v=1').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
+ import('./orchard-watch.js?v=2').then(ready).catch(()=>{if(live)root.innerHTML=act('again',t('Retry','重新加载'))})
 }
 function restoreAir(){
  local=false;

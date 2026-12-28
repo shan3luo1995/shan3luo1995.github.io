@@ -1841,7 +1841,7 @@ const huts=[
  [3334,1032,184,136,3401,1161,t('Pet Auto Chess','萌宠自走棋')],
  [615,1120,54,43,642,1140,t('Orchard Watch','果园保卫战')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=3';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=4';
 function hutIcon(i){
  const paths=[
  '<g transform="rotate(33 12 12)" stroke="#803415" stroke-width="1.4" stroke-linejoin="round"><path fill="#ed6650" d="M10 8l-8 5v3l8-2v4l-3 2v2l5-1 5 1v-2l-3-2v-4l8 2v-3l-8-5V5q-2-7-4 0Z"/><path fill="#fff1c7" d="M10 7q2-2 4 0v2h-4Z"/></g>',
@@ -1879,7 +1879,7 @@ function hutProgress(i){
 }
 function hutList(){
  const fields=huts.map((_,i)=>hutProgress(i)),done=fields.filter(a=>a.some(Boolean)).length;
- const tips=t(['Pick a die, race home','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Choose tactics · Endless trek','Plant and defend'],['两骰选一，抢先抵达','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','选战术，挑战无尽远征','布防升级，守住果篮']);
+ const tips=t(['Pick a die, race home','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Choose tactics · Endless trek','Defend five orchards'],['两骰选一，抢先抵达','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','选战术，挑战无尽远征','五座果园，守住果篮']);
  const tint=['#fce2c1','#deebbb','#ffdf93','#cdebe6','#d4e9d8','#cfe9ff','#f4d7bb','#f8d6d0'];
  const tiles=huts.map((h,i)=>{
   const a=fields[i],n=a.filter(Boolean).length;
@@ -4388,7 +4388,7 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=6','../park/orchard-watch.js?v=1'].map(url=>fetch(url)));
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=6','../park/orchard-watch.js?v=2'].map(url=>fetch(url)));
   if(!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
