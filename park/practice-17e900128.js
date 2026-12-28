@@ -214,5 +214,43 @@ y <- 2*z+1.2*x1+1.5*x2+rnorm(n)
 compare_ate(data.frame(x1,x2,z,y))`,'真实效应为 2。比较加权前后的两组均值差，再解释 HT 与 Hájek 为什么可能不相等。|The true effect is 2. Compare group means before and after weighting. Explain why HT and Hájek may differ.');
 
 
+// Append units to preserve every existing exercise ID.
+section('阴性对照|Negative controls','发券前就有的差别，能告诉我们什么？|What can a gap before the coupon tell us?','W(1)=W(0)');
+const receipts=T('按今天是否收券分组,昨天均值,今天均值|Coupon today,Yesterday,Today','收到|Yes,26,24','未收到|No,20,21');
+E('为什么先看昨天？|Why look at yesterday?','今天早上才决定发券。按今天是否收到券分组，昨天的平均实付差多少元？|Coupons were assigned this morning. Group customers by receipt and compare yesterday’s mean payments in yuan.',receipts,[
+'统一用收券组减未收券组。昨天的差为 26 − 20 = 6 元。|Use recipients minus non-recipients. Yesterday’s difference was 26 − 20 = 6 yuan.',
+'昨天的支付早已完成。若消费偏好同时影响发券和两天的消费，这个差异就提示两组可能本来就不同。|Yesterday’s purchases were already complete. If preferences affect targeting and spending on both days, the gap flags a possible pre-existing difference.']);
+E('后台标签能做对照吗？|A hidden tag','系统按购物偏好生成标签。顾客和商家都看不到，系统也不据此发券或定价。它和实付金额仍可能有关吗？|A private tag reflects shopping habits. Nobody sees it and it never changes prices, offers or purchasing. Could the tag still predict spending?',null,[
+'可以。偏好既影响标签，也影响实付。标签本身没有改变消费，是阴性对照暴露的候选。|Yes. Preferences can predict both the tag and spending. If the tag cannot affect payment, it is a candidate negative control exposure.',
+'在同一收券状态和相同已测基线特征下，若仍有关联，需排查未测偏好等偏倚来源。|Within the same coupon and baseline groups, a remaining association calls for checking sources of bias such as unmeasured preferences.']);
+E('两天的差可以相减吗？|Can we subtract the two gaps?','目标是收券者今天的平均处理效应。额外假设没有预期效应，且不发券时两组的平均消费变化相同。|Target the effect on recipients. Assume no anticipation and the same mean change in both groups in the absence of coupons.',receipts,[
+'今天相差 24 − 21 = 3 元，昨天相差 26 − 20 = 6 元。|Today’s gap is 24 − 21 = 3 yuan. Yesterday’s is 26 − 20 = 6 yuan.',
+'在上述条件和一致性下，估计效应为 3 − 6 = −3 元，即收券者平均少付 3 元。仅有阴性对照不能保证这个减法有效。|With these assumptions and consistency, the estimate is 3 − 6 = −3 yuan. Recipients save 3 yuan on average. A negative control alone does not justify subtraction.']);
+E('把旧账单换成今天的尺度|Translate yesterday’s payment','已知有效的结果桥。昨天实付为 W 元。无券时 h(0,W)=8+W，有券时 h(1,W)=7+W。两位顾客昨天付了 10、20 元。|Assume a valid outcome bridge. Yesterday’s payments W were 10 and 20 yuan. Let h(0,W)=8+W without a coupon and h(1,W)=7+W with one.',null,[
+'无券时，代入两张账单，得到 18、28，平均 23。|Without coupons the bridge gives 18 and 28, averaging 23.',
+'有券时，对同一批人得到 17、27，平均 22。估计的平均效应为 22 − 23 = −1 元。|With coupons the same people give 17 and 27, averaging 22. The estimated average effect is 22 − 23 = −1 yuan.']);
+P('选一个阴性对照结果|Pick a control outcome','今天临时发券。昨天和今天的消费都受购物偏好影响。哪项最适合检查发券前的差别？|An unexpected coupon is issued today. Preferences affect spending on both days. Which outcome can reveal a pre-existing difference?',null,[C('选择一项|Choose one',1,'今天用券后实付|Today’s payment after redemption','昨天已付金额|Yesterday’s completed payment','今天是否用券|Redemption today')],'先看时间顺序。|Check the timing.',['昨天的支付早于发券，另外两项都可能被今天的券改变。|Yesterday’s payment preceded the offer. Both other outcomes can change with the offer.']);
+P('基线差多少？|Baseline gap','按今天是否收到券分组。昨天收券组平均付了 29 元，未收券组付了 25 元。|Grouped by today’s coupon receipt, yesterday’s means were 29 and 25 yuan for recipients and non-recipients.',null,[N('收券组减未收券组（元）|Recipients minus non-recipients (yuan)',4)],'从 29 中减去对照组均值。|Subtract the comparison mean from 29.',['29 − 25 = 4。今天的券无法解释昨天的差。|29 − 25 = 4. Today’s coupon cannot explain yesterday’s gap.']);
+P('哪种标签合适？|Which tag is suitable?','两个标签都反映购物偏好。只考虑它们能否影响今天实付，哪一个适合作阴性对照暴露？|Both tags reflect preferences. Which is a candidate negative control exposure for today’s payment?',null,[C('选标签|Select a tag',0,'只存档，从不参与任何决策|An archive-only tag that affects no decisions','自动触发九折的标签|A tag triggering a 10% discount')],'标签能让价格改变吗？|Can the tag change the price?',['触发折扣的标签会改变价格，违反无因果作用的要求。|The discount tag changes the price, violating the exclusion requirement.']);
+P('有关联就有作用吗？|Does association imply an effect?','后台标签只存档，没有任何途径改变消费。它能预测实付金额，能据此说它导致了消费变化吗？|An archive-only tag cannot change spending. Does its predictive power prove a causal effect?',null,[B('能否据此断定？|Is this conclusive?',false)],'考虑共同原因。|Consider a common cause.',['不能。偏好可能同时影响标签和消费。|No. Preferences can influence both the tag and spending.']);
+P('没发现差异就放心吗？|A null result','阴性对照结果在两组的样本均值相同。能保证不存在未测混杂吗？|Both groups have the same sample mean of the control outcome. Does this rule out unmeasured confounding?',null,[B('能否保证？|Is it guaranteed?',false)],'对照变量可能对某个混杂因素不敏感。|The control might miss a confounder.',['不能。样本可能太小，或者这个对照没有反映相关的混杂因素。|No. The sample may be small or the control may not reflect the relevant confounder.']);
+P('平行变化下少付多少？|A change in the gap','假设一致性、没有预期效应，且若不发券两组的平均变化相同。昨天两组差 5 元，今天差 2 元，均按收券组减未收券组。|Assume consistency, no anticipation and parallel untreated trends. The recipient-minus-other gap was 5 yuan yesterday and 2 today.',null,[N('收券者平均效应估计值（保留正负号）|Estimated effect on recipients (signed)',-3)],'今天的差减昨天的差。|Subtract yesterday’s gap from today’s.',['2 − 5 = −3 元，表示少付 3 元。|2 − 5 = −3 yuan, a saving of 3 yuan.']);
+P('代入桥函数|Evaluate a bridge','给定 h(1,W)=7+W。昨天付了 12 元。|Given h(1,W)=7+W, yesterday’s bill was 12 yuan.',null,[N('h(1,12)',19)],'W 取 12。|Set W to 12.',['7 + 12 = 19。这是桥函数值，个人实际支付可能不同。|7 + 12 = 19. This is a bridge value. Actual payments can vary.']);
+P('比较两组桥均值|Compare bridge means','识别条件成立。对同一目标人群，发券和不发券的桥函数均值分别为 22、23 元。|Assume identification. The mean bridge values over the same target population are 22 with a coupon and 23 without.',null,[N('发券减不发券（元）|Coupon minus no coupon (yuan)',-1)],'从 22 中减去 23。|Subtract 23 from 22.',['22 − 23 = −1 元，平均少付 1 元。|22 − 23 = −1 yuan, an average saving of 1 yuan.']);
+
+section('缺失数据|Missing data','只看回复问卷的学生，会漏掉谁？|Whom do we miss if we use only respondents?','R=1');
+E('一个空格代表什么？|What does a blank mean?','4 名学生的分数记录为 60、80、空白、100。|Scores for four students are 60, 80, blank and 100.',null,[
+'回复率为 3/4 = 75%。回复者均分是 (60+80+100)/3 = 80 分。|The response rate is 3/4 = 75%. The respondent mean is (60+80+100)/3 = 80.',
+'空白不等于零。若缺失者考了 60 分，全班均分是 75 分。|A blank is not zero. If the missing score were 60, the class mean would be 75.']);
+E('两班要各占一半|Give equal-sized classes equal weight','甲乙两班人数相同，各有学生回复。假设每班内回复与成绩独立。回复者两班均分为 70、90，怎样估计全年级均分？|Two equal-sized classes both have respondents. Within each class response is independent of score. Respondent means are 70 and 90. Estimate the overall mean.',null,[
+'全年级中每班占一半。即使乙班回复更多，两班在目标人群中的比例也没变。|Each class makes up half the population even if more students responded in class B.',
+'按原人数比例加权，估计为 (70+90)/2 = 80 分。|Weight by the original class shares to get (70+90)/2 = 80.']);
+P('回复率|Response rate','10 人中 8 人回复问卷。|Eight of ten students respond.',null,[N('回复率（用小数）|Response rate as a decimal',.8)],'回复人数除以总人数。|Divide responses by invitations.',['8/10 = 0.8。|8/10 = 0.8.']);
+P('纯随机丢失|Random loss','电脑独立地以相同概率随机丢失每份问卷，与学生和问卷内容都无关。|A computer drops each form independently with the same probability, regardless of the student and answers.',null,[C('最具体的机制|Most specific mechanism',0,'MCAR','MAR 但非 MCAR|MAR but not MCAR','MNAR')],'丢失依赖任何资料吗？|Does loss depend on any data?',['缺失与已观测和未观测的资料都无关，属于完全随机缺失。|Loss is independent of observed and unobserved data, so this is MCAR.']);
+P('只依赖班级|Only class matters','甲乙两班回复率分别为 40% 和 80%。已知每个人的班级，且在同一班内回复概率与分数无关。|Response probabilities are 40% and 80% by class. Class is known for everyone. Within a class, response is independent of score.',null,[C('机制|Mechanism',1,'MCAR','MAR 但非 MCAR|MAR but not MCAR','MNAR')],'班级已知，回复率不同。|Class is recorded and response rates differ.',['给定班级，回复不再依赖分数，因此是 MAR。两班回复率不同，排除 MCAR。|Conditional on class, response no longer depends on score. Rates vary by class, ruling out MCAR.']);
+P('同班也有差异|Selection within class','只记录班级和是否回复。要收集的成绩越低，同一班内就越不愿意回复。|Class is the only fully observed covariate. Within each class, lower-scoring students are less likely to respond.',null,[C('机制|Mechanism',2,'MCAR','MAR 但非 MCAR|MAR but not MCAR','MNAR')],'同一班级内，回复概率还依赖什么？|Within a class, what else predicts response?',['回复概率还依赖可能缺失的成绩，属于 MNAR。|Response still depends on the potentially missing score. This is MNAR.']);
+P('按班级加权|Weight by class','甲班占 60%，乙班占 40%。两班都有回复，假设班内回复与成绩独立。回复者均分分别为 70、90。|Classes A and B account for 60% and 40%. Both have respondents, with means 70 and 90. Assume response is independent of score within each class.',null,[N('估计总均分|Estimated overall mean',78)],'按全体学生的班级占比计算。|Use class shares among all students.',['0.6 × 70 + 0.4 × 90 = 78。|0.6 × 70 + 0.4 × 90 = 78.']);
+
+
 return units;
 };

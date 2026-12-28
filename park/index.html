@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-language="en" lang="en" data-start="home" data-course="nine">
+<html data-language="en" lang="en" data-start="home" data-course="ten">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <link rel="alternate" hreflang="zh-CN" href="https://shanshanluo.cn/park_cn/">
 <meta name="theme-color" content="#fffae9">
 <title>Causal Inference Park</title>
-<meta name="description" content="Explore nine interactive attractions in Causal Inference Park, read 56 field notes, tackle 27 challenges and ride the time train.">
+<meta name="description" content="Explore ten interactive attractions in Causal Inference Park, read 61 field notes, tackle 30 challenges and ride the time train.">
 <link rel="preload" as="image" href="../park/land/summer-poster-a4ae83855c4.webp">
 <style id="land">:root{--land:none}</style>
 <style id="css">
@@ -1465,6 +1465,14 @@ dialog .fresh h4{font-size:1.25rem}
 .pupils>small{display:block;font-size:.85rem;color:#5c675b}
 @container (max-width:535px){.pupils button{flex-direction:column;gap:3px;padding:7px}.pupils button svg{width:39px}.pupils button b{text-align:center;font-size:.9rem}.pupils button>span{font-size:.86rem}}
 @container (max-width:302px){.pupils>div{gap:5px}.pupils button{padding:6px 4px}.pupils button>span,.pupils button b{font-size:.79rem}.pupils button small{display:block}}
+.survey{display:grid;grid-template-columns:auto repeat(4,1fr);gap:7px;align-items:center;margin:12px 0}
+.survey :is(strong,span){font:700 1.1em/2.25 var(--ui);text-align:center;border-radius:9px;color:#1b5e4d;background:#e1f4df;border:1px solid #83b99c}
+.survey span{border-style:dashed;background:#fff2d9;color:#91491d;border-color:#c18141}
+.sample-mean{padding:10px 6px;background:#fff4d1;border-radius:10px;font-size:.95em;text-align:center}
+.sample-mean b{color:var(--ink2);font-variant-numeric:tabular-nums}
+.terrain .p10 .badge{--ink2:#8b4935}
+.terrain[data-labels=pins] .p10 .badge>span{display:block}
+@media(max-width:680px){.terrain[data-labels=pins] .p10 .badge>span{display:none}}
 </style>
 </head>
 <body>
@@ -1532,9 +1540,10 @@ const scenes=[
 ["iv",1270,875,"#226479",[1269,766,354],[1180,682,178,162]],
 ["mech",1992,692,"#a53a5c",[1992,540,335],[1897,456,190,162]],
 ["ncmap",361,317,"#694391",[363,226,265],[289,154,164,141]],
-["research",1447,273,"#196760",[1445,164,326],[1363,79,170,173]],
+["missing",1447,273,"#196760",[1445,164,326],[1363,79,170,173]],
 ["attribution",-41,15,"#376377",[-41,-93,331],[-141,-180,211,171]],
-["strata",862,1193,"#126a83",[862,1102,315],[752,1024,220,149]]
+["strata",862,1193,"#126a83",[862,1102,315],[752,1024,220,149]],
+["research",-904,514,"#8b4935",[-916,365,530],[-1000,369,210,117]]
 ];
 const captions=t([
 ['Gate'],['Causal Castle','Potential outcomes','Potential outcomes','Can one pupil take both paths?'],
@@ -1543,27 +1552,28 @@ const captions=t([
 ['IV Windmill','Instruments','Instrumental variables','Can invitations tell us if tutoring works?'],
 ['Mediation','Mediation','Mediation analysis','How does a voucher change the amount paid?'],
 ['Negative Controls','Negative controls','Negative controls and proximal inference','Can today’s voucher change yesterday?'],
-['Research Wheel','Research','Research questions','Who benefits, and which policy works best?'],
+['Missing Data Wheel','Missing data','Missing data','Does the respondent mean represent everyone?'],
 ['Attribution','Attribution','Causal attribution','Would this pupil have passed without tutoring?'],
 ['Strata Boathouse','Principal strata','Principal stratification','Do all invited participants need an invitation?']
 ],[
 ['入园'],['因果城堡','潜在结果','潜在结果','一个学生，能走两条路吗？'],['随机旋转木马','随机试验','随机试验','今天，谁会收到邀请？'],
 ['观察性研究城堡','观察性研究','观察性研究','分开看，结论会反过来吗？'],
 ['工具变量风车','工具变量','工具变量','随机发邀请，能看出辅导有用吗？'],['中介分析','中介分析','中介分析','发券怎样影响实付金额？'],
-['阴性对照魔法塔','阴性对照','阴性对照与近端因果推断','今天发的券，能改变昨天吗？'],['研究摩天轮','研究前沿','因果推断研究问题','谁会受益，怎样分配更好？'],
+['阴性对照魔法塔','阴性对照','阴性对照与近端因果推断','今天发的券，能改变昨天吗？'],['缺失数据摩天轮','缺失数据','缺失数据','只看回复者，均分会偏高吗？'],
 ['归因天文台','因果归因','因果归因分析','这位学生已经通过了考试，没参加辅导还会通过吗？'],
 ['主分层船屋','主分层','主分层','受邀并参加的学生，都是依从者吗？']]);
+captions.push(t(['Research Library','Research','Research questions','Who benefits, and which policy works best?'],['图书馆 · 研究前沿','研究前沿','因果推断研究问题','谁会受益，怎样分配更好？']));
 const PARK=scenes.map(([id,x,y,c,img,hot],i)=>{let [name,label,theme,q]=captions[i];return {name,label,theme,q,x,y,c,img,hot,id}});
 const walks=[null,
  [t('Two possible worlds','两个世界'),t('Start with one pupil’s two scores, then ask what made a difference.','先看一个人的两种成绩，再回头看一次考试通过的原因。'),[1,8,5,3]],
  [t('Who takes part?','谁会参加？'),t('Draw invitations, identify compliers and compare potential choices.','抽邀请函，找依从者，走进主分层。'),[2,4,9]],
- [t('Hidden clues','寻找隐藏的线索'),t('Start with a reversed comparison, use past payments to detect bias, then explore proxy variables.','从分组反转出发，用昨天的账单检查偏倚，再看代理变量能回答什么问题。'),[3,6,7]],
+ [t('Hidden clues','寻找隐藏的线索'),t('Start with a reversed comparison, use past payments to detect bias, then study missing responses.','从分组反转出发，用昨天的账单检查偏倚，再看看谁没有回复问卷。'),[3,6,7]],
  [t('How or why?','路径与归因'),t('Begin at the observatory. Then explore pathways and proxies.','从归因天文台出发，再看中介路径和代理变量。'),[8,5,6,3]],
  [t('Compare designs','比较研究设计'),t('Compare a lottery, self-selection and a random invitation.','从随机分配到自愿参加，再看随机邀请如何帮助估计参加的效应。'),[1,2,3,4]],
- [t('From research to class','从前沿回到课堂'),t('Pick a research question and work back to a design.','从一个前沿问题出发，找到对应的研究设计。'),[7,3,2,1,5]],
+ [t('From research to class','从前沿回到课堂'),t('Pick a research question and work back to a design.','从一个前沿问题出发，找到对应的研究设计。'),[10,3,2,1,5]],
  [t('The proxy trail','代理变量小径'),t('Can a control reveal bias in a pathway or an attribution?','阴性对照对解释中介路径和个案归因有什么帮助？'),[5,6,8,1]]
 ];
-const roads=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[8,6],[1,5],[2,4],[5,8],[3,6],[3,7],[1,8],[3,5],[2,9],[4,9],[1,9],[9,5],[7,8],[8,9]];
+const roads=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[8,6],[1,5],[2,4],[5,8],[3,6],[3,7],[1,8],[3,5],[2,9],[4,9],[1,9],[9,5],[7,8],[8,9],[10,3],[10,6],[10,7]];
 const neighbours=i=>roads.filter(([a,b])=>a===i||b===i).map(([a,b])=>a===i?b:a).filter(Boolean);
 const coord=(i,j)=>roads.findIndex(([a,b])=>(i===a&&j===b)||(i===b&&j===a));
 const blank=()=>({world:0,draw:0,split:0,iv:0,step:0,neg:0,who:0,wheel:0,stars:0,harm:0});
@@ -1574,8 +1584,8 @@ const deck=(c)=>'--ink2:'+c+';--wash:'+c+'0e;';
 const pct=(n,axis=1672)=>(100*n/axis).toFixed(3)+'%';
 const position=(x,y)=>`left:${pct(x)};top:${pct(y,941)}`;
 // The fourth atlas cell is the unnumbered revision landmark.
-const artCell={found:0,trial:1,obs:2,iv:4,mech:5,ncmap:6,research:7,attribution:8,strata:9};
-const picture=i=>{const [x,y,w]=PARK[i].img,h=w*.61,slot=artCell[PARK[i].id];return '--cx:'+(slot%5*25)+'%;--cy:'+(Math.floor(slot/5)*100)+'%;--bx:'+pct(marginX+x-w/2,worldW-w)+';--by:'+pct(marginY+y-h/2,worldH-h)+';--bw:'+(100*worldW/w).toFixed(3)+'%'};
+const artCell={found:0,trial:1,obs:2,iv:4,mech:5,ncmap:6,missing:7,attribution:8,strata:9};
+const picture=i=>{const [x,y,w]=PARK[i].img,h=w*.61,slot=artCell[PARK[i].id]??0;const crop='--bx:'+pct(marginX+x-w/2,worldW-w)+';--by:'+pct(marginY+y-h/2,worldH-h)+';--bw:'+(100*worldW/w).toFixed(3)+'%';if(i===10)return crop+';background-image:var(--land);background-size:var(--bw) auto;background-position:var(--bx) var(--by)';return '--cx:'+(slot%5*25)+'%;--cy:'+(Math.floor(slot/5)*100)+'%;'+crop};
 const coin='<i class="coin" aria-hidden="true">★</i>';
 // Use attraction ids for persistence. The old numeric keys belong to the original ten-stop order.
 const passportKey='causal-park.solved.v2',legacyPassport='causal-park.solved.v1';
@@ -1611,8 +1621,8 @@ const currency=t('coins','金币'),pts=t(' pts',' 分');
 
 let rv='',units=null,loading=null,loadFailed=false;
 const revTitle=t('Revision','期末复习'),revKey='causal-park.revision.v1',rvWon=new Set(),missed=new Set(),attempts={};
-const unitSizes=[0,10,9,13,5,6,6,7],rvTotal=unitSizes.reduce((a,b)=>a+b);
-const goodId=k=>typeof k==='string'&&/^[1-7]\/p[1-9]\d?$/.test(k)&&+k.split('p')[1]<=unitSizes[+k[0]];
+const unitSizes=[0,10,9,13,5,6,6,7,8,5],rvTotal=unitSizes.reduce((a,b)=>a+b);
+const goodId=k=>typeof k==='string'&&/^[1-9]\/p[1-9]\d?$/.test(k)&&+k.split('p')[1]<=unitSizes[+k[0]];
 function readWins(){
  try{for(const k of JSON.parse(localStorage.getItem(revKey)||'[]'))if(goodId(k))rvWon.add(k);
  for(const k of JSON.parse(localStorage.getItem(revKey+'.retry')||'[]'))if(goodId(k))missed.add(k)}catch{persistent=false}
@@ -1621,7 +1631,7 @@ readWins();
 function saveWins(){try{localStorage.setItem(revKey,JSON.stringify([...rvWon]));localStorage.setItem(revKey+'.retry',JSON.stringify([...missed]))}catch{persistent=false}}
 const revNav=()=>ctrl('back',ic('map')+'<span>'+t('Map','乐园地图')+'</span>','mapbtn',t('Park map','回到乐园'))+ctrl('passport',wallet(),'wallet',t('My passport','我的护照')+' · '+gold()+' '+currency)+language()+ctrl('menu',ic('menu'),'iconbtn',t('More','更多选项'));
 const revLink=(path='',label=revTitle,c='revlink')=>ctrl('review'+(path?'/'+path:''),ic('book')+label,c);
-const revStation=[0,1,3,3,3,4,9,5];
+const revStation=[0,1,3,3,3,4,9,5,6,7];
 const unitStops=u=>u===1?[1,2]:u===6?[4,9]:[revStation[u]];
 const unitBadge=u=>t('Ch. ','第 ')+unitStops(u).join(t(' & ','、'))+t('',' 章');
 function roomLinks(i){
@@ -1629,24 +1639,24 @@ function roomLinks(i){
   const study=(number,en,zh)=>ctrl('lesson.'+i+'.'+number,t(en,zh)+' <i>›</i>');
   return '<div class="castlelinks chapterlab">'+(i===2?
    study(4,'Try Fisher’s test','试做 Fisher 检验')+revLink('1',t('Examples and practice','例题与习题'),''):
-   study(5,'Solve for the bridge','求解桥方程')+study(7,'Estimate the effect','计算发券效应'))+'</div>'
+   study(5,'Solve for the bridge','求解桥方程')+study(7,'Estimate the effect','计算发券效应')+revLink('8',t('Examples and practice','例题与习题'),''))+'</div>'
  }
  const pair=t(['Adjustment','Regression','IPW','Doubly robust'],['协变量调整','结果回归','逆概率加权','双重稳健']);
- const related=i===3?['2','3/e1','3/e2','4']:i===4?['5','6']:i===7?['2/p9']:i===5?['7']:i===9?['6']:i===1?['1']:[''];
- const label=i===3?pair:i===4?t(['Linear IV','Compliance'],['线性工具变量','依从性']):i===7?[t('Try an optimal regime','最优处理策略练习')]:[related[0]?t('Examples and practice','例题与习题'):revTitle];
+ const related=i===3?['2','3/e1','3/e2','4']:i===4?['5','6']:i===10?['2/p9']:i===7?['9']:i===5?['7']:i===9?['6']:i===1?['1']:[''];
+ const label=i===3?pair:i===4?t(['Linear IV','Compliance'],['线性工具变量','依从性']):i===10?[t('Try an optimal regime','最优处理策略练习')]:[related[0]?t('Examples and practice','例题与习题'):revTitle];
  return `<div class="castlelinks ${i===3?'fourways':''}">${i===3?'<strong>'+ic('book')+t('Study methods','例题与习题')+'</strong>':''}${related.map((p,j)=>ctrl('review'+(p?'/'+p:''),label[j]+' <i>›</i>')).join('')}</div>`
 }
 function needBank(){
  if(window.makeParkWorkbook){units=window.makeParkWorkbook(CN);return}
  if(loading)return;
- loading=document.createElement('script');loading.src='../park/practice-17e900128.js';
+ loading=document.createElement('script');loading.src='../park/practice-17e900128.js?units=9';
  loading.onload=()=>{if(window.makeParkWorkbook)units=window.makeParkWorkbook(CN);else loadFailed=true;loading=null;if(rv)paint()};
  loading.onerror=()=>{loadFailed=true;loading=null;if(rv)paint()};
  document.head.appendChild(loading)
 }
 function openRev(id,replace=false){
  close();if(trip)cancelAnimationFrame(trip);trip=null;loc=0;route=0;
- rv=/^review(\/(retry|[1-7](\/[ep][1-9]\d?)?))?$/.test(id)?id:'review';
+ rv=/^review(\/(retry|[1-9](\/[ep][1-9]\d?)?))?$/.test(id)?id:'review';
  loadFailed=false;if(!units)needBank();paint();setHash(replace)
 }
 const keyOf=(u,k)=>u.id+'/'+k.id;
@@ -1656,9 +1666,9 @@ const revButton=(u,x)=>ctrl('review/'+keyOf(u,x),`<span>${exLabel(x)}</span><b>$
 const returnBtn=(to,label)=>ctrl(to,'‹ '+label,'rvback');
 function hub(){
  const sections=units.slice(1),nx=sections.find(u=>revStats(u)<unitSizes[u.id]),pending=nx?.list.find(x=>x.fields&&!rvWon.has(keyOf(nx,x)));
- return `<div class="revhead"><div><h1>${revTitle}</h1><p>${t('30 worked examples · 56 exercises','30 道例题 · 56 道练习')}</p></div><div class="revgoal"><b>${coin} ${rvWon.size} / ${rvTotal} ${t('solved','已答对')}</b><progress max="56" value="${rvWon.size}"></progress></div></div>
+ return `<div class="revhead"><div><h1>${revTitle}</h1><p>${t('36 worked examples · 69 exercises','36 道例题 · 69 道练习')}</p></div><div class="revgoal"><b>${coin} ${rvWon.size} / ${rvTotal} ${t('solved','已答对')}</b><progress max="56" value="${rvWon.size}"></progress></div></div>
  <div class="revtools">${pending?ctrl('review/'+keyOf(nx,pending),ic('play')+(rvWon.size?t('Continue','继续练习'):t('Try an exercise','开始练习')),'primary'):''}${ctrl('review/retry',t('Retry','错题再练')+' · '+missed.size,'paperbtn')}<small>${t('First correct answer earns 10 coins. Pick any topic.','每题首次答对得 10 金币。任选一个主题开始。')}</small></div>
- <div class="units">${sections.map(u=>`<button class="unit" style="${deck(PARK[revStation[u.id]].c)}" data-do="review/${u.id}"><span class="unitimg" style="${picture(revStation[u.id])}">${stillMill(revStation[u.id])}<b>${unitBadge(u.id)}</b></span><span><b>${u.name}</b><small>${u.list.length-unitSizes[u.id]} ${t('examples','道例题')} · ${revStats(u)}/${unitSizes[u.id]} ${t('exercises','道习题')}</small></span><i>›</i></button>`).join('')}${ctrl('visit.7',ic('spark')+t('Explore research questions','去研究摩天轮看看')+' ›','morelab')}</div>`
+ <div class="units">${sections.map(u=>`<button class="unit" style="${deck(PARK[revStation[u.id]].c)}" data-do="review/${u.id}"><span class="unitimg" style="${picture(revStation[u.id])}">${stillMill(revStation[u.id])}<b>${unitBadge(u.id)}</b></span><span><b>${u.name}</b><small>${u.list.length-unitSizes[u.id]} ${t('examples','道例题')} · ${revStats(u)}/${unitSizes[u.id]} ${t('exercises','道习题')}</small></span><i>›</i></button>`).join('')}${ctrl('visit.10',ic('spark')+t('Explore research questions','去图书馆看研究问题')+' ›','morelab')}</div>`
 }
 function retryView(){
  const items=units.slice(1).map(u=>{const list=u.list.filter(x=>missed.has(keyOf(u,x)));return list.length?'<h3>'+u.name+'</h3>'+list.map(x=>revButton(u,x)).join(''):''}).join('');
@@ -1679,6 +1689,10 @@ function reviewFormula(id){
     [t('Structural equation','结构方程'),'Y = β_0 + β_1 D + ε'],[t('IV slope for binary Z','二元工具变量的斜率'),'β_1 = «Cov(Z,Y)¦Cov(Z,D)» = «Δ_Y¦Δ_D»']],
   6:[t('Assume consistency, no interference, random invitation with both arms possible, exclusion and monotonicity. The complier share §π_c§ must be positive.','假设满足一致性、无干扰、随机邀请、两种邀请状态均有正概率、排除限制和单调性。依从者比例 §π_c§ 须大于零。'),
     [t('Differences by invitation','参加率差与均分差'),'Δ_D = π_c,    Δ_Y = π_c τ_c'],[t('Effect among compliers','依从者平均效应'),'τ_c = «Δ_Y¦Δ_D»']],
+  8:[t('A marks the coupon, W the earlier payment, Z a private tag and Y today’s payment. Both controls should reflect relevant sources of bias.','A 表示发券，W 是昨天的实付，Z 是后台标签，Y 是今天的实付。两种对照都应反映相关的偏倚来源。'),
+    [t('No coupon effect on W','发券不能改变昨天'),'W(1)=W(0)'],[t('No tag effect at fixed A','固定发券状态，标签不影响实付'),'Y(a,z)=Y(a)']],
+  9:[t('R is 1 for a recorded score and 0 otherwise. X is the class. For the second formula assume random response within class and a positive response probability in each class.','记录到成绩时 R 为 1，否则为 0。X 表示班级。第二式要求班内随机回复，且各班回复概率均为正。'),
+    [t('Response rate','回复率'),'pr(R=1)'],[t('Average over classes','按班级比例加权'),'E(Y)=∑_{x} E(Y ∣ X=x,R=1) pr(X=x)']],
   7:[t('In §ψ_{ab}=E{Y(a,M(b))}§, §a§ sets treatment and §b§ sets the source of the mediator. Assume identification.','在 §ψ_{ab}=E{Y(a,M(b))}§ 中，§a§ 决定处理状态，§b§ 决定中介取值的来源。计算题假设识别条件成立。'),
     [t('Natural direct effect','自然直接效应'),'NDE = ψ_{10} − ψ_{00}'],[t('Natural indirect effect','自然间接效应'),'NIE = ψ_{11} − ψ_{10}'],[t('Total effect','总效应'),'TE = NDE + NIE = ψ_{11} − ψ_{00}']]
  };
@@ -1751,7 +1765,7 @@ function rvFields(x){
 }
 function rvItem(u,x){
  const index=u.list.indexOf(x),prev=u.list[index-1],next=u.list[index+1],code=keyOf(u,x);
- const near=x.fields?[[],[1,1,2,2,1,1,3,1,1,3],[1,1,1,1,2,3,3,4,3],[1,1,1,1,1,2,2,3,3,3,3,3,4],[2,1,3,2,3],[2,3,4,5,2,6],[5,3,3,4,5,1],[1,4,2,1,3,4,4]][u.id][x.n-1]:[[],[1,3,7],[3,5,7,8],[2,6,8,13],[2,4,3],[1,1,2,3,4,6,4],[2,4,3,4,5],[1,3,5,7]][u.id][x.n-1];
+ const near=x.fields?[[],[1,1,2,2,1,1,3,1,1,3],[1,1,1,1,2,3,3,4,3],[1,1,1,1,1,2,2,3,3,3,3,3,4],[2,1,3,2,3],[2,3,4,5,2,6],[5,3,3,4,5,1],[1,4,2,1,3,4,4],[1,1,2,2,1,3,4,4],[1,1,2,2,2]][u.id][x.n-1]:[[],[1,3,7],[3,5,7,8],[2,6,8,13],[2,4,3],[1,1,2,3,4,6,4],[2,4,3,4,5],[1,3,5,7],[1,3,6,7],[1,5]][u.id][x.n-1];
  const peer=u.list.find(a=>a.id===(x.fields?'e':'p')+near);
  return `<div class="rvtrail">${returnBtn('review/'+u.id,u.name)}${ctrl('review',ic('book')+revTitle,'rvback')}</div>
  <div class="rvtag">${exLabel(x)} <b id="wonmark">${rvWon.has(code)?'✓ '+t('Solved','已答对'):''}</b></div><h1>${x.title}</h1><p class="rvquestion">${reviewText(x.q)}</p>
@@ -1759,7 +1773,7 @@ function rvItem(u,x){
  ${x.fields?rvFields(x):''}
  <details id="solution" ${x.fields?'':'open'}><summary>${x.fields?t('See the solution','查看解析'):t('Worked solution','分步解答')}</summary><ol>${x.steps.map(a=>'<li>'+reviewText(a)+'</li>').join('')}</ol></details>
  <details><summary>${t('Key formula','本节公式')}</summary>${reviewFormula(u.id)}</details>
- <div class="revtools rvfoot">${prev?ctrl('review/'+keyOf(u,prev),'‹ '+t('Previous','上一题'),'rvback'):''}${peer?ctrl('review/'+keyOf(u,peer),(x.fields?t('Related example','回看例题'):t('Try exercise','配套习题'))+' '+peer.n,'paperbtn'):''}${u.id===2&&x.n===9?ctrl('visit.7',t('Compare policies','比较策略'),'paperbtn'):''}${next?ctrl('review/'+keyOf(u,next),t('Next','下一题')+' ›','primary'):ctrl('review/'+u.id,t('Topic list','本节目录'),'primary')}</div>`
+ <div class="revtools rvfoot">${prev?ctrl('review/'+keyOf(u,prev),'‹ '+t('Previous','上一题'),'rvback'):''}${peer?ctrl('review/'+keyOf(u,peer),(x.fields?t('Related example','回看例题'):t('Try exercise','配套习题'))+' '+peer.n,'paperbtn'):''}${u.id===2&&x.n===9?ctrl('visit.10',t('Compare policies','比较策略'),'paperbtn'):''}${next?ctrl('review/'+keyOf(u,next),t('Next','下一题')+' ›','primary'):ctrl('review/'+u.id,t('Topic list','本节目录'),'primary')}</div>`
 }
 function activeRV(){const [,id,key]=rv.split('/'),u=units?.[id];return [u,u?.list.find(x=>x.id===key)]}
 function renderRev(){
@@ -1918,7 +1932,7 @@ function makeMap(){
  ${zoomControls()}<div class="mobilebar">${revLink('',revTitle,'revlink')}${ctrl('tour',t('Trails','选路线'))}</div>`
 }
 const gr=(a)=>'<span class="guide-small" aria-hidden="true"></span><p>'+a+'</p>';
-const hoptext=t(['','What if?','Draw lots','Compare groups','Follow an invitation','Trace a pathway','Try a negative control','Find a study','Explain a result','Compare compliers'],['','比较潜在结果','试试随机分配','比较观察组','追踪随机邀请','追踪作用路径','做阴性对照','看看研究','追问个案原因','比较依从类型']);
+const hoptext=t(['','What if?','Draw lots','Compare groups','Follow an invitation','Trace a pathway','Try a negative control','Find missing scores','Explain a result','Compare compliers','Visit Research Library'],['','比较潜在结果','试试随机分配','比较观察组','追踪随机邀请','追踪作用路径','做阴性对照','找回缺失成绩','追问个案原因','比较依从类型','图书馆研究前沿']);
 function destinations(i){
  const seq=walks[route]?.[2]||[],j=seq.indexOf(i),next=j<0?0:seq[j+1],others=neighbours(i);
  return `<div class="junction"><b>${ic('sign')}${t('Where next?','接着去哪？')}</b>${[...others].sort((a,b)=>(b===next)-(a===next)).map(n=>`<button class="connector ${n===next?'suggested':''}" data-do="hop.${n}" style="${deck(PARK[n].c)}" title="${PARK[n].q}"><i>${n}</i>${hoptext[n]}${n===next?' ›':''}</button>`).join('')}</div>`
@@ -1951,28 +1965,85 @@ const research=[
 ['归因与部分识别','Attribution and partial identification','已经通过的学生，没有辅导还会通过吗？','Would a successful pupil have passed without help?','随机试验提供两组通过率，却看不到同一学生在两种情况下的结果组合。','A trial gives pass rates but not the pair of potential outcomes for any pupil.','可以列出符合两组通过率的不同联合分布，求出归因概率的上下界。再问排除负效应等额外假设能把区间缩小多少。','Consider all joint distributions compatible with the pass rates to bound the probability of necessity. Then check how additional assumptions, such as no harm, narrow those bounds.',8],
 ['因果发现','Causal discovery','看见两项成绩相关，能画出箭头吗？','Can related test scores orient an arrow?','一次测验可能影响另一次，也可能是课前基础同时影响了两次成绩。','Two test scores may be linked by a direct effect or by a common cause such as prior ability.','先利用时间顺序与背景知识排除不合理的方向。不同的图可能给出相同的条件独立关系。干预数据或额外结构假设可以继续缩小范围。','Use timing and substantive knowledge to rule out impossible directions. Distinct graphs may imply the same conditional independences. Intervention data or added structural assumptions can narrow the set.',1]
 ].map(r=>[r[+!CN],r[2+(+!CN)],r[4+(+!CN)],r[6+(+!CN)],r[8]]);
-ideas[7]=research.map(a=>[a[0],a[1],a[3]]);
+ideas[10]=research.map(a=>[a[0],a[1],a[3]]);
+// Chapter 7 uses a single outcome Y and a fully observed class X.
+const missingNotes=[
+ [t('Response','缺失指示'),t('Is a blank score zero?','空白的分数是零分吗？'),
+ t('R is 1 if score Y is recorded and 0 otherwise. A blank hides a value.','用 R 表示是否记录到成绩 Y。R 为 1 表示有记录，为 0 表示缺失。空白处的真实成绩未知。'),
+ t('Describing respondents needs no assumption about missingness. To use their mean for the whole class, the two means must coincide.','描述回复者本身不需要缺失机制假设。要用回复者的总体均值代表所有人，需要这两个均值相同。'),
+ ['μ=E(Y)','μ_{obs}=E(Y ∣ R=1)'],
+ t('Three students scored 60, 80 and 100. If only the last two respond, their mean is 90 while the true mean is 80.','3 人得分为 60、80、100。若只有后两人回复，回复者均分为 90，全体均分为 80。')],
+ [t('MCAR','完全随机缺失'),t('When is the response pattern unrelated to scores and class?','什么叫完全随机缺失（MCAR）？'),
+ t('The chance of response does not depend on class X or score Y.','无论班级 X 和成绩 Y 取什么值，回复概率都一样。'),
+ t('If this holds and some scores can be observed, the population mean among respondents equals the full population mean.','在这个假设下，只要回复概率大于零，回复者的总体均值就等于全体均值。'),
+ ['pr(R=1 ∣ X,Y)=pr(R=1)','E(Y ∣ R=1)=E(Y)'],
+ t('Each form is lost by an independent coin flip. A particular draw can still change the sample mean.','每张问卷独立抛硬币决定是否保留。一次抽样得到的均分仍可能偏高或偏低。')],
+ [t('MAR','随机缺失'),t('What if one class responds more often?','两个班的回复率不同，还能算总均分吗？'),
+ t('Under MAR, response can depend on recorded class X. Within each class, response is independent of score Y.','随机缺失（MAR）允许回复概率依赖已知的班级 X。给定班级后，回复概率不再依赖成绩 Y。'),
+ t('Class is known for all. Each target class needs a positive probability of response.','假设每个人的班级都已知，满足 MAR，且目标人群中的每个班都有人可能回复。'),
+ ['pr(R=1 ∣ X,Y)=pr(R=1 ∣ X)','E(Y ∣ X)=E(Y ∣ X,R=1)'],
+ t('Response rates are 50% and 100%. Random selection within class lets us estimate both class means separately.','甲班随机抽一半回复，乙班全部回复。先分别估计各班均分，再按两个班的原有人数合并。')],
+ [t('MNAR','非随机缺失'),t('What if pupils with low scores stay silent?','如果同班里低分的学生更不愿回复呢？'),
+ t('Under MNAR, the chance of response still depends on the potentially missing score within a class.','非随机缺失（MNAR）表示给定已知班级后，是否回复仍依赖可能缺失的成绩。'),
+ t('The observed scores alone generally do not identify the missing mean. Specify additional information or vary the assumed missing mean.','通常无法仅靠已收集的成绩确定未回复者均分。可补充追访信息，或给未回复者均分设几种可能值，比较结论。'),
+ ['pr(R=1 ∣ X,Y)≠pr(R=1 ∣ X)'],
+ t('Half respond and average 80. If the others average 60 or 70, the overall mean is 70 or 75. Both fit the replies.','一半学生回复，均分 80。若另一半均分是 60 或 70，总均分就是 70 或 75。两种情形都符合现有回复。')],
+ [t('Weighting','按回复概率加权'),t('Whose response should count twice?','谁的一份回复可以代表两个人？'),
+ t('Let e(X) be the response probability and N the full class size. Each observed score gets weight 1/e(X).','记回复概率为 e(X)，总人数为 N。给每份已回复的成绩赋权 1/e(X)。'),
+ t('Assume MAR given X, positive response probabilities and correct response probabilities. Sum only recorded scores, then divide by N.','假设给定 X 满足 MAR，且回复概率为正并已正确给出。只对已观测成绩求加权和，再除以总人数。'),
+ ['e(X)=pr(R=1 ∣ X)','μ̂=1/N ∑_{i:R_i=1} Y_i/e(X_i)'],
+ t('Two out of four pupils in A respond at random and average 70. All four in B average 90. The weighted mean is (2 × 2 × 70 + 4 × 90)/8 = 80.','甲班 4 人中随机抽 2 人，均分 70，权重为 2。乙班 4 人全部回复，均分 90，权重为 1。总均分估计为 (2 × 2 × 70 + 4 × 90)/8 = 80。')]
+];
+ideas[7]=missingNotes;
+events[10]=[];
+function missingCard(j){
+ const [,q,d,a,f,e]=missingNotes[j];
+ const block=(k,v)=>'<h5 class="nc-key">'+k+'</h5><p>'+v+'</p>';
+ return '<article class="nc-sheet" data-study="7.'+j+'"><h4>'+q+'</h4>'+block(t('Definition','定义'),d)+block(t('Assumptions','假设'),a)+
+ '<h5 class="nc-key">'+t('Formulas','公式')+'</h5>'+ncMath(f)+block(t('Example','例子'),e)+
+ revLink('9/p'+(j+1),t('Try an exercise','动手练习'),'paperbtn')+'</article>'
+}
+function survey(){
+ const k=s.miss||0,all=[60,60,80,80,80,80,100,100],shown=[[0,2,4,6],[0,2,4,5,6,7],[2,3,4,5,6,7]][k];
+ const avg=xs=>xs.reduce((n,i)=>n+all[i],0)/xs.length;
+ const byClass=[0,1].map(h=>avg(shown.filter(i=>Math.floor(i/4)===h)));
+ const summary=t(['This time the coin kept two forms from each class.','Half of A responds at random. All of B responds.','Only pupils scoring 80 or above respond.'],['每张问卷独立抛硬币决定去留。这一次两班恰好各留下两张。','甲班随机抽两人回复，乙班全部回复。','只有考到 80 分及以上的学生才回复。']);
+ return `<p>${t('Two classes of four. Switch the response rule.','甲乙两班各有 4 人。换一种回复规则，看看均分怎样变。')}</p>
+ <div class="switch">${['MCAR','MAR','MNAR'].map((m,i)=>option('miss'+i,m,k===i)).join('')}</div>
+ <p>${summary[k]}</p><div class="survey">${[0,1].map(j=>'<b>'+t(['A','B'][j],['甲班','乙班'][j])+'</b>'+all.slice(4*j,4*j+4).map((y,i)=>shown.includes(i+4*j)?'<strong>'+y+'</strong>':'<span>'+(s.reveal?y:'?')+'</span>').join('')).join('')}</div>
+ <div class="sample-mean">${t('Respondents','回复者')} ${shown.length}/8　<b>${+avg(shown).toFixed(2)}</b>　${t('By class','两班等权')} <b>${(byClass[0]+byClass[1])/2}</b></div>
+ <div class="tryrow">${step('reveal',s.reveal?t('Hide missing scores','隐藏缺失分数'):t('Reveal missing scores','揭晓缺失分数'))}${small(t('Why?','为什么？'),'lesson.7.'+(k+2))}</div>
+ ${s.reveal?'<p class="note">'+t('Full mean 80. Dashed cells reveal the simulated missing values.','真实均分 80。虚线框里是模拟时设定的缺失成绩。')+'</p>':''}`
+}
+const missingQuiz=[
+ {q:t('Of 8 pupils, 6 respond. What is the response rate as a percentage? Enter the number only.','8 人中 6 人回复，回复率为百分之几？只填数字。'),ans:75,opts:[],hint:t('Divide 6 by 8, then multiply by 100.','用 6 除以 8 后乘 100。'),why:t('6/8 = 75%.','6/8 = 75%。')},
+ {q:t('Class is recorded. Response depends on class only and rates differ by class. Which mechanism fits?','班级已知。回复概率只依赖班级，且各班不同。属于哪种缺失？'),ans:1,opts:['MCAR','MAR','MNAR'],hint:t('Response varies with a recorded feature.','差异只来自已观测的班级。'),why:t('Given class, response is independent of score.','给定班级后，回复不再依赖成绩，符合 MAR。')},
+ {q:t('Two equally large classes have respondent means 70 and 90. Assume random response within class. Estimate the full mean.','两个班人数相同，班内随机回复，回复者均分分别为 70 和 90。按班级加权估计总均分是多少？'),ans:80,opts:[],hint:t('The two classes have equal weight.','给两个班相同的权重。'),why:t('The estimate is (70 + 90)/2 = 80.','估计值为 (70 + 90)/2 = 80。')}
+];
+
+
 const playNames=t(['Neither','Both','A only','B only'],['都不辅导','全员辅导','只辅导 A','只辅导 B']);
 function researchGame(){
  const a=research[s.wheel],d=s.decision??0;
- return `<div class="ride labwheel"><div class="wheelhold">${wheel(s.wheel%6)}</div><div><div class="labnumber">${s.wheel+1} / ${research.length} · ${a[0]}</div><h3>${a[1]}</h3><p>${a[2]}</p></div></div>${s.wheel===0?`<div class="planrow">${playNames.map((x,i)=>ctrl('policy.'+i,x,'opt '+(d===i?'on':''))).join('')}</div><div class="polresult" aria-live="polite">${t('Mean score','全班均分')}　(${[70,76,76,70][d]} + ${[80,78,80,78][d]}) / 2 = <b>${[75,77,78,74][d]}</b></div>`:''}
- <div class="tryrow">${step('spin',ic('spark')+t('Next question','转到下一题'))}${small(t('Explanation','展开讲解'),'paper')}${small(t('All topics','全部问题'),'counts')}</div>`
+ return `<div class="ride labwheel"><div class="wheelhold">${libraryBooks(s.wheel)}</div><div><div class="labnumber">${s.wheel+1} / ${research.length} · ${a[0]}</div><h3>${a[1]}</h3><p>${a[2]}</p></div></div>${s.wheel===0?`<div class="planrow">${playNames.map((x,i)=>ctrl('policy.'+i,x,'opt '+(d===i?'on':''))).join('')}</div><div class="polresult" aria-live="polite">${t('Mean score','全班均分')}　(${[70,76,76,70][d]} + ${[80,78,80,78][d]}) / 2 = <b>${[75,77,78,74][d]}</b></div>`:''}
+ <div class="tryrow">${step('spin',ic('spark')+t('Next question','下一题'))}${small(t('Explanation','展开讲解'),'paper')}${small(t('All topics','全部问题'),'counts')}</div>`
 }
 function countView(){return '<div class="researchindex">'+research.map((a,j)=>ctrl('cabin.'+j,'<b>'+(j+1)+' · '+a[0]+'</b><span>'+a[1]+'</span>')).join('')+'</div>'}
 function openResearch(j){
  if(!research[j])return;
- if(loc!==7||rv){route=0;go(7)}close();s.wheel=j;paint();setHash(false);
+ if(loc!==10||rv){route=0;go(10)}close();s.wheel=j;paint();setHash(false);
 }
 function labDetails(){
  const [name,,,,next]=research[s.wheel];
- return [name,ncArticle(7,s.wheel,true)+dlgfoot(next,ctrl('counts',t('All topics','全部问题'),'paperbtn')+(s.wheel<4?ctrl('review/2/p9',t('Try a policy','练习最优策略'),'paperbtn'):''))]
+ return [name,ncArticle(10,s.wheel,true)+dlgfoot(next,ctrl('counts',t('All topics','全部问题'),'paperbtn')+(s.wheel<4?ctrl('review/2/p9',t('Try a policy','练习最优策略'),'paperbtn'):''))]
 }
-questions.splice(18,3,
+questions.push(
 {q:t('Two equally large groups have mean scores of 70 and 80 without tutoring, or 76 and 78 with it. Tutor only the group that benefits. What is the class mean?', 'A、B 各占一半。不辅导时均分为 70、80，辅导时为 76、78。只给受益的一组辅导，全班均分是多少？'),ans:78,opts:[],hint:t('Pick the higher score in each group.','在每组中选择均分较高的方案。'),why:t('Tutor A only. (76+80)/2=78. Tutoring everyone gives 77.','只辅导 A，(76+80)/2=78。全员辅导只有 77 分。')},
 {q:t('One place is available. With equal costs and gains of 2 and 6 points for A and B, who maximises the class average?', '只有一个名额。给甲辅导能多 2 分，给乙能多 6 分。成本相同，要使平均分最高，名额给谁？'),ans:1,opts:t(['A','B','Either'],['甲','乙','两者一样']),hint:t('Compare gains from the same starting point.','比较两种分配能额外增加的分数。'),why:t('Choosing B adds 6 points instead of 2 to the total.','给乙使总分增加 6 分，比给甲多 4 分。')},
 {q:t('An early intervention affects a test score that guides later decisions. Which policy uses that feedback?', '第一次干预会影响阶段测验分数，下一步要用到这次反馈。哪一种是利用反馈的动态策略？'),ans:2,opts:t(['Use one fixed plan','Pick once using only baseline data','Choose the next step from the observed history'],['全程固定同一方案','只根据基线选一次','根据截至当前的历史选择下一步']),hint:t('What information is available at each step?','第二次作决定时已经知道哪些新信息？'),why:t('A dynamic regime specifies an action for each observed history.','动态策略为每种可观测的历史规定下一步行动。')});
 
 
+questions.splice(18,3,...missingQuiz);
 restore();
 
 
@@ -2010,13 +2081,25 @@ function cngame(i){
  <div class="switch">${option('today','今天的账本',!s.neg)}${option('yesterday','昨天的账本',s.neg===1)}</div>
  <div class="ledger"><div><span>今天收到券</span><b>${s.neg?26:24} 元</b></div><div><span>今天没收到券</span><b>${s.neg?20:21} 元</b></div></div>
  <div class="note">模拟数据，显示两组${s.neg?'昨天':'今天'}的人均实付金额。${small('阴性对照暴露呢？','lesson.6.2')}</div>`;
- case 7:return researchGame()
+ case 7:return survey();
+ case 10:return researchGame()
 
 
  }}
-function wheel(t){
- return `<svg class="wheel" viewBox="0 0 170 170" aria-hidden="true"><g fill="none" stroke="#a86a26" stroke-width="6" stroke-linecap="round"><path d="M53 156L85 79l32 77M39 156h92"/></g><g style="transform:rotate(${-60*t}deg);transform-origin:85px 79px"><circle cx="85" cy="79" r="59" fill="#fff7d7" stroke="#be853e" stroke-width="4"/><circle cx="85" cy="79" r="49" fill="none" stroke="#e1b057" stroke-width="2"/>${[0,1,2,3,4,5].map((k)=>`<g transform="rotate(${60*k} 85 79)"><path d="M85 79V20" stroke="#dfac52" stroke-width="3"/><circle cx="85" cy="20" r="${t===k?17:13}" fill="${fields[k+1]}" stroke="white" stroke-width="3"/></g>`).join('')}<circle cx="85" cy="79" r="12" fill="#f5b034" stroke="#b87523" stroke-width="4"/></g></svg>`
+function libraryBooks(n){
+ const ink=['#266755','#9d4d39','#295875','#97542a'][n%4];
+ return `<svg aria-hidden="true" viewBox="0 0 152 132" class="wheel" fill="none" stroke="#673b28" stroke-linejoin="round">
+ <ellipse cx="78" cy="113" rx="65" ry="10" fill="#d7b978" opacity=".38" stroke="none"/>
+ ${[0,1].map(j=>`<g transform="translate(${19+j*6} ${92-j*19})"><rect width="107" height="21" rx="5" fill="${j?'#357a6a':'#b5553a'}" stroke-width="2.4"/><path fill="#ffebbd" d="M22 4H106Q102 10 106 17H22Z"/><path stroke="#e4bc80" d="M27 9H103M36 13H92"/><path stroke="#ffd584" stroke-width="3" d="M6 2V19M15 2V19"/></g>`).join('')}
+ <path d="M9 34Q38 20 75 43Q112 20 143 34V82Q103 70 75 93Q45 72 9 82Z" fill="${ink}" stroke-width="3"/>
+ <path d="M16 23Q48 16 75 36Q102 16 136 23V73Q104 65 75 85Q46 65 16 73Z" fill="#fff9df" stroke-width="2"/>
+ <path d="M75 36V85" stroke="#bb8e57" stroke-width="2"/>
+ <path d="M120 22V58L114 52L108 59V26" fill="#ec8455"/>
+ <text x="44" y="56" text-anchor="middle" stroke="none" font-family="Georgia,serif" fill="${ink}" font-size="27" font-weight="bold">${n+1}</text>
+ <path stroke="#ba8b5b" stroke-width="2" d="M85 44L102 39M85 51L102 46M85 58L102 53M85 65L100 60"/>
+ </svg>`
 }
+
 function cnline(i){
  if(i===9)return s.who?'小满是依从者，小安是始终参加者。按两种邀请状态下的潜在选择来划分人群，就得到了主分层。':'仅凭两人都受邀且参加，不能区分他们的依从类型。';
  return ['',s.stars?'这 7 分叫个体因果效应。猜猜怎样估计一群人的平均效应？':'试试点开另一张票。原来那张票会怎样？',s.draw?'有 70 种等可能的分组。即使邀请不影响任何人的成绩，组间也可能偶然出现差别。':'试着抽两次。名单会变，分配规则始终相同。',s.split?'基础较弱的同学更常参加。两层内都高 4 分，合起来却低 8 分。分层差是否有因果意义，还得看有没有其他混杂。':'参加者平均低 8 分。先别下结论，看看组里有哪些人。',s.iv?'在随机邀请、排除限制、单调性和正的第一阶段下，这个比值识别依从者的平均效应。':'学校随机的是邀请。谁会因为这张邀请函才参加？', ['先只改变发券状态，让每人保留无券时的加购件数。','直接效应估计为 −5 元。17 元是反事实均值估计。接着让件数随发券改变。','22 元变 17 元，再变 20 元。直接 −5 元，间接 +3 元，合计 −2 元。'][s.step],s.neg?'今天的券改变不了昨天。昨天仍差 6 元，提示两组本来就可能不同。差值不能直接拿来扣除。':'相差 3 元能算作发券的效果吗？翻到昨天看看。',''][i]
@@ -2065,11 +2148,13 @@ function game(i){
  <div class="switch">${option('today','Today',!s.neg)}${option('yesterday','Yesterday',s.neg===1)}</div>
  <div class="ledger"><div><span>Voucher today</span><b>¥${s.neg?26:24}</b></div><div><span>None today</span><b>¥${s.neg?20:21}</b></div></div>
  <div class="note">Simulated means for ${s.neg?'yesterday':'today'}. ${small('What about a control exposure?','lesson.6.2')}</div>`;
- case 7:return researchGame()
+ case 7:return survey();
+ case 10:return researchGame()
 
  }}
 function line(i){
- if(i===7)return s.wheel===0?t('Try all four policies. Compare their values with the best uniform choice.','试试四种分配方案。最好的分组方案比全员采用同一方案高几分？'):t('Open the explanation, or choose a different question.','点开讲解，或选另一个方向。');
+ if(i===7)return t(['Chance alone can change a sample mean.','B has more replies. Weight both classes equally to recover 80 in this example.','Even within A, lower scores are missing. Equal class weights give 85, still too high.'],['完全随机也可能有抽样波动。这个样本的均分恰好是 80。','乙班回复更多。按原来的人数给两班相同的权重，这次就得到 80。','同班里低分的学生也不回复。即使两班等权，估计值 85 仍然偏高。'])[s.miss||0];
+ if(i===10)return s.wheel===0?t('Try all four policies. Compare their values with the best uniform choice.','试试四种分配方案。最好的分组方案比全员采用同一方案高几分？'):t('Open the explanation, or choose a different question.','点开讲解，或选另一个方向。');
  if(i===8)return t(`The pass rate rises by 20 percentage points. Under random assignment and consistency, ${20+s.harm}/80 of tutored passers would have failed without tutoring. Who they are remains unknown.`,`通过率始终提高 20 个百分点。在随机分配和一致性下，参加且通过者中有 ${20+s.harm}/80 的人不参加就无法通过。具体是哪几个人，仍不能确定。`);
  if(CN)return cnline(i);
  if(i===9)return s.who?'May is a complier. Alex is an always-taker. Their two possible choices define their principal strata.':'Both attend when invited. We still cannot tell their types from that one observation.';
@@ -2082,7 +2167,7 @@ const highlights='snow path neyman supply fisher sim corn rd po ps g late dag pn
 const origin=events.flatMap((es,i)=>es.map(e=>({...e,park:i})));
 const weeks=highlights.map(id=>origin.find(x=>x.id===id));
 const getTime=()=>timeGroup?origin.filter(e=>e.park===timeGroup):weeks;
-const ones=(kind,g)=>`<div class="choice"><label for="linepicker">${kind==='time'?t('Train line','选择线路'):t('Topic','主题')}</label><select id="linepicker" aria-label="${t('Theme','主题')}" data-kind="${kind}">${PARK.map((p,i)=>i===0?(kind==='time'?' <option value="0">'+t('Across the park · 1855–2026','全园 · 1855 至 2026')+'</option>':''):i===7&&kind==='time'?'':`<option value="${i}" ${g===i?'selected':''}>${i} · ${p.theme}</option>`).join('')}</select></div>`;
+const ones=(kind,g)=>`<div class="choice"><label for="linepicker">${kind==='time'?t('Train line','选择线路'):t('Topic','主题')}</label><select id="linepicker" aria-label="${t('Theme','主题')}" data-kind="${kind}">${PARK.map((p,i)=>i===0?(kind==='time'?' <option value="0">'+t('Across the park · 1855–2026','全园 · 1855 至 2026')+'</option>':''):(i===7||i===10)&&kind==='time'?'':`<option value="${i}" ${g===i?'selected':''}>${i} · ${p.theme}</option>`).join('')}</select></div>`;
 const dlgfoot=(i,text)=>`<div class="innerfoot">${text}${ctrl('visit.'+i,ic('pin')+PARK[i].name,'primary mid')}</div>`;
 function timeline(){
  const es=getTime(),e=es[timeN];
@@ -2458,7 +2543,7 @@ modal.addEventListener('click',e=>{
 });
 
 
-// Plain-language answers share the note IDs used on the map and the Research Wheel.
+// Plain-language answers share the note IDs used on the map and the Research Library.
 const noteAnswers={
  "1.0":["例子里，参加比不参加高 7 分。这个差值是同一个人的个体效应，现实中只能看到其中一个分数。","Here tutoring would add 7 points for one pupil. That difference is the individual effect. In practice we observe only one score."],
  "1.1":["两组里基础较弱的学生占比分别是 80% 和 20%。用同一组权重比较，分差就回到正 4 分。","The groups have different proportions of beginners, 80% and 20%. With the same weights the gap returns to +4."],
@@ -2518,9 +2603,16 @@ const noteAnswers={
  "9.3":["处理可能改变谁能存活。处理组和对照组的存活者因此可能来自不同的人群。","Treatment may change who survives. The two groups of observed survivors can therefore have different compositions."],
 };
 function ncArticle(g,j,lab=false){
- const id=g+'.'+j;
+ if(g===7)return missingCard(j);
+ // Research retains its internal lesson keys and external #research bookmarks.
+ const source=g===10?7:g,id=source+'.'+j;
  const answer='<p class="nc-answer">'+noteAnswers[id][+!CN]+'</p>';
- if(g===2||g===6)return freshCards[id][+!CN].replace('</h4>','</h4>'+answer);
+ if(g===2||g===6){
+  const content=freshCards[id][+!CN].replace('</h4>','</h4>'+answer);
+  if(g===2)return content;
+  const example=[1,2,3,4,4,4,4,4][j],exercise=[1,3,6,7,7,5,8,8][j];
+  return content.replace('</article>','<div class="tryrow">'+revLink('8/e'+example,t('Worked example','分步例题'),'paperbtn')+revLink('8/p'+exercise,t('Practice','配套习题'),'paperbtn')+'</div></article>')
+ }
  const [,q,d]=ideas[g][j],entry=courseNoteData[id];
  const label=(en,zh)=>'<h5 class="nc-key">'+t(en,zh)+'</h5>';
  const def=label('Definition','定义'),formula=label('Formulas','公式'),ex=label('Example','例子');
@@ -2532,7 +2624,7 @@ function ncArticle(g,j,lab=false){
    t('A reversal of observed means can be purely descriptive. For a causal contrast assume consistency, no interference, both options in every stratum and no unmeasured confounding given X.','观察到方向反转本身不需要因果假设。若要由分层比较识别因果效应，需一致性、无干扰、每层两种选择都有正概率，并且给定 X 后没有未控制的混杂。'):
    t('Both groups must exist so that 0 &lt; p &lt; 1. The weighted identity follows from averaging. Estimating the missing outcomes takes additional assumptions.','两组都要存在，即 0 &lt; p &lt; 1。下面的加权关系来自按组求平均。要用数据估计看不到的潜在均分，还需要额外条件。'))+'</p>'+formula+(j===1?ncMath(noteExtra.means.concat(noteExtra.sim)):ncMath(['ATT=E{Y(1)−Y(0) ∣ Z=1}','ATC=E{Y(1)−Y(0) ∣ Z=0}','ATE=p ATT+(1−p) ATC']))+ex+tutoringNote(j)+ncDerivation(g,j)+'</article>';
  }
- const more=g===7&&!lab?small(t('All topics','全部问题'),'counts'):ncSupplement(id);
+ const more=g===10&&!lab?small(t('All topics','全部问题'),'counts'):ncSupplement(id);
  const para=pair=>pair?'<p>'+noteRich(ncLanguage(pair))+'</p>':'';
  const sections=entry.a||[];
  let assumptions='';
@@ -2549,12 +2641,12 @@ function ncArticle(g,j,lab=false){
   }
   assumptions=(items.length===1?'<div class="nc-assumptions">'+items[0]+'</div>':'<ol class="nc-assumptions"><li>'+items.join('</li><li>')+'</li></ol>')+ncMath(entry.ae,'nc-assume');
  }
- return '<article class="nc-sheet" data-study="'+id+'">'+head+def+para(entry.d)+typeGallery(g,j)+causalPicture(id)+para(entry.moreDef)+ncMath(entry.df,'nc-notation')+para(entry.moreDef2)+ncMath(entry.df2,'nc-notation')+
+ return '<article class="nc-sheet" data-study="'+g+'.'+j+'">'+head+def+para(entry.d)+typeGallery(g,j)+causalPicture(id)+para(entry.moreDef)+ncMath(entry.df,'nc-notation')+para(entry.moreDef2)+ncMath(entry.df2,'nc-notation')+
   (assumptions?'<section>'+label('Assumptions','假设')+assumptions+'</section>':'')+
   '<section>'+formula+ncMath(entry.f)+para(entry.fc)+ncMath(entry.ff)+'</section>'+
   '<section class="nc-example">'+ex+para(entry.x)+ncMath(entry.c,'nc-numeric')+para(entry.after)+ncMath(entry.cf,'nc-numeric')+para(entry.finish)+'</section>'+
   '<details><summary>'+ncLanguage(entry.w)+'</summary>'+para(entry.n)+
-   ncDerivation(g,j)+ncMath(entry.p,'nc-extra')+(id==='5.0'?'<p>'+t('We can change the item count first. With interaction the components may differ.','也可以先改变加购件数，再按有券时的件数改变价格。有交互作用时，两种分解的分量可能不同。')+'</p>'+ncMath(['NDE(1)=θ_{11}−θ_{01}','NIE(0)=θ_{01}−θ_{00}','TE=NDE(1)+NIE(0)'],'nc-extra'):'')+'</details>'+
+   ncDerivation(source,j)+ncMath(entry.p,'nc-extra')+(id==='5.0'?'<p>'+t('We can change the item count first. With interaction the components may differ.','也可以先改变加购件数，再按有券时的件数改变价格。有交互作用时，两种分解的分量可能不同。')+'</p>'+ncMath(['NDE(1)=θ_{11}−θ_{01}','NIE(0)=θ_{01}−θ_{00}','TE=NDE(1)+NIE(0)'],'nc-extra'):'')+'</details>'+
   (more?'<div class="inline">'+more+'</div>':'')+'</article>';
 }
 
@@ -2564,7 +2656,7 @@ function bookview(){
  return head+`<label class="subpick"><span>${t('Card','知识点')}</span><select class="subtopic"  aria-label="${t('Subtopic','选择知识点')}">${ideas[group].map(([title],i)=>'<option value="'+i+'" '+(i===noteN?'selected':'')+'>'+(i+1)+' · '+title+'</option>').join('')}</select></label>
  <div class="chapters">${ideas[group].map((r,i)=>ctrl('note.'+i,r[0],i===noteN?'on':'')).join('')}</div>
   ${ncArticle(group,noteN)}${turnPage()}`+
-  dlgfoot(group,ctrl('history.'+(group===7?0:group),ic('steam')+t('History','时光列车'),'paperbtn'))
+  dlgfoot(group,ctrl('history.'+(group===7||group===10?0:group),ic('steam')+t('History','时光列车'),'paperbtn'))
 }
 modal.addEventListener('change',ev=>{if(ev.target.matches('.subtopic'))handle('note.'+ev.target.value)});
 
@@ -2592,7 +2684,7 @@ function tours(){
 function rich(title,content){return [title,'<div class="prose rich">'+content+'</div>']}
 function supplemental(k){
  if(k==='bounds')return rich(t('Who needed tutoring?','谁必须参加才会通过？'),t(`<p>Assume random assignment of tutoring, consistency and no spillovers. Call a pass Y = 1. Of 100 pupils, 80 would pass with tutoring and 60 without. Both rates are known here for illustration.</p><h3>Pair the two possible outcomes</h3><p>Suppose h pupils would pass only without tutoring. Then 60 − h would always pass. Of the 80 who would pass with tutoring, the remaining 20 + h need it to pass. The last 20 − h would always fail.</p><div class="math">PN = pr{Y(0) = 0 ∣ Z = 1, Y = 1} = (20 + h) / 80</div><p>Every count must be non-negative, so 0 ≤ h ≤ 20. At one end PN is 25%. At the other it is 50%. Both ends are possible. If tutoring never turns a pass into a fail, h = 0.</p><h3>Three paths to the same question</h3><p>Potential outcomes define the missing score. Mediation asks how a change came about. Negative controls can flag bias in the rates used for attribution. A bias check alone cannot tell us how two potential outcomes pair up.</p>`,`<p>假定辅导随机分配、满足一致性且没有干扰。Z = 1 表示参加，Y = 1 表示通过。设 100 人都参加时 80 人会通过，都不参加时 60 人会通过。</p><h3>把两种潜在结果配到同一个人身上</h3><p>如果有 h 人只在不参加时通过，那么无论如何都会通过的有 60 − h 人。参加时通过的 80 人里，剩下 20 + h 人只在参加时通过。还有 20 − h 人无论如何都无法通过。</p><div class="math">PN = pr{Y(0) = 0 ∣ Z = 1, Y = 1} = (20 + h) / 80</div><p>所有人数都非负，故 0 ≤ h ≤ 20。两端分别给出 25% 和 50%，都能达到。若再假设辅导不会让任何人由通过变为不通过，则 h = 0。</p><h3>三条路都可以来这里</h3><p>潜在结果帮我们定义没看到的情形。中介分析追问作用经过了哪条路径。若使用观察数据，阴性对照能帮助检查用来归因的组间比较是否有偏倚。仅靠偏倚诊断仍无法确定两种潜在结果的配对。</p>`)+`<div class="inline">${small(t('Attribution timeline','归因时间线'),'history.8')}${small(t('Field notes','知识卡'),'topic.8')}</div>`);
- if(k==='refs')return rich(t('About the park','关于乐园'),t(`<p>Explore nine chapters, 56 field notes and 27 challenges. The book icon at the garden maze opens the revision exercises. The clock castle links to adjustment, regression, weighting and doubly robust estimation. The wheel explores research questions, starting with optimal treatment regimes.</p><h3>Revision</h3><p>Worked examples and exercises draw on seven course units. Figures are for teaching. Named examples include Angrist’s lottery study, Card’s college study and JOBS II.</p><h3>Controls</h3><p>Select a path to walk, a building to enter or the train to explore the timeline. Use + or − to zoom and 0 to reset. Drag the map to pan. Use arrows or WASD to walk, N to toggle names, 1–9 to enter and Esc to return. Use left and right on the time train. Each historical stop links to a selected reading. Save a copy for offline use. External readings require a connection.</p>`,`<p>全园有 9 章、56 张知识卡和 27 道景点挑战。花园迷宫旁的书本标志通往期末复习。中央城堡里可以练习协变量调整、结果回归、逆概率加权和双重稳健估计。研究摩天轮从最优处理策略出发，探索不同研究问题。</p><h3>期末复习</h3><p>例题与习题按七个课程主题改编。数据用于教学，研究案例包括 Angrist 的征兵抽签、Card 的教育回报与 JOBS II。</p><h3>操作</h3><p>用双指或加减号缩放，拖动地图平移，点百分比还原。点小路、按方向键或 WASD 都可以散步。按 N 显示或收起景点名称，点建筑或按 1–9 进入景点，按 0 还原缩放，按 Esc 返回。点火车看时间线。左右键切换时光列车的历史节点，各站附延伸阅读。可保存离线版，打开外部文献才需要联网。</p>`));
+ if(k==='refs')return rich(t('About the park','关于乐园'),t(`<p>Explore ten chapters, 61 field notes and 30 challenges. The book icon at the garden maze opens the revision exercises. The clock castle links to adjustment, regression, weighting and doubly robust estimation. Explore missing data at the wheel and research questions in the library.</p><h3>Revision</h3><p>Worked examples and exercises draw on nine course units. Figures are for teaching. Named examples include Angrist’s lottery study, Card’s college study and JOBS II.</p><h3>Controls</h3><p>Select a path to walk, a building to enter or the train to explore the timeline. Use + or − to zoom and 0 to reset. Drag the map to pan. Use arrows or WASD to walk, N to toggle names, 1–9 to enter or R for Research and Esc to return. Use left and right on the time train. Each historical stop links to a selected reading. Save a copy for offline use. External readings require a connection.</p>`,`<p>全园有 10 章、61 张知识卡和 30 道景点挑战。花园迷宫旁的书本标志通往期末复习。中央城堡里可以练习协变量调整、结果回归、逆概率加权和双重稳健估计。在摩天轮探索缺失数据，到图书馆了解研究问题。</p><h3>期末复习</h3><p>例题与习题按九个课程主题改编。数据用于教学，研究案例包括 Angrist 的征兵抽签、Card 的教育回报与 JOBS II。</p><h3>操作</h3><p>用双指或加减号缩放，拖动地图平移，点百分比还原。点小路、按方向键或 WASD 都可以散步。按 N 显示或收起景点名称，点建筑或按 1–9 进入景点，按 0 还原缩放，按 Esc 返回。点火车看时间线。左右键切换时光列车的历史节点，各站附延伸阅读。可保存离线版，打开外部文献才需要联网。</p>`));
  if(CN)return cnsupplemental(k);
  if(k==='orders')return rich('Following 40 orders',`<h3>Average extra items</h3><p>Among 20 orders without a voucher, 17, 2 and 1 have 0, 1 and 2 extra items respectively. The mean is (2 + 2 × 1)/20 = 0.2. For 20 voucher orders the counts are 12, 6 and 2, giving (6 + 2 × 2)/20 = 0.5.</p><h3>Two changes</h3><p>Use Y = 20 − 5Z + 10M. Z marks a voucher and M counts extra items. Without the voucher the mean payment is ¥22. Apply the voucher while keeping each person’s original count. The estimated mean becomes ¥17. The direct change is −¥5.</p><p>Allow the count to respond. The mean becomes ¥20, giving an indirect change of +¥3. The total change is −¥2.</p><h3>What is assumed?</h3><p>Here we know the payment rule. In other studies randomising a voucher alone cannot identify natural effects. We need assumptions about confounding, support and how potential outcomes combine across scenarios.</p>`);
  if(k==='wald')return rich('Why divide?',`<p>Let Z denote invitation, D attendance and Y score. A complier attends only when invited. Write π<sub>c</sub> for their share and τ<sub>c</sub> for their average effect of attending.</p><h3>Take the attendance difference</h3><p>Assume random invitation, consistency and no defiers. Only compliers change their attendance when invited. The population attendance difference therefore equals π<sub>c</sub>.</p><h3>Take the score difference</h3><p>Under exclusion, invitations affect scores only through attendance. Always-takers and never-takers do not change attendance. The score difference is π<sub>c</sub> τ<sub>c</sub>.</p><div class="math">τ<sub>c</sub> = [E(Y ∣ Z = 1) − E(Y ∣ Z = 0)] / π<sub>c</sub></div><p>For π<sub>c</sub> &gt; 0, the sample ratio gives the Wald estimate. If everyone has the same effect β₁, then τ<sub>c</sub> = ATE = β₁.</p>`);
@@ -2618,7 +2710,7 @@ function cnsupplemental(k){
 let qid=0;
 const quizName=()=>t('Challenge ','第 ')+loc+t(' · ',' 关 · ')+PARK[loc].label;
 // One-based note within the current chapter for each of its three challenges.
-const relatedNotes=[[1,1,1],[1,8,1],[1,1,1],[1,1,1],[1,1,1],[1,1,3],[1,2,3],[1,3,2],[1,2,1]];
+const relatedNotes=[[1,1,1],[1,8,1],[1,1,1],[1,1,1],[1,1,1],[1,1,3],[1,3,5],[1,3,2],[1,2,1],[1,2,3]];
 function questionLink(){
  const j=relatedNotes[loc-1][qid%3];
  return ctrl('lesson.'+loc+'.'+j,ic('book')+t('Review ','知识卡 ')+loc+'.'+j,'paperbtn')
@@ -2645,7 +2737,7 @@ function hint(bad=false){
  box.textContent=(bad?t('Try again. ','再试一次。'):'')+questions[qid].hint;
 }
 function submitAnswer(raw){
- let q=questions[qid],val=String(raw??'').normalize('NFKC').replace(/−/g,'-').trim(),allowsPercent=[3,9,21,22,23,25].includes(qid);
+ let q=questions[qid],val=String(raw??'').normalize('NFKC').replace(/−/g,'-').trim(),allowsPercent=[3,9,18,21,22,23,25].includes(qid);
  if(allowsPercent)val=val.replace(/%$/,'').trim();
  const feedback=$('#feedback');
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(val)){feedback.className='tip';feedback.textContent=q.opts.length?t('Choose one option first.','先选一个答案。'):t('Enter a number, including a minus sign if needed.','请填一个数字，负数请加负号。');return}
@@ -2675,8 +2767,8 @@ function showCard(k,result,reset=true){
  if(k==='read'||k==='paper')ncFit()
 }
 function show(k,reset=true){
- if(reset&&k==='time'){timeGroup=loc===7?0:loc;timeN=0}
- if(reset&&k==='read'){group=loc||1;noteN=group===7?s.wheel:0}
+ if(reset&&k==='time'){timeGroup=loc===7||loc===10?0:loc;timeN=0}
+ if(reset&&k==='read'){group=loc||1;noteN=group===10?s.wheel:0}
 
  let result;
  if(k==='tour')result=[t('Choose a trail','选择游园路线'),tours()];
@@ -2709,12 +2801,14 @@ function perform(a){
  if(a==='take'||a==='invite')s.iv=+(a==='take');
  if(a==='order')s.step=(s.step+1)%3;
  if(a==='yesterday'||a==='today')s.neg=+(a==='yesterday');
+ if(/^miss[012]$/.test(a)){s.miss=+a.at(-1);s.reveal=false}
+ if(a==='reveal')s.reveal=!s.reveal;
  if(a==='spin')s.wheel=(s.wheel+1)%research.length;
  if(a==='spin')setHash(true);
  
  $('#playbox').innerHTML=game(loc);$('#speech').innerHTML=gr(line(loc));
  const current=app.querySelector('[data-do="try.'+a+'"]');if(current)current.focus({preventScroll:true});
- if(!reduce()&&a==='spin')$('.wheel g[style]').animate([{transform:'rotate('+(-60*(s.wheel-1))+'deg)'},{transform:'rotate('+(-60*s.wheel)+'deg)'}],{duration:290,easing:'ease-in-out'});
+
  if(!reduce()&&a==='order')$('.bill').animate([{opacity:.4,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:380});
  $('#msg').textContent=line(loc)
 }
@@ -2727,9 +2821,9 @@ function paint(){
  refresh();app.innerHTML=loc===0?makeMap():makeRoom(loc);
  if(!loc)mountScene();
  document.title=loc?PARK[loc].name+' · '+title:title;
- $('#msg').textContent=loc?PARK[loc].name+' · '+roomQ(loc):t('Select any building or press 1–9 to visit a chapter. Press 0 to reset zoom. Tap land to walk or water to row. Steer with the arrow keys or WASD.','点建筑或按 1–9 进入景点，按 0 还原缩放。点小路或草坪散步，点水面划船。方向键或 WASD 可以控制方向。');
+ $('#msg').textContent=loc?PARK[loc].name+' · '+roomQ(loc):t('Select any building or press 1–9 to visit a chapter, R for Research. Press 0 to reset zoom. Tap land to walk or water to row. Steer with the arrow keys or WASD.','点建筑或按 1–9 进入景点，按 0 还原缩放。点小路或草坪散步，点水面划船。方向键或 WASD 可以控制方向。');
 }
-const pageid=()=>rv||PARK[loc].id+(loc===7&&!route&&s.wheel?'/topic'+(s.wheel+1):'')+(loc&&route?'/tour'+route:'');
+const pageid=()=>rv||PARK[loc].id+(loc===10&&!route&&s.wheel?'/topic'+(s.wheel+1):'')+(loc&&route?'/tour'+route:'');
 function setHash(replace){
  let hash=(loc||rv)?'#'+pageid():'';
  if(hash!==location.hash)try{history[replace?'replaceState':'pushState'](null,'',hash||location.pathname+location.search)}catch{}
@@ -3158,7 +3252,6 @@ const gardenSeats={
 function readingGarden(){
  const area=(x,y,w,h)=>`${position(x-marginX,846+y-marginY)};width:${pct(w)};height:${pct(h,terrainH)}`;
  const shelves=[
-  [150,174,220,111,'read',t('Reading room · Field notes','一楼阅览室 · 知识卡')],
   [112,94,238,80,'review',t('Upstairs study · Final review','二楼自习室 · 期末复习')],
   [122,34,182,60,'time',t('Attic archive · Time train','阁楼典藏室 · 时光列车')],
   [609,188,68,80,'time',t('Garden bookshelves · Time train','庭院书架 · 时光列车')],
@@ -3327,7 +3420,7 @@ function visitor(){
 }
 
 // Visible forks are shared by adjoining paths, so a new tap can reroute a walk.
-const doors=[[124,924],[98,699],[477,943],[658,650],[1228,887],[1968,689],[322,311],[1382,268],[-41,-15],[859,1198]],berth=[1066,1012];
+const doors=[[124,924],[98,699],[477,943],[658,650],[1228,887],[1968,689],[322,311],[1382,268],[-41,-15],[859,1198],[-898,524]],berth=[1066,1012];
 // These runs describe the summer illustration in map units (one cell is 6 px).
 // 0 obstacles / 1 paths, bridges and pier / 2 lawn / 3 water / 4 rough ground.
 // This compact map is shared by route previews, pointer travel and manual steering.
@@ -4289,7 +4382,7 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame]=await Promise.all(['../park/practice-17e900128.js',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=2','../park/pet-meadow-26x.js?stages=6&trip=5'].map(url=>fetch(url)));
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=2','../park/pet-meadow-26x.js?stages=6&trip=5'].map(url=>fetch(url)));
   if(!airGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
@@ -4389,7 +4482,7 @@ function initial(raw){
  }
  route=/^tour[1-7]$/.test(k)?+k.slice(4):0;
  if(i===5&&(params.includes('strata')||k==='principal'||(route===2&&!params.includes('pathways'))))i=9;
- if(i===7&&/^topic(1[0-2]|[1-9])$/.test(k)){go(7,true);s.wheel=Number(k.slice(5))-1;paint();setHash(true);return}
+ if(i===10&&/^topic(1[0-2]|[1-9])$/.test(k)){go(10,true);s.wheel=Number(k.slice(5))-1;paint();setHash(true);return}
  if(route&&!walks[route][2].includes(i))route=0;
  go(i<0?0:i,true);
  if(i===1&&(k==='note-simpson'||k==='note-att')){
@@ -4428,6 +4521,7 @@ document.addEventListener('keydown',ev=>{
  if(rv){if(ev.key==='Escape'){const [u,x]=activeRV();if(x)openRev('review/'+u.id);else if(rv!=='review')openRev('review');else go(0)}return}
  if(!loc&&walkKey(ev))return;
  if(ev.key==='Escape'&&(loc||trip)){go(0);return}
+ if(!loc&&!trip&&ev.key.toLowerCase()==='r'){route=0;travel(10);return}
  if(!loc&&!trip&&/^[1-9]$/.test(ev.key)){route=0;travel(+ev.key)}
 });
 modal.addEventListener('cancel',()=>{stopClock();dstate=null});
