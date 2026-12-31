@@ -1514,6 +1514,66 @@ dialog.cottage .dtop .story-nav{color:#69391c;background:#fff6d6;border-color:#c
 @container (max-width:1660px){.library-case{transform:translate(-45%,calc(-70% - 34px))}}
 @container (max-width:740px){.library-case{display:none}}
 
+/* The little toolbar remains separate from the pinch/drag surface. */
+#park-tools,#skip-stroll{position:absolute;z-index:12;top:12px;left:14px;display:flex;align-items:center;background:#fff8e5;color:#204739;border:1.5px solid #77522c;border-radius:13px;box-shadow:0 2px 0 #795331,0 4px 9px #2d23143b}
+#park-tools button,#skip-stroll{display:flex;align-items:center;gap:6px;min-height:39px;padding:6px 13px;font:700 14px/1.2 var(--ui)}
+#park-tools button{border-radius:11px;position:relative}
+#park-tools button+button:before{content:"";position:absolute;left:0;top:23%;bottom:23%;border-left:1px solid #d6bf95}
+#park-tools button:hover,#skip-stroll:hover{background:#ffe095}
+#park-tools .ico{font-size:18px}
+#skip-stroll{left:auto;right:12px;background:#fff1ba;cursor:pointer}#skip-stroll[hidden]{display:none}
+#nestdoor{position:absolute;padding:0;background:none;border:0;box-shadow:none;line-height:0;touch-action:pan-x pan-y pinch-zoom;z-index:1}
+#nestdoor svg{width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #48230550)}
+#nestdoor:is(:hover,:focus-visible) svg{filter:drop-shadow(0 1px 3px #fffab1) brightness(1.08)}
+#park-air{position:absolute;inset:0;z-index:2;pointer-events:none}
+#park-air i{position:absolute;display:block}
+.air-light{left:-68%;top:-68%;width:236%;height:236%;background:linear-gradient(var(--dye,transparent,transparent)),var(--veil,transparent)}
+[data-phase=dawn]{--dye:#ffd7cc4f,#ffcf8d38 45%,#fdeab51c}
+[data-phase=dusk]{--dye:#89368280,#f9835366 28%,#ec88463f 55%,#60243853}
+[data-phase=night]{--dye:#071032ed,#192354cb 31%,#10204599 80%,#061535b0}
+[data-sky=rain]{--veil:#26598640}
+[data-sky=snow]{--veil:#e7f8ff5c}
+.windowlit,.glowbug{transform:translate(-50%,-50%);width:4.6cqw;aspect-ratio:1;background:radial-gradient(closest-side,#fff4a3ce 0%,#feb53d99 24%,#ff9c2440 55%,#ff9c2400)}
+[data-phase=dusk] .windowlit{opacity:.7}
+.glowbug{width:1.3cqw;animation:floatbug 6.5s ease-in-out infinite;background:radial-gradient(closest-side,#fff5b6 13%,#ffe83a90 34%,#f8ff8b00)}
+@keyframes floatbug{0%,100%{transform:translate(-1cqw,.1cqh);opacity:.2}42%{transform:translate(.3cqw,-3cqh);opacity:1}70%{transform:translate(.8cqw,-1cqh);opacity:.55}}
+.lantern-ray,.umbrella{display:none}
+:is([data-phase=night],[data-phase=dusk]) .lantern-ray{display:inline}
+[data-sky=rain] #walker:not(.afloat) .umbrella{display:block;position:absolute;bottom:86%;left:-19%;width:138%;height:50%;border:1.5px solid #532634;border-radius:90% 90% 12% 12%/96% 96% 22% 22%;background:radial-gradient(ellipse 27% 100% at 51% 100%,#f9784a 96%,#ffe4ae 100%,transparent 104%),linear-gradient(90deg,#c23729 6%,#f55b44 18%,#ffe5ae 20% 79%,#e54234 81%)}
+#sky-fall{position:absolute;inset:0 0 auto;pointer-events:none;z-index:6;overflow:hidden;height:100%}
+#sky-fall i{position:absolute;display:block;inset:-100px 0 0 -40px;animation:skyfall 1s linear infinite}
+#sky-fall[data-sky=rain] i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='119' height='92'%3E%3Cpath stroke='%23dff6ff' stroke-opacity='.7' d='M12 7l-3 10m60 44-3 10M45 30l-2 7M103 4l-3 10m9 65-2 7M21 59l-2 6'/%3E%3C/svg%3E");animation-duration:.55s}
+#sky-fall[data-sky=snow] i{background:radial-gradient(circle at 15px 12px,#fff 1.4px,transparent 2px),radial-gradient(circle at 64px 39px,#fff 1px,transparent 1.7px),radial-gradient(circle at 37px 75px,#ffffffcc 2px,transparent 2.6px),radial-gradient(circle at 113px 80px,#fff9 1px,transparent 1.8px);background-size:128px 92px;animation-duration:5s}
+#sky-fall[data-sky=clear]{display:none}
+@keyframes skyfall{from{transform:translate(28px,0)}to{transform:translate(0,92px)}}
+#viewport:has(.still) + #sky-fall i,body.away #sky-fall i,body:has(dialog[open]) #sky-fall i{animation-play-state:paused}
+.resident{width:clamp(14px,2.06cqw,66px);animation:strolling 15s linear infinite;line-height:0}
+.resident b,.resident svg{display:block;width:100%}
+.resident b{animation:hopping .67s steps(3,end) infinite}
+.resident em{position:absolute;bottom:13%;left:29%;width:44%;height:23%;background:#f6fff9;border:1px solid #64291c;border-radius:2px 2px 45% 45%}
+.resident em.storybook{background:linear-gradient(90deg,#ba4836 45%,#fff2ba 50%,#ba4836 55%);border-radius:2px}
+.resident em.breadroll{border-radius:60%;background:#f5ab45}
+@keyframes strolling{0%,20%,100%{transform:translate(-50%,-95%)}54%,74%{transform:translate(calc(-50% + var(--dx)),calc(-95% + var(--dy)))}}
+@keyframes hopping{50%{transform:translateY(-4%)}}
+@media(max-width:680px),(max-height:520px){
+ #park-tools,#skip-stroll{top:6px;left:6px;border-radius:10px}
+ #park-tools button,#skip-stroll{min-height:34px;gap:4px;font-size:13px;padding:5px 9px}
+ #park-tools .ico{font-size:15px}
+ #skip-stroll{left:auto;right:6px}
+}
+@media(max-width:440px){#park-tools button[data-do=weather] span{display:none}}
+@media print{#park-tools,#skip-stroll,#sky-fall{display:none}}
+dialog:is(.home,.minimap,.weather){width:min(850px,95vw);max-width:96vw;max-height:94dvh;border:2px solid #60402a;border-radius:19px;background:#fff9e8;color:#294338;box-shadow:0 4px #55331b,0 20px 50px #11201d44}
+dialog.weather{width:min(510px,95vw)}
+dialog:is(.home,.minimap,.weather) .dtop{padding:10px 18px;background:#fff1cb}
+dialog:is(.home,.minimap,.weather) .dtop h2{font:750 clamp(18px,4vw,22px) var(--serif);gap:8px}
+dialog:is(.home,.minimap,.weather) .dcontent{padding:0}
+dialog:is(.home,.minimap,.weather)::backdrop{background:#071c2491;backdrop-filter:none}
+dialog.weather::backdrop{background:#1e182025}
+.moonrise{width:4.6cqw;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 2.5cqw #ffecab98;background:radial-gradient(circle at 66% 34%,#edd69e 0 6%,transparent 7%),radial-gradient(circle at 35% 74%,#f1dea0 0 9%,transparent 10%),radial-gradient(circle at 40% 40%,#ffffdf,#fff8be)}
+.nightstar{width:clamp(1px,.25cqw,8px);aspect-ratio:1;background:#fff9db;box-shadow:0 0 .3cqw #ffffbc;border-radius:50%}
+.nightstar:nth-child(4n){width:.57cqw;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+@media(prefers-reduced-motion:reduce){#sky-fall i{animation:none}}
 </style>
 </head>
 <body>
@@ -1547,6 +1607,11 @@ document.documentElement.lang=t('en','zh-CN');
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#dialog');
 const link=(s,u)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${s}</a>`;
 const symbols={
+ nest:'<path d="M2 11 12 2l10 9M5 9v12h14V9m-9 12v-7h4v7M16 5V3h3v5"/>',
+ sun:'<circle cx="12" cy="12" r="5" fill="#ffcf56"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5M18.5 5.5 20 4"/>',
+ moon:'<path fill="#ffdc74" d="M21 14A10 10 0 0 1 10 2a10 10 0 1 0 11 12Z"/><path d="M18 3v6m-3-3h6"/>',
+ rain:'<path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.6 3.6 0 0 1 1 7Z" fill="#cfeaf2"/><path d="m8 17-1 3m6-3-1 3m6-3-1 3"/>',
+ snow:'<path d="M12 1v22M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M18 5l-1 4 4 1M3 14l4 1-1 4"/>',
  cup:'<path d="M3 9h13v4a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM16 10h2a3 3 0 0 1 0 6h-2M2 21h18M7 6c-2-1.6 1-2.4 0-4M12 6c-2-1.6 1-2.4 0-4"/>',
  pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
  map:'<path d="m2.5 5 6-2 7 2 6-2v16l-6 2-7-2-6 2zM8.5 3v16m7-14v16"/>',
@@ -1647,7 +1712,7 @@ function restore(){
   if(stop)add(stop+'/'+(q%3+1))
  }
 }
-function remember(n){
+function saveChallenge(n){
  restore();won.add(n);
  try{localStorage.setItem(passportKey,JSON.stringify(Array.from(won,i=>challengeKeys[i])))}
  catch{persistent=false}
@@ -2036,6 +2101,188 @@ function enterHut(i){
  })
 }
 
+// Garden life. Use the same world coordinates as terrain hits and walking.
+const worldPoint=(x,y)=>({x:x-1136,y:y-639}),frontStep=worldPoint(2451,2069);
+const skyNames={auto:t('Local time','跟随当地时间'),dawn:t('Dawn','清晨'),day:t('Day','白昼'),dusk:t('Sunset','黄昏'),night:t('Night','夜晚')};
+const weatherNames={clear:t('Clear','晴天'),rain:t('Rain','细雨'),snow:t('Snow','小雪'),auto:t('Changing','自然变化')};
+const skyKey='park.sky.v1',skyQuery=new URLSearchParams(location.search);
+let skyPref;
+function skyLoad(){
+ let data;
+ try{data=JSON.parse(localValue(skyKey))}catch{}
+ const choose=(k,names,def)=>[skyQuery.get(k),data?.[k]].find(v=>v&&Object.hasOwn(names,v))||def;
+ return {time:choose('time',skyNames,'day'),weather:choose('weather',weatherNames,'clear')}
+}
+skyPref=skyLoad();
+function skyState(){
+ const now=new Date(),h=now.getHours(),winter=[0,1,11].includes(now.getMonth());
+ const local=h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk';
+ const passing=(Math.floor(now.getTime()/900000)+now.getDate()*7)%9===0;
+ return {phase:skyPref.time==='auto'?local:skyPref.time,sky:skyPref.weather==='auto'?(passing?winter?'snow':'rain':'clear'):skyPref.weather}
+}
+function setSky(time,weather){
+ if(!Object.hasOwn(skyNames,time)||!Object.hasOwn(weatherNames,weather))return;
+ skyPref={time,weather};drawTownSky();scheduleSky();
+ try{
+  if(skyQuery.has('time')||skyQuery.has('weather')){
+   const url=new URL(location.href);url.searchParams.delete('time');url.searchParams.delete('weather');
+   history.replaceState(history.state,'',url)
+  }
+  localStorage.setItem(skyKey,JSON.stringify(skyPref));return true
+ }catch{return false}
+}
+function townTools(){
+ return `<div id="park-tools" role="group" aria-label="${t('Park tools','游园工具')}">
+ ${ctrl('minimap',ic('map')+t('Map','小地图'))}
+ ${ctrl('home',ic('nest')+t('Home','小屋'))}
+ ${ctrl('weather',ic('sun'),'',t('Light & weather','时间与天气'))}</div>
+ <button id="skip-stroll" hidden>${t('Arrive now','直接到达')}</button>`
+}
+const homeStones=[[100,173],[77,183],[50,181],[27,191],[0,188],[-17,175],[-31,159],[-37,140],[-47,117],[-52,98],[-58,76],[-56,55],[-60,36],[-62,14]];
+function mapCottage(){
+ const herb=`<g id="garden-pink"><path fill="#488528" d="M-18 1Q-22-13-12-10Q-11-21 0-14Q13-22 14-11Q25-9 17 2Q0 7-18 1Z"/><path d="M-15-3l10 4 3-9 3 6 8-10M8 1l8-4" stroke="#99c33a" stroke-width="4"/>
+ ${[[-11,-7],[1,-13],[9,-6],[-2,-3]].map(([x,y])=>`<g transform="translate(${x} ${y})" stroke="#8d3d34" stroke-width="1"><path d="M-5 0q-2-4 2-4q3-5 6 0q5 0 2 4q0 5-6 4q-5 1-4-4" fill="#ff8097"/><path d="M-3-2h4" stroke-width="2" stroke="#fff5d9"/><circle r="1.7" fill="#ffec7b"/></g>`).join('')}</g>`;
+ return `<button id="nestdoor" data-do="doorstep" aria-label="${t('Walk to my cottage','走回我的小屋')}" style="${position(2352-1136,1888-639)};width:${pct(198)};height:${pct(168,941)}">
+ <svg viewBox="0 0 198 168" aria-hidden="true" stroke-linejoin="round" stroke="#562e16" stroke-width="2">
+ <defs>${herb}
+ <linearGradient id="nestwall" x2="0" y2="1"><stop stop-color="#e29d54"/><stop offset=".38" stop-color="#fff6d9"/><stop offset="1" stop-color="#ffda9e"/></linearGradient>
+ <linearGradient id="nestroof" x2="0" y2="1"><stop stop-color="#53b2a1"/><stop offset="1" stop-color="#0f534d"/></linearGradient>
+ <pattern id="nesttile" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0-2h12v6q-6 7-12 0zm12 0h12v6q-6 7-12 0zM-6 7H6v6q-6 7-12 0zM6 7h12v6q-6 7-12 0zm12 0h12v6q-6 7-12 0z" fill="url(#nestroof)" stroke="#183f36" stroke-width="1.6"/><path d="M3 4h6m6 0h6M9 13h6" stroke="#abe8ac" stroke-width="1.3"/></pattern>
+ <g id="nestwin"><rect y="14" x="-19" width="38" height="27" fill="#895126"/><path d="M-14 43V16a14 14 0 0 1 28 0v27z" fill="#b66b31"/><path d="M-10 39V17a10 10 0 0 1 20 0v22z" fill="#ffe481"/><path d="M-8 20v-5l5-5" stroke="#fffce1" stroke-width="3"/><path d="M-11 20h22m-22 10h22M0 7v32"/><path d="M-18 40h36v5h-36z" fill="#e19957"/></g>
+ </defs>
+ <ellipse fill="#194107" stroke="none" opacity=".55" cx="103" cy="155" rx="106" ry="12"/>
+ <g stroke="#a0692d" stroke-width="1.2">${homeStones.map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%3===0?1:.82} 1) rotate(${i%2?6:-4})"><path d="M-13 2q1-7 11-7l13 3 2 5q-2 5-16 4Q-13 6-13 2" fill="#ce8c44"/><path d="M-13 0q4-6 12-6l12 2 2 5q-5 4-14 3-11-1-12-4" fill="#ffdf97"/><path d="M-8-2h6m2 3h6" stroke-width="2" stroke="#fff3c0"/></g>`).join("")}</g>
+ <path d="M21 74h156v80H21z" fill="url(#nestwall)"/><path d="M21 134h156v21H21zM31 46V17h22v29Z" fill="#c76c49"/><path d="M22 141h154m-153 7h152M31 27h23m-23 7h23" stroke="#f4b879"/>
+ <path d="M31 21h22m-19 2h8m-5 8h11m-11 6h7" stroke="#ffe8bf"/>
+ <path d="M28 13h28v7H28ZM22 82h5v64h-5zM171 82h5v66h-5z" fill="#f0a449"/>
+ <path d="M7 88Q30 56 43 33h110l39 55v5H7Z" fill="#93572d" stroke-width="3"/>
+ <path d="M7 85Q26 65 42 30h112q13 28 38 55Z" fill="url(#nesttile)" stroke-width="3"/>
+ <path d="M7 85h184M42 30h112" stroke="#ffb842" stroke-width="4"/>
+ <path d="M29 100h139M29 110h139M29 120h139M29 130h139" stroke="#d48541" stroke-width="1.2"/>
+ <use href="#nestwin" x="46" y="92"/><use href="#nestwin" x="151" y="92"/>
+ <path d="M63 155V81l36-59 35 59v74Z" fill="url(#nestwall)" stroke-width="4"/>
+ <path d="M49 85Q73 69 99 10q28 56 48 74l-8 6-40-61-42 61Z" fill="#c46924" stroke-width="3"/>
+ <path d="M51 85q21-19 48-71 26 52 46 70" stroke="#ffcf69" stroke-width="3" fill="none"/>
+ <path d="M64 85h70M70 88v61m57-61v61M99 36v45" stroke="#925122" stroke-width="5"/>
+ <path d="M76 85h46M68 91h9m41 0h12M67 101h61M66 112h66m-66 12h66m-66 12h66" stroke="#bb7737" stroke-width="1.2"/>
+ <path d="M66 88h66M9 88h40m99 0h42M43 33h39m32 0h40" stroke="#ffdb69" stroke-width="1.8"/>
+ <path d="M74 72h50M85 50l-7-3m35 2 7-3" stroke="#7c4521" stroke-width="3"/>
+ <circle cx="99" cy="63" r="15" fill="#bb6f26"/><circle cx="99" cy="63" r="11" fill="#ffe282"/><path d="M88 63h22M99 52v22"/>
+ <path d="M79 156v-39a20 20 0 0 1 40 0v39Z" fill="#88471c"/><path fill="#d58132" d="M84 155v-38a15 15 0 0 1 30 0v38z"/><path d="M91 152v-36m8 36v-40m8 40v-36" stroke="#a14c19"/><path d="M88 122v-5a11 11 0 1 1 22 0v5z" fill="#ffe99f"/><path d="M99 107v15"/><circle cx="108" cy="137" r="3" fill="#ffdb53"/>
+ <path d="M78 153h42v6H78ZM74 159h50v6H74Z" fill="#ffd995"/>
+ <path d="M99 111h-4v3h-2v4l6 4 6-4v-4h-2v-3z" fill="#fff9b4" stroke="#ffdb4b"/>
+ <path d="M72 96h-6v10h6zm54 0h6v10h-6z" fill="#ffc82f"/><path d="M67 102h3m58 0h3" stroke="#fffbbe"/>
+ <path d="M29 126h32v8H29zm106 0h32v8h-32z" fill="#ad5322"/>
+ <g transform="translate(45 129) scale(.79 .58)"><use href="#garden-pink"/></g><g transform="translate(152 129) scale(.83 .62)"><use href="#garden-pink"/></g>
+ <g fill="#649826" stroke="#36521e" stroke-width="1.2"><path d="M56 86q4 3-1 8l5 1-4 6 6 3-5 6 5 5 2-10 3-5-4-3 4-8 7-2-6-6-5 3 2-6-6 3-1-6-4 8-7 1zM135 78l2 8-6 5 6 6 3-4 6 3-3-7 9-4-7-4 1-4-5 2Z"/></g>
+ <path d="M57 87h4m2-3h3m-7 14h2m78-11h4" stroke="#fee069" stroke-width="3"/>
+ <use href="#garden-pink" x="19" y="152"/><use href="#garden-pink" x="50" y="155"/><use href="#garden-pink" x="145" y="153"/><use href="#garden-pink" x="177" y="149"/>
+ </svg></button>`
+}
+function drawTownSky(){
+ const land=$('#terrain'),air=$('#park-air'),button=$('#park-tools [data-do=weather]');
+ if(!land||!air||!button)return;
+ const {phase,sky}=skyState(),dark=phase==='night',lit=dark||phase==='dusk';
+ land.dataset.phase=phase;land.dataset.sky=sky;
+ $('#sky-fall').dataset.sky=sky;
+ const phaseName=skyNames[phase],name=phaseName+' · '+weatherNames[sky];
+ button.innerHTML=ic(sky!=='clear'?sky:dark?'moon':'sun')+'<span>'+phaseName+'</span>';
+ button.setAttribute('aria-label',t('Light & weather','时间与天气')+' · '+name);
+ const at=(x,y)=>position(x-marginX,y-marginY);
+ const bulbs=[[2449,1951],[2398,2007],[2503,2007],[2452,2004],[2778,1981],[2992,1979],[3516,1969],[280,1031],[129,1044],[241,1080],[416,1110],[514,1114],[747,964],[824,968],[955,1068],[1023,1067],[3447,1115],[3525,1113],[3107,844],[2900,931],[3594,880],[1099,544],[1265,1213],[1858,1114],[1668,1459],[2410,1446],[2200,855],[3113,1202],[2020,1757],[3355,1086]];
+ function guest(id,x,y,dx,dy,delay,item=''){
+  return `<i class="resident" style="${at(x,y)};--dx:${dx/16.72}cqw;--dy:${dy/9.41}cqh;animation-delay:-${delay}s"><b>${petPic(id)}${item?'<em class="'+item+'"></em>':''}</b></i>`
+ }
+ const book=guest(0,389,1242,43,0,4,'storybook'),tea=guest(2,3100,2057,-55,0,11,'mug'),queue=guest(1,2850,2063,41,1,3,'breadroll');
+ const twilight=guest(2,2516,2090,70,-13,7)+guest(1,2260,1897,-46,10,1),underCover=guest(0,3554,2015,-12,0,2,'storybook');
+ const residents=sky!=='clear'?underCover:dark?underCover+guest(3,2181,1839,58,0,3):phase==='dawn'?queue+guest(0,2826,2061,39,3,2)+guest(2,2788,2072,31,-2,1):phase==='dusk'?twilight+tea:book+tea+queue+guest(2,292,1225,41,0,10,'storybook');
+ let html=(sky==='clear'&&phase==='day'?'':'<i class="air-light"></i>')+residents;
+ if(sky==='clear'&&!dark){
+  html+=phase==='day'?guest(1,1783,1241,90,0,6,'storybook')+guest(0,1417,1336,85,14,13):phase==='dawn'?guest(2,1790,1241,62,0,6,'breadroll'):guest(1,1580,1344,63,0,1)
+ }
+ if(dark&&sky==='clear'){
+  html+='<i class="moonrise" style="'+at(2512,459)+'"></i>';
+  for(let i=1;i<=88;i++)html+='<i class="nightstar" style="'+at((i*499)%3944,30+(i*167)%485)+';opacity:'+(.44+(i%5)*.13)+'"></i>'
+ }
+ if(lit){
+  html+=bulbs.map(([x,y])=>`<i class="windowlit" style="${at(x,y)}"></i>`).join('');
+  if(sky==='clear')html+=Array.from({length:15},(_,i)=>`<i class="glowbug" style="${at(1450+79*i,1665+((i*147)%119))};animation-delay:-${i*.81}s"></i>`).join('')
+ }
+ air.innerHTML=html
+}
+// No frame loop for the clock. Refresh only when a time band changes.
+function checkSky(){
+ const land=$('#terrain');if(!land||document.hidden||modal.open)return;
+ const {phase,sky}=skyState();
+ if(land.dataset.phase!==phase||land.dataset.sky!==sky)drawTownSky()
+}
+let skyTimer;
+function scheduleSky(){
+ clearTimeout(skyTimer);
+ if(skyPref.time!=='auto'&&skyPref.weather!=='auto')return;
+ const now=new Date(),next=new Date(now);
+ next.setMinutes((Math.floor(now.getMinutes()/15)+1)*15,0,0);
+ skyTimer=setTimeout(()=>{checkSky();scheduleSky()},Math.max(1000,next-now))
+}
+scheduleSky();
+document.addEventListener('visibilitychange',checkSky);
+modal.addEventListener('close',checkSky);
+function centerGuide(p){
+ const pan=$('#pan'),world=$('#world');
+ if(!pan||!world)return;
+ const small=phoneMap(),z=small?2.5:1.24;
+ if(hasDirectory)$('#viewport').scrollTop=0;
+ if(mapScale<z)setZoom(z);
+ pan.scrollLeft=world.offsetWidth*(p.x+marginX)/worldW-pan.clientWidth/2;
+ pan.scrollTop=world.offsetHeight*(p.y+marginY-38)/worldH-pan.clientHeight/2
+}
+function walkTown(d,instant=false){
+ close();haltWalk();trip=null;route=0;
+ const {point,op,id}=d;
+ const chair=d.chair,seat=gardenSeats[chair],after=id?()=>go(id):op?()=>handle(op):null;
+ const meal=chair==='left';
+ if(chair==='piano')pianoEvent('prepare');
+ const end=closestPoint(point);
+ if(instant||noMotion()){
+  standUp();drawWalker(end);centerGuide(end);
+  if(seat)gardenPose(chair);
+  else if(meal){frameCafe(true);sitDown('left',true)}
+  else after?.();
+  return
+ }
+ moveTo(end,{guide:true,follow:true,after,chair,via:seat?.via||[],counter:meal?'breakfast':false})
+}
+function townDestinations(){
+ const stop=(x,y)=>worldPoint(x,y);
+ const places=PARK.slice(1).map((p,i)=>({id:i+1,label:p.label,find:p.name+' '+p.theme+(i===5?' negative control 负对照 负控':i===3?' IV':i===8?' principal strata':''),point:lanes.stops[i+1]}));
+ const games=huts.map((h,i)=>({op:'hut.'+i,label:h[6],point:stop(h[4],h[5]+24),game:i}));
+ const life=[
+  {label:t('My cottage','我的小屋'),op:'home',point:frontStep,find:'家 布置 家具 home'},
+  {label:t('Detective agency','因果侦探事务所'),op:'detective',point:stop(321,1161),find:'侦探社 图书馆'},
+  {label:t('Orchard rewind','果园倒带'),op:'train',point:lanes.stops[2],find:'时光列车 train'},
+  {label:t('Bread & coffee','面包和咖啡'),chair:'left',point:cafeSpots.left,find:'面包房 咖啡厅 咖啡店 cafe bakery'},
+  ...['piano','readingBench','appleBench','swing','gazebo','bench','roseBench'].map((chair,j)=>({chair,point:gardenSeats[chair].point,label:t(['Garden piano','Cherry bench','Apple tree','Swing','Gazebo','Bluebird bench','Rose bench'],['花园钢琴','樱花树下读书','苹果树长椅','花树秋千','藤花凉亭','蓝鸟长椅','花丛长椅'])[j],find:gardenSeats[chair].label})),
+  {label:t('Final review','期末复习'),op:'review',point:{x:1064,y:305}},
+  {label:t('Counterfactual Island','反事实岛'),point:lanes.stops[9],op:fare===15?'island':'train',find:'车票 反事实岛',locked:fare!==15}
+ ];
+ return [life,places,games]
+}
+async function openTown(page){
+ const names={minimap:t('Park map','小地图'),weather:t('Light & weather','时间与天气'),home:t('My lakeside cottage','我的湖畔小屋')};
+ showCard(page,[names[page],'<div id="town-pane">'+t('Opening…','正在打开…')+'</div>']);
+ const root=$('#town-pane');
+ try{
+  const api=window.parkTown||await import('../park/town.js?v=1');
+  if(!root.isConnected||!modal.open)return;
+  readPocket();
+  const rewards=()=>({coins:gold(),wins:huts.reduce((a,h,i)=>a+hutProgress(i).filter(Boolean).length,0),stamps:stampsOnTrain(),cases:((pocket.cases||0)&63).toString(2).split('1').length-1,fruit:!!hasFruit(),read:!!pocket.read,coffee:!!pocket.coffee,island:!!pocket.isle,buddy:friends(),star:!!pocket.star,pet:pocket.pet});
+  unloadHut=api.mount({root,page,t,ic,ctrl,petPic,palNames,hikerBody,hutIcon,worldW,worldH,marginX,marginY,traveller,walkTown,townDestinations,skyPref,skyNames,weatherNames,skyState,setSky,rewards,close,quiet:noMotion()})
+ }catch(err){
+  if(root.isConnected)root.innerHTML=ctrl(page,t('Could not open. Retry','没能打开，点此重试'),'primary');
+  console.error(err)
+ }
+}
+
 function makeMap(){
  const stops=walks[route]?.[2]||[];
  const routeLine=stops.slice(1).map((end,i)=>{
@@ -2049,7 +2296,7 @@ function makeMap(){
  <span class="badge"><b>${n}</b><span>${p.label}</span>${progress(n)===3?'<i class="stamp">★</i>':''}</span></button>`
  }).join('');
  return `<div id="viewport" class="viewport${fullMap?' fit':''}" aria-label="${title}"><div id="pan"><div id="world"><div id="terrain" data-labels="${mapMode}" class="terrain alive${noMotion()?' still':''}">
- ${skyBalloons()}${railway()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}${littleHouses()}
+ ${skyBalloons()}${railway()}${windmill()}${cafeGarden()}${summerGarden()}${lakeside()}${littleHouses()}${mapCottage()}<div id="park-air" aria-hidden="true"></div>
  <div role="group" aria-label="${t('Garden Library','花园图书馆')}">${readingGarden()}</div>
  <svg class="trails" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -2064,7 +2311,7 @@ function makeMap(){
  <button class="bookstall" data-do="read" aria-label="${t('Book stall · Field notes','小书摊 · 知识卡')}"></button>
  ${ctrl('time','','railhit',t('Time train','时光列车'))}${visitor()}</div></div></div>
  <section class="directory"><h2>${t('Where to first?','想先去哪儿？')} <small>${coin} ${t('10 per win','每题 10 金币')}</small></h2><div>${PARK.slice(1).map((p,j)=>j+1).map(n=>`<button data-go="${n}" style="${deck(PARK[n].c)}"><b>${n}</b>${PARK[n].label}${progress(n)===3?' ★':''}</button>`).join('')}</div><div class="randomrow"><i class="guide-small"></i>${lucky()}${ctrl('time',ic('steam')+t('Time train','时光列车'),'paperbtn')}</div></section></div>
- ${zoomControls()}<div class="mobilebar">${revLink('',revTitle,'revlink')}${ctrl('tour',t('Trails','选路线'))}</div>`
+ <div id="sky-fall" aria-hidden="true"><i></i></div>${townTools()}${zoomControls()}<div class="mobilebar">${revLink('',revTitle,'revlink')}${ctrl('tour',t('Trails','选路线'))}</div>`
 }
 const gr=(a)=>'<span class="guide-small" aria-hidden="true"></span><p>'+a+'</p>';
 const hoptext=t(['','What if?','Draw lots','Compare groups','Follow an invitation','Trace a pathway','Try a negative control','Find missing scores','Explain a result','Compare compliers','Visit Research Library'],['','比较潜在结果','试试随机分配','比较观察组','追踪随机邀请','追踪作用路径','做阴性对照','找回缺失成绩','追问个案原因','比较依从类型','图书馆研究前沿']);
@@ -2878,7 +3125,7 @@ function submitAnswer(raw){
  if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(val)){feedback.className='tip';feedback.textContent=q.opts.length?t('Choose one option first.','先选一个答案。'):t('Enter a number, including a minus sign if needed.','请填一个数字，负数请加负号。');return}
  if(Number(val)!==q.ans){hint(true);if(!q.opts)$('#number')?.select();return}
  restore();const gained=!won.has(qid),old=level();
- remember(qid);refresh();
+ saveChallenge(qid);refresh();
  $('.quizbtn').innerHTML=coin+' '+(progress(loc)===3?t('Practise','再练一遍'):t('Play quiz','开始闯关'))+' · '+progress(loc)+'/3';
  const rest=[1,2].map(d=>(loc-1)*3+(qid+d)%3).find(j=>!won.has(j));
  const next=rest??(loc-1)*3+(qid+1)%3;
@@ -2895,7 +3142,7 @@ function showCard(k,result,reset=true){
  haltWalk();trip=null;
  if(k!=='time')stopClock();if(!result)return;
  let prior=modal.scrollTop,same=k===dstate;modal.className=k;
- modal.innerHTML=`<div class="dtop"><h2 id="dtitle">${ic(({hutlist:'pad',time:'steam',read:'book',tour:'sign',counts:'spark',menu:'compass',quiz:'spark',passport:'ticket',result:'burst'})[k]||'book')}${result[0]}</h2>${ctrl('close',ic('close'),'xbtn',t('Close','合上'))}</div><div class="dcontent">${result[1]}</div>`;
+ modal.innerHTML=`<div class="dtop"><h2 id="dtitle">${ic(({minimap:'map',weather:'sun',home:'nest',hutlist:'pad',time:'steam',read:'book',tour:'sign',counts:'spark',menu:'compass',quiz:'spark',passport:'ticket',result:'burst'})[k]||'book')}${result[0]}</h2>${ctrl('close',ic('close'),'xbtn',t('Close','合上'))}</div><div class="dcontent">${result[1]}</div>`;
  dstate=k;if(!modal.open)modal.showModal();modal.scrollTop=k==='read'?0:same&&!reset?prior:0;
  if(k==='read'){const tab=modal.querySelector('.chapters .on');if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.offsetLeft-10}
  if(k==='read'&&(group===2||group===6))activateCard(group+'.'+(noteN+1));
@@ -2996,7 +3243,7 @@ function railway(){
      <circle cx="7" cy="-16" r="7.6" fill="#d7391b"/><circle cx="6" cy="-16" r="4.1" fill="#ffd765" stroke="#7e2919"/><circle cx="5" cy="-17" r="2.3" fill="#fff" stroke="none"/>
      <path d="M2-9H58" stroke="#ffb737" stroke-width="1.6"/>
     </g>
-    ${drivers}<path class="coupling" d="M13-3H48" stroke="#fff1b5" stroke-width="2.2"/>`;
+    <g class="lantern-ray" fill="#ffdf74"><path d="M4-16 -52-32V0Z" opacity=".32"/><circle cx="4" cy="-16" r="9" opacity=".48"/></g>${drivers}<path class="coupling" d="M13-3H48" stroke="#fff1b5" stroke-width="2.2"/>`;
  const timetable=[[-25.9496,"translate(1937px,840.67px) rotate(-6.81deg)"],[-25.4907,"translate(1975.51px,834.57px) rotate(-10.39deg)"],[-25.1025,"translate(2007.88px,828.12px) rotate(-11.86deg)"],[-24.7143,"translate(2039.93px,820.31px) rotate(-15.12deg)"]];
  const track='M4100,850L4068.8,842.49L4037.6,834.86L4006.4,827.29L3975.2,819.94L3944,813L3913.6,806.77L3883.2,800.97L3852.8,795.39L3822.4,789.8L3792,784L3758,776.4L3724,768.59L3690,763L3660,760.27L3630,758.7L3600,758.54L3570,760L3542.5,764.02L3515,770.31L3487.5,776.69L3460,781L3431.67,782.55L3403.33,781.69L3375,778L3346.25,770.99L3317.5,761.8L3288.75,752.21L3260,744L3227.5,736.39L3195,729.46L3162.5,723.54L3130,719L3106.67,717.49L3083.33,718.2L3060,721L3031.25,726.3L3002.5,732.81L2973.75,740.42L2945,749L2913.33,761.04L2881.67,774.89L2850,787L2825,794.02L2800,799.3L2775,803L2746,806.22L2717,808.94L2688,811.06L2659,812.45L2630,813L2596,812.58L2562,811.24L2528,809.21L2494,806.72L2460,804L2428.75,800.93L2397.5,797.12L2366.25,792.99L2335,789L2306.25,784.59L2277.5,779.56L2248.75,775.75L2220,775L2192.5,778.36L2165,784.7L2137.5,792.44L2110,800L2079.33,808.72L2048.67,818.05L2018,826L1991,831.67L1964,836.72L1937,840.67L1910,843L1880,842.61L1850,839.66L1820,836L1790,831.2L1760,826L1747,824.94L1734,824L1709.33,821.06L1684.67,817.87L1660,814L1628.57,808.34L1597.14,802.51L1565.71,796.54L1534.29,790.47L1502.86,784.34L1471.43,778.17L1440,772L1408.75,765.72L1377.5,759.19L1346.25,752.54L1315,745.9L1283.75,739.4L1252.5,733.16L1221.25,727.32L1190,722L1160,717.41L1130,713.3L1100,709.75L1070,706.8L1040,704.53L1010,703L982.67,704.02L955.33,707.73L928,712L894,714L860,709.91L830,701.81L800,691.61L769,681L738,670.97L710,661.93L682,653.19L654,645.04L621.75,636.73L589.5,630L557.25,625.11L525,621.75L495,619.65L465,618.18L435,617L404,616L373,615.23L342,614.51L316.25,613.8L290.5,612.89L264.75,611.66L239,610L208,607.53L177,605.08L146,602.35L115,599L86.25,594.88L57.5,590L28.75,585.12L0,581L-30.33,577.53L-60.67,574.4L-91,571.49L-121.33,568.7L-151.67,565.91L-182,563';
  // Each car moves the same distance along the line, delayed by its coupling length.
@@ -3552,7 +3799,7 @@ function visitor(){
    </g>
    <g class="carried" transform="translate(15 18) rotate(-12) scale(.48)">${roll()}</g>
   </g>
- </g>${bow}</svg><span id="little-pal">${following()}</span></div><i id="landing" aria-hidden="true" hidden></i>`
+ </g>${bow}</svg><i class="umbrella"></i><span id="little-pal">${following()}</span></div><i id="landing" aria-hidden="true" hidden></i>`
 }
 
 // Visible forks are shared by adjoining paths, so a new tap can reroute a walk.
@@ -3571,6 +3818,12 @@ const walking=(()=>{
   start+=n
  }
 
+ // Keep the cottage wall solid and the front steps accessible.
+ for(let y=1932;y<2040;y+=6)mask.fill(0,((y-top)/size)*width+395,((y-top)/size)*width+421);
+ for(const [dx,dy] of homeStones){
+  const step=Math.floor((1888+dy-top)/size)*width+Math.floor((2352+dx)/size);
+  for(let j=-2;j<=2;j++)mask.fill(1,step+j*width-2,step+j*width+3)
+ }
  // The garden paths, bench approaches and piano steps are part of the same walk mask.
  const key=p=>Math.floor((p.y+marginY-top)/size)*width+Math.floor((p.x+marginX)/size);
  const centre=k=>({x:(k%width+.5)*size-marginX,y:(Math.floor(k/width)+.5)*size+top-marginY});
@@ -3778,6 +4031,7 @@ function drawWalker(pos,sign=0){
  sprite.style.transform=`translate(${(pos.x/16.72).toFixed(3)}cqw,${(pos.y/9.41).toFixed(3)}cqh) translate(-50%,-94%) scaleX(${facing})`;
 }
 function haltWalk(){
+ const fast=$('#skip-stroll');if(fast){fast.hidden=true;fast.onclick=null}
  clearTimeout(depart);cancelAnimationFrame(walkFrame);walkFrame=0;
  heldKeys.clear();
  $('#walker')?.classList.remove('walking');
@@ -3797,7 +4051,7 @@ function keepInView(land,port,p){
 }
 function routeTo(point){return pathBetween(traveller,closestPoint(point))}
 const runFactor=1.30;
-function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=false,snack=false,via=[]}={}){
+function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=false,snack=false,via=[],guide=false,after=null}={}){
  haltWalk();standUp();
  const sprite=$('#walker'),target=$('#landing'),land=$('#terrain');
  if(!sprite||!point){if(enter)go(enter);return}
@@ -3813,7 +4067,7 @@ function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=fal
    [point,'']
  ]){
   const leg=pathBetween(points.at(-1),closestPoint(goal));
-  if(leg.length<2)return;
+  if(leg.length<2){if(guide)$('#msg').textContent=t('Route unavailable. Choose instant arrival on the map.','暂时走不到，可在小地图选择直接到达。');return}
   points.push(...leg.slice(1));
   if(chair==='piano'&&goal===via[0])terraceFrom=points.length-1;
   if(kind)stops.push({at:points.length-1,kind})
@@ -3823,10 +4077,16 @@ function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=fal
   drawWalker(end,end.x-traveller.x);haltWalk();trip=null;
   if(gardenSeats[chair])gardenPose(chair,snack);
   else if(chair){frameCafe(follow);sitDown(chair,meal||snack)}
-  if(enter)go(enter)
+  if(guide)centerGuide(end);
+  if(enter)go(enter);
+  if(after)after()
  }
  if(noMotion()||(!counter&&distance(traveller,end)<.2)){arrive();return}
- const pace=enter?258:introWalk?102:chair==='piano'?145:165;
+ if(guide){
+  const fast=$('#skip-stroll');fast.hidden=false;fast.onclick=arrive;
+  centerGuide(traveller)
+ }
+ const pace=guide?330:enter?258:introWalk?102:chair==='piano'?145:165;
  let last,index=1,travelled=0,waiting=0,at=0;
  if(snack)land.classList.add('carrying');
  if(meal)$('#msg').textContent=t('First stop, the bakery.','先去面包房买面包。');
@@ -3873,7 +4133,8 @@ function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=fal
     drawWalker({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k},b.x-a.x)
    }
   }
-  if(enter||follow||(meal&&at))keepInView(land,port,traveller);
+  if(guide)centerGuide(traveller);
+  else if(enter||follow||(meal&&at))keepInView(land,port,traveller);
   if(index>=points.length){arrive();return}
   schedule()
  }
@@ -4113,6 +4374,7 @@ function openingView(){
   case 'east':return {x:3331,y:805,zoom:small?1.55:1.28,rail:true,walker:{x:2167,y:235}};
   case 'boathouse':return {x:1998,y:1690,zoom:small?2.4:1.65,walker:{x:1000,y:1206}};
   case 'hillside':return {x:3250,y:913,zoom:small?1.95:1.4,walker:{x:1900,y:414}};
+  case 'home':return {x:2448,y:2012,zoom:small?3:1.98,walker:{x:1315,y:1430}};
   case 'apple':return {x:1004,y:1718,zoom:small?2.75:1.69,walker:{x:124,y:1303}};
   case 'bench':return {x:3630,y:1645,zoom:small?4.0:1.8,walker:{x:2385,y:1145}};
   case 'breakfast':case 'bakery':return {x:2950,y:1930,zoom:small?2.85:1.95,walker:{x:1569,y:1388}};
@@ -4142,6 +4404,7 @@ function setZoom(next,anchor){
  frame.classList.toggle('scaled',mapScale!==1);
  frame.classList.toggle('hires',small&&mapScale>1.05);
  port.style.height=Math.round(Math.min(frame.clientHeight,frameH*Math.max(1,mapScale)))+'px';
+ $('#sky-fall').style.height=port.style.height;
  const width=Math.ceil(baseW*mapScale*worldW/terrainW),height=Math.ceil(baseH*mapScale*worldH/terrainH);
  world.style.width=width+'px';world.style.height=height+'px';
  world.style.marginTop=Math.max(0,(port.clientHeight-height)/2)+'px';
@@ -4335,6 +4598,7 @@ function orchardLight(){
 }
 
 function mountScene(){
+ drawTownSky();
  enableZoom();
  orchardLight();
  if(focusView){
@@ -4518,15 +4782,15 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame,storyGame,trainGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=8','../park/orchard-watch.js?v=2','../park/adventure.js?v=2','../park/time-train.html?v=1'].map(url=>fetch(url)));
-  if(!storyGame.ok||!trainGame.ok||!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame,storyGame,trainGame,townGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=8','../park/orchard-watch.js?v=2','../park/adventure.js?v=2','../park/time-train.html?v=1','../park/town.js?v=1'].map(url=>fetch(url)));
+  if(!townGame.ok||!storyGame.ok||!trainGame.ok||!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
    return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
   };
   const [bank,land,portal,ridge,music]=await Promise.all([questions.text(),asURL(map),asURL(tunnel),asURL(hill),asURL(pianoSound)]);
   const embed=async(res,key,api)=>'\n;window.'+key+'=(()=>{\n'+(await res.text()).replace(/^export function /gm,'function ')+'\nreturn {'+api+'}})();\n';
-  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount')+await embed(storyGame,'parkStory','mount')+'\n;window.parkRewind='+JSON.stringify(await trainGame.text()).replace(/</g,'\\u003c')+';\n';
+  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount')+await embed(storyGame,'parkStory','mount')+await embed(townGame,'parkTown','mount')+'\n;window.parkRewind='+JSON.stringify(await trainGame.text()).replace(/</g,'\\u003c')+';\n';
   mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
  }catch{showCard('save',[t('Offline copy','离线版'),t('Connect and try again to save the park, games and exercises.','请联网后重新保存地图、游戏和题库。')]);return}
  }
@@ -4550,6 +4814,8 @@ function handle(raw,ev){
  const [op,v]=raw.split('.'),n=Number(v);
  if(trip&&op!=='back'&&op!=='full'){cancelAnimationFrame(trip);trip=null;go(0,true)}
  switch(op){
+ case 'home':case 'minimap':case 'weather':openTown(op);break;
+ case 'doorstep':walkTown({point:frontStep,op:'home'});break;
  case 'train':rewind();break;
  case 'detective':case 'island':case 'adventure':openStory(op);break;
  case 'hut':enterHut(n);break;
@@ -4659,10 +4925,11 @@ document.addEventListener('keydown',ev=>{
  if(rv){if(ev.key==='Escape'){const [u,x]=activeRV();if(x)openRev('review/'+u.id);else if(rv!=='review')openRev('review');else go(0)}return}
  if(!loc&&walkKey(ev))return;
  if(ev.key==='Escape'&&(loc||trip)){go(0);return}
+ if(!loc&&!trip&&ev.key.toLowerCase()==='m'){openTown('minimap');return}
  if(!loc&&!trip&&ev.key.toLowerCase()==='r'){route=0;travel(10);return}
  if(!loc&&!trip&&/^[1-9]$/.test(ev.key)){route=0;travel(+ev.key)}
 });
-modal.addEventListener('cancel',()=>{stopClock();dstate=null});
+modal.addEventListener('cancel',()=>{quitHut();stopClock();dstate=null});
 document.addEventListener('fullscreenchange',refresh);
 window.addEventListener('hashchange',()=>initial(location.hash.slice(1)||'home'));
 window.addEventListener('resize',()=>{if(!loc&&!trip&&!rv)sizeMap()});
@@ -4674,7 +4941,8 @@ document.addEventListener('visibilitychange',()=>document.body.classList.toggle(
  if(!loc&&!rv){
   const key=entry.get('game'),hut=['flight','mines','gold','fish','drive','plane','pets','fruit'].indexOf(key==='pairs'?'flight':key);
   if(key==='games')hutList();
-  else if(['train','detective','island','adventure'].includes(key))handle(key);
+  else if(key==='map')openTown('minimap');
+  else if(['home','weather','train','detective','island','adventure'].includes(key))handle(key);
   else if(hut>=0||key==='golf')enterHut(hut<0?6:hut);
   else if(entry.get('view')==='fruit'&&entry.get('play')==='1')enterHut(7);
  }
