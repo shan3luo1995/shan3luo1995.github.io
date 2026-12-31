@@ -1023,9 +1023,9 @@ dialog.cottage::backdrop{background:#09241580;backdrop-filter:none}
 #terrain .cart-hit::after,.bookstall::after{left:50%;transform:translateX(-50%);white-space:nowrap;z-index:1}
 #terrain .cart-hit:focus-visible::after{opacity:1}
 @media(hover:hover) and (pointer:fine){#terrain .cart-hit:hover::after{opacity:1}}
-#terrain .skyline{position:absolute;overflow:hidden;pointer-events:none;left:0;top:-68%;width:100%;height:90%;clip-path:polygon(0 0,100% 0,100% 95%,58% 95%,52% 98%,48% 99%,43% 96%,36% 94%,0 92%)}
+#terrain .skyline{position:absolute;overflow:hidden;pointer-events:none;left:0;top:-68%;width:100%;height:90%;clip-path:polygon(0 0,100% 0,100% 95%,58% 95%,56% 91.6%,40% 91.6%,36% 94%,0 92%)}
 #terrain .balloon{position:absolute;display:block;bottom:0;width:3.35%;height:auto;left:41.9%;animation:sky-rise 21s linear -9.1s infinite;will-change:transform}
-#terrain .balloon.azure{width:2.4%;left:49.5%;animation-duration:26s;animation-delay:-6.7s}
+#terrain .balloon.azure{width:2.4%;left:49.5%;animation-duration:26s;animation-delay:-9.25s}
 @keyframes sky-rise{
  0%{transform:translate(0,100%)}
  24%{transform:translate(36%,calc(76% - var(--climb) * .24))}
@@ -1111,28 +1111,28 @@ dialog.cottage::backdrop{background:#09241580;backdrop-filter:none}
  41.95%{transform:translate(2306.25px,784.59px) rotate(9.92deg)}
  42.62%{transform:translate(2277.5px,779.56px) rotate(9.35deg)}
  43.28%{transform:translate(2248.75px,775.75px) rotate(5.14deg)}
- 43.94%{transform:translate(2220px,775px) rotate(-2.8deg)}
- 44.58%{transform:translate(2192.5px,778.36px) rotate(-10.53deg)}
- 45.23%{transform:translate(2165px,784.7px) rotate(-14.87deg)}
- 45.88%{transform:translate(2137.5px,792.44px) rotate(-16.05deg)}
- 46.54%{transform:translate(2110px,800px) rotate(-14.17deg)}
- 47.27%{transform:translate(2079.33px,808.72px) rotate(-16.97deg)}
- 48%{transform:translate(2048.67px,818.05px) rotate(-16.31deg)}
- 48.73%{transform:translate(2018px,826px) rotate(-12.13deg)}
- 49.36%{transform:translate(1991px,831.67px) rotate(-11.4deg)}
- 50%{transform:translate(1964px,836.72px) rotate(-9.63deg)}
- 50.62%{transform:translate(1937px,840.67px) rotate(-6.81deg)}
- 51.24%{transform:translate(1910px,843px) rotate(-2.89deg)}
- 51.93%{transform:translate(1880px,842.61px) rotate(3.77deg)}
- 52.62%{transform:translate(1850px,839.66px) rotate(6.87deg)}
- 53.32%{transform:translate(1820px,836px) rotate(6.47deg)}
- 54.01%{transform:translate(1790px,831.2px) rotate(10.58deg)}
- 54.71%{transform:translate(1760px,826px) rotate(7.94deg)}
- 55.01%{transform:translate(1747px,824.94px) rotate(2.89deg)}
- 55.31%{transform:translate(1734px,824px) rotate(6.84deg)}
- 55.88%{transform:translate(1709.33px,814.3px) rotate(9deg)}
- 56.45%{transform:translate(1684.67px,794px) rotate(18deg)}
- 57.03%{transform:translate(1660px,771px) rotate(11deg)}
+ 43.94%{transform:translate(2220px,775px) rotate(.8deg)}
+ 44.58%{transform:translate(2192.5px,775px) rotate(0deg)}
+ 45.23%{transform:translate(2165px,775px) rotate(0deg)}
+ 45.88%{transform:translate(2137.5px,775px) rotate(0deg)}
+ 46.54%{transform:translate(2110px,775px) rotate(0deg)}
+ 47.27%{transform:translate(2079.33px,775px) rotate(0deg)}
+ 48%{transform:translate(2048.67px,775px) rotate(0deg)}
+ 48.73%{transform:translate(2018px,775px) rotate(0deg)}
+ 49.36%{transform:translate(1991px,775px) rotate(0deg)}
+ 50%{transform:translate(1964px,775px) rotate(0deg)}
+ 50.62%{transform:translate(1937px,775px) rotate(0deg)}
+ 51.24%{transform:translate(1910px,775px) rotate(0deg)}
+ 51.93%{transform:translate(1880px,775px) rotate(0deg)}
+ 52.62%{transform:translate(1850px,775px) rotate(0deg)}
+ 53.32%{transform:translate(1820px,772.8px) rotate(5.06deg)}
+ 54.01%{transform:translate(1790px,769.69px) rotate(5.24deg)}
+ 54.71%{transform:translate(1760px,766.93px) rotate(5.24deg)}
+ 55.01%{transform:translate(1747px,765.74px) rotate(5.24deg)}
+ 55.31%{transform:translate(1734px,764.55px) rotate(5.24deg)}
+ 55.88%{transform:translate(1709.33px,762.29px) rotate(5.24deg)}
+ 56.45%{transform:translate(1684.67px,760.03px) rotate(5.24deg)}
+ 57.03%{transform:translate(1660px,757.76px) rotate(5.24deg)}
  57.76%{transform:translate(1628.57px,754.88px) rotate(5.24deg)}
  58.49%{transform:translate(1597.14px,752px) rotate(5.24deg)}
  59.23%{transform:translate(1565.71px,749.12px) rotate(5.24deg)}
@@ -3215,8 +3215,8 @@ function railway(){
      <path d="M2-9H58" stroke="#ffb737" stroke-width="1.6"/>
     </g>
     <g class="lantern-ray" fill="#ffdf74"><path d="M4-16 -52-32V0Z" opacity=".32"/><circle cx="4" cy="-16" r="9" opacity=".48"/></g>${drivers}<path class="coupling" d="M13-3H48" stroke="#fff1b5" stroke-width="2.2"/>`;
- const timetable=[[-25.9496,"translate(1937px,840.67px) rotate(-6.81deg)"],[-25.4907,"translate(1975.51px,834.57px) rotate(-10.39deg)"],[-25.1025,"translate(2007.88px,828.12px) rotate(-11.86deg)"],[-24.7143,"translate(2039.93px,820.31px) rotate(-15.12deg)"]];
- const track='M4100,850L4068.8,842.49L4037.6,834.86L4006.4,827.29L3975.2,819.94L3944,813L3913.6,806.77L3883.2,800.97L3852.8,795.39L3822.4,789.8L3792,784L3758,776.4L3724,768.59L3690,763L3660,760.27L3630,758.7L3600,758.54L3570,760L3542.5,764.02L3515,770.31L3487.5,776.69L3460,781L3431.67,782.55L3403.33,781.69L3375,778L3346.25,770.99L3317.5,761.8L3288.75,752.21L3260,744L3227.5,736.39L3195,729.46L3162.5,723.54L3130,719L3106.67,717.49L3083.33,718.2L3060,721L3031.25,726.3L3002.5,732.81L2973.75,740.42L2945,749L2913.33,761.04L2881.67,774.89L2850,787L2825,794.02L2800,799.3L2775,803L2746,806.22L2717,808.94L2688,811.06L2659,812.45L2630,813L2596,812.58L2562,811.24L2528,809.21L2494,806.72L2460,804L2428.75,800.93L2397.5,797.12L2366.25,792.99L2335,789L2306.25,784.59L2277.5,779.56L2248.75,775.75L2220,775L2192.5,778.36L2165,784.7L2137.5,792.44L2110,800L2079.33,808.72L2048.67,818.05L2018,826L1991,831.67L1964,836.72L1937,840.67L1910,843L1880,842.61L1850,839.66L1820,836L1790,831.2L1760,826L1747,824.94L1734,824L1709.33,814.3L1684.67,794L1660,771L1628.57,754.88L1597.14,752L1565.71,749.12L1534.29,746.24L1502.86,743.36L1471.43,740.48L1440,737.59L1408.75,734.73L1377.5,731.86L1346.25,729L1315,726.14L1283.75,723.27L1252.5,717.4L1221.25,710.32L1190,717L1160,717.41L1130,713.3L1100,709.75L1070,706.8L1040,704.53L1010,703L982.67,704.02L955.33,707.73L928,712L894,714L860,709.91L830,701.81L800,691.61L769,681L738,670.97L710,661.93L682,653.19L654,645.04L621.75,636.73L589.5,630L557.25,625.11L525,621.75L495,619.65L465,618.18L435,617L404,616L373,615.23L342,614.51L316.25,613.8L290.5,612.89L264.75,611.66L239,610L208,607.53L177,605.08L146,602.35L115,599L86.25,594.88L57.5,590L28.75,585.12L0,581L-30.33,577.53L-60.67,574.4L-91,571.49L-121.33,568.7L-151.67,565.91L-182,563';
+ const timetable=[[-25.9496,"translate(1937px,775px) rotate(0deg)"],[-25.4907,"translate(1975.51px,775px) rotate(0deg)"],[-25.1025,"translate(2007.88px,775px) rotate(0deg)"],[-24.7143,"translate(2039.93px,775px) rotate(0deg)"]];
+ const track='M4100,850L4068.8,842.49L4037.6,834.86L4006.4,827.29L3975.2,819.94L3944,813L3913.6,806.77L3883.2,800.97L3852.8,795.39L3822.4,789.8L3792,784L3758,776.4L3724,768.59L3690,763L3660,760.27L3630,758.7L3600,758.54L3570,760L3542.5,764.02L3515,770.31L3487.5,776.69L3460,781L3431.67,782.55L3403.33,781.69L3375,778L3346.25,770.99L3317.5,761.8L3288.75,752.21L3260,744L3227.5,736.39L3195,729.46L3162.5,723.54L3130,719L3106.67,717.49L3083.33,718.2L3060,721L3031.25,726.3L3002.5,732.81L2973.75,740.42L2945,749L2913.33,761.04L2881.67,774.89L2850,787L2825,794.02L2800,799.3L2775,803L2746,806.22L2717,808.94L2688,811.06L2659,812.45L2630,813L2596,812.58L2562,811.24L2528,809.21L2494,806.72L2460,804L2428.75,800.93L2397.5,797.12L2366.25,792.99L2335,789L2306.25,784.59L2277.5,779.56L2248.75,775.75L2220,775L2192.5,775L2165,775L2137.5,775L2110,775L2079.33,775L2048.67,775L2018,775L1991,775L1964,775L1937,775L1910,775L1880,775L1850,775L1820,772.8L1790,769.69L1760,766.93L1747,765.74L1734,764.55L1709.33,762.29L1684.67,760.03L1660,757.76L1628.57,754.88L1597.14,752L1565.71,749.12L1534.29,746.24L1502.86,743.36L1471.43,740.48L1440,737.59L1408.75,734.73L1377.5,731.86L1346.25,729L1315,726.14L1283.75,723.27L1252.5,717.4L1221.25,710.32L1190,717L1160,717.41L1130,713.3L1100,709.75L1070,706.8L1040,704.53L1010,703L982.67,704.02L955.33,707.73L928,712L894,714L860,709.91L830,701.81L800,691.61L769,681L738,670.97L710,661.93L682,653.19L654,645.04L621.75,636.73L589.5,630L557.25,625.11L525,621.75L495,619.65L465,618.18L435,617L404,616L373,615.23L342,614.51L316.25,613.8L290.5,612.89L264.75,611.66L239,610L208,607.53L177,605.08L146,602.35L115,599L86.25,594.88L57.5,590L28.75,585.12L0,581L-30.33,577.53L-60.67,574.4L-91,571.49L-121.33,568.7L-151.67,565.91L-182,563';
  // Each car moves the same distance along the line, delayed by its coupling length.
  const service=timetable.map(([delay,initial],i)=>{
   const art=i===0?engine:coach;
@@ -3230,9 +3230,29 @@ function railway(){
  const mouth=packedMap?document.documentElement.dataset.mouth:scenery.tunnel;
  const hill=packedMap?document.documentElement.dataset.hill:scenery.ridge;
  const arch=packedMap?document.documentElement.dataset.arch:'../park/rail-arch.webp';
+ // The ridge, viaduct and undergrowth share one sheet. Only the lower masonry
+ // varies with the slope, so all five arch crowns keep a single level deck.
+ const tile=(source,x,y,w,h)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${source}" preserveAspectRatio="none" overflow="hidden"><use xlink:href="#pass-art"/></svg>`;
+ const bank=(x,y,w,h,flip=false)=>`<g transform="translate(${flip?x+w:x} ${y}) scale(${flip?-1:1} 1)">${tile('0 1200 1774 200',0,0,w,h)}</g>`;
+ const feet=[858,865,873,874,863,851];
+ const bridgeX=1860,unit=276/1774;
+ const masonry=feet.map((ground,i)=>{
+  const mid=[86,402,725,1048,1370,1689][i],cx=bridgeX+mid*unit;
+  const sx=Math.max(0,mid-105),ex=Math.min(mid+105,1774);
+  return `<ellipse cx="${cx}" cy="${ground-3}" rx="22" ry="6" fill="url(#pier-shade)"/>`+
+   tile(sx+' 1018 '+(ex-sx)+' 166',bridgeX+sx*unit,813,(ex-sx)*unit,ground-812)
+ }).join('');
  return `<svg class="railway" viewBox="0 0 3944 515" preserveAspectRatio="none" aria-hidden="true" xmlns:xlink="http://www.w3.org/1999/xlink">
  <defs>
  <linearGradient id="boiler" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffae48"/><stop offset=".33" stop-color="#fd451c"/><stop offset=".53" stop-color="#cc2418"/><stop offset="1" stop-color="#6f1b20"/></linearGradient>
+ <image id="pass-art" href="${hill}" width="1774" height="1400" preserveAspectRatio="none"/>
+ <clipPath id="castle-rise">
+  <path d="M2084 695H2318V800L2298 812L2270 805L2250 793L2241 786L2227 783L2218 807L2200 798L2188 812L2166 808L2154 830L2138 839L2118 844L2084 858Z"/>
+ </clipPath>
+ <clipPath id="pine-slope">
+  <path d="M1500 550H1920V885H1771V834Q1786 832 1790 816L1786 812L1782 812L1784 807L1779 804L1777 798L1770 800L1766 793L1761 792L1756 787L1753 789L1749 787L1741 793L1742 798L1736 796L1731 799L1728 804L1723 809L1726 814Q1718 819 1726 825L1732 829L1740 834V885H1500Z"/>
+ </clipPath>
+ <radialGradient id="pier-shade"><stop stop-color="#163411" stop-opacity=".87"/><stop offset=".60" stop-color="#243d10" stop-opacity=".43"/><stop offset="1" stop-color="#213710" stop-opacity="0"/></radialGradient>
  <path id="hill-route" d="${track}"/>
  <image id="hill-mouth" href="${mouth}" x="-39" y="-113.5" width="144" height="132"/>
  <image id="outer-mouth" href="${arch}" x="-35.2" y="-96.5" width="109" height="109"/>
@@ -3252,7 +3272,7 @@ function railway(){
   <!-- Foreground firs hide the train and its hit area as it passes behind them. -->
   <path d="M-30 460H901V653L910 686L916 678L921 676H928L935 681L937 688V715L906 730V946H828L818 742L818 726L825 720L824 715L826 712L824 709L817 706L813 703L818 700L819 697L817 694L811 690L809 687L812 684L811 680L806 676L805 672L803 666L802 667L800 673L798 676L799 678L795 682L795 685L798 687L799 689L793 692L789 695L788 699L791 701L796 701L794 704L786 708L784 710L782 712L784 717L778 716L776 712L779 712L782 709L781 706L774 703L772 700L775 699L776 696L771 691L771 688L770 685L768 680L766 681L765 684L763 688L764 690L758 695L758 699L763 700L760 702L752 707L751 710L754 713L758 714L755 717L747 720L744 726L748 733L748 742H743V946H-30Z
    M1333 731V703L1337 697L1342 693H1350L1356 696L1361 703L1372 659V460H1571V683L1582 726L1588 719L1594 716H1601L1607 720L1610 726V755L1575 763V940H1370V742Z
-   M1734 828V798L1737 792L1744 788H1751L1757 792L1761 800L1772 764V460H2358V753L2342 786L2354 805V943H1775V839Z
+   M1837 778V755Q1837 741 1850 741Q1863 741 1864 756L1879 702V460H2358V753L2342 786L2354 805V943H1876V785Z
    M2811 463H3980V942H2799V805L2813 783L2802 763Z"/>
  </clipPath>
  <g id="trestle" stroke-linejoin="round">
@@ -3278,7 +3298,6 @@ function railway(){
  </g>
  </defs>
  <g transform="translate(0 -440)">
-  <image href="${hill}" x="1550" y="699" width="252" height="104" preserveAspectRatio="none"/>
   <!-- The old trestle is a footbridge off the observatory trail. -->
   <g transform="translate(1201 900) skewY(-10.25)" stroke-linecap="round" stroke-linejoin="round">
    <path d="M208-4Q224-5 229-11L236-5Q228 2 207 5" fill="#ffdf91" stroke="#ce9049" stroke-width="1.6"/>
@@ -3293,16 +3312,40 @@ function railway(){
    <path d="M0 3H216" stroke="#ffeaaa" stroke-width="1.35"/>
   </g>
   ${use('tuft',1196,908,.95)}${use('tuft',1211,912,.7)}
-  <image href="${hill}" x="1570" y="738" width="133" height="55" preserveAspectRatio="none"/>
-  <image href="${hill}" x="1606" y="738" width="160" height="93" preserveAspectRatio="none"/>
-  ${use('outer-mouth',924,712.25)}${use('outer-mouth',1747,824.94,1,-1)}
-  ${use('hill-mouth',1346.25,729,1,-1)}${use('hill-mouth',1597.14,752)}
+  <!-- The slope continues beneath each abutment. Leave the far castle in front. -->
+  <g clip-path="url(#castle-rise)">
+   ${tile('0 0 1774 511',2092,704,207,99)}
+   ${tile('470 368 848 411',2119,785,175,59)}
+   ${bank(2094,776,179,40,true)}
+   ${bank(2087,808,145,38)}
+  </g>
+  ${masonry}
+  ${tile('0 800 1774 222',bridgeX,770,276,44)}
+  <!-- Keep the original tree in front of the rocks. -->
+  <g clip-path="url(#pine-slope)">
+  <g transform="translate(1666 789) skewY(14)">
+   ${tile('429 369 901 408',0,-78,204,93)}
+  </g>
+  <g transform="translate(1597.14 752) skewY(5.24)">
+   ${tile('0 0 1774 800',-55.3,-169.5,363.2,180.8)}
+  </g>
+  <g transform="translate(1545 778) skewY(11)">
+   <ellipse cx="158" cy="-5" rx="162" ry="17" fill="url(#pier-shade)"/>
+   ${bank(0,-44,336,46,true)}
+  </g>
+  <g transform="translate(1690 815) skewY(12)">
+   ${bank(0,-34,192,36)}
+  </g>
+  ${bank(1518,769,161,36,true)}
+  </g>
+  ${use('outer-mouth',924,712.25)}
+  ${use('hill-mouth',1346.25,729,1,-1)}
   <use xlink:href="#abutment" transform="translate(1349 729) rotate(5.24)"/>
   <use xlink:href="#abutment" transform="translate(1594 752) rotate(5.24) scale(-1 1)"/>
   <g clip-path="url(#railcut)">
    <g stroke-linejoin="round" fill="none">
     <use xlink:href="#trestle" transform="translate(1377.5 731.86) scale(1 0.87)"/><use xlink:href="#trestle" transform="translate(1408.75 734.73) scale(1 1.42)"/><use xlink:href="#trestle" transform="translate(1440 737.59) scale(1 1.87)"/><use xlink:href="#trestle" transform="translate(1471.43 740.48) scale(1 2.1)"/><use xlink:href="#trestle" transform="translate(1502.86 743.36) scale(1 2.06)"/><use xlink:href="#trestle" transform="translate(1534.29 746.24) scale(1 1.91)"/><use xlink:href="#trestle" transform="translate(1565.71 749.12) scale(1 1.52)"/>
-    <use xlink:href="#trestle" transform="translate(17 583.44) scale(1 0.93)"/><use xlink:href="#trestle" transform="translate(53 589.23) scale(1 1)"/><use xlink:href="#trestle" transform="translate(89 595.27) scale(1 0.9)"/><use xlink:href="#trestle" transform="translate(125 600.08) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(161 603.67) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(197 606.66) scale(1 0.86)"/><use xlink:href="#trestle" transform="translate(233 609.52) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(269 611.86) scale(1 0.96)"/><use xlink:href="#trestle" transform="translate(305 613.4) scale(1 0.81)"/><use xlink:href="#trestle" transform="translate(341 614.48) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(377 615.33) scale(1 0.79)"/><use xlink:href="#trestle" transform="translate(413 616.29) scale(1 0.94)"/><use xlink:href="#trestle" transform="translate(449 617.55) scale(1 1)"/><use xlink:href="#trestle" transform="translate(485 619.16) scale(1 0.88)"/><use xlink:href="#trestle" transform="translate(521 621.47) scale(1 0.74)"/><use xlink:href="#trestle" transform="translate(557 625.08) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(593 630.73) scale(1 0.88)"/><use xlink:href="#trestle" transform="translate(629 638.6) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(665 648.24) scale(1 0.95)"/><use xlink:href="#trestle" transform="translate(701 659.12) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(737 670.65) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(773 682.37) scale(1 0.52)"/><use xlink:href="#trestle" transform="translate(809 694.67) scale(1 0.67)"/><use xlink:href="#trestle" transform="translate(845 705.86) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(881 712.44) scale(1 0.58)"/><use xlink:href="#trestle" transform="translate(1781 829.64) scale(1 0.92)"/><use xlink:href="#trestle" transform="translate(1817 835.52) scale(1 1.67)"/><use xlink:href="#trestle" transform="translate(1853 839.96) scale(1 1.58)"/><use xlink:href="#trestle" transform="translate(1889 842.73) scale(1 1.43)"/><use xlink:href="#trestle" transform="translate(1925 841.7) scale(1 1.39)"/><use xlink:href="#trestle" transform="translate(1961 837.16) scale(1 1.51)"/><use xlink:href="#trestle" transform="translate(1997 830.41) scale(1 1.65)"/><use xlink:href="#trestle" transform="translate(2033 822.11) scale(1 1.64)"/><use xlink:href="#trestle" transform="translate(2069 811.86) scale(1 1.49)"/><use xlink:href="#trestle" transform="translate(2105 801.42) scale(1 1.38)"/><use xlink:href="#trestle" transform="translate(2141 791.46) scale(1 1.44)"/><use xlink:href="#trestle" transform="translate(2177 781.93) scale(1 0.93)"/><use xlink:href="#trestle" transform="translate(2213 775.86) scale(1 1)"/><use xlink:href="#trestle" transform="translate(2249 775.78) scale(1 0.9)"/><use xlink:href="#trestle" transform="translate(2285 780.87) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(2321 786.85) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(2861 782.79) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(2897 768.18) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(2933 753.56) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(2969 741.83) scale(1 0.96)"/><use xlink:href="#trestle" transform="translate(3005 732.25) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(3041 724.5) scale(1 0.87)"/><use xlink:href="#trestle" transform="translate(3077 718.96) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(3113 717.9) scale(1 0.74)"/><use xlink:href="#trestle" transform="translate(3149 721.65) scale(1 0.89)"/><use xlink:href="#trestle" transform="translate(3185 727.64) scale(1 1)"/><use xlink:href="#trestle" transform="translate(3221 735) scale(1 0.94)"/><use xlink:href="#trestle" transform="translate(3257 743.3) scale(1 0.78)"/><use xlink:href="#trestle" transform="translate(3293 753.63) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3329 765.48) scale(1 0.82)"/><use xlink:href="#trestle" transform="translate(3365 775.56) scale(1 0.97)"/><use xlink:href="#trestle" transform="translate(3401 781.38) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(3437 782.26) scale(1 0.85)"/><use xlink:href="#trestle" transform="translate(3473 778.96) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(3509 771.7) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(3545 763.65) scale(1 0.91)"/><use xlink:href="#trestle" transform="translate(3581 759.46) scale(1 1)"/><use xlink:href="#trestle" transform="translate(3617 758.63) scale(1 0.92)"/><use xlink:href="#trestle" transform="translate(3653 759.9) scale(1 0.77)"/><use xlink:href="#trestle" transform="translate(3689 762.91) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3725 768.82) scale(1 0.83)"/><use xlink:href="#trestle" transform="translate(3761 777.07) scale(1 0.98)"/><use xlink:href="#trestle" transform="translate(3797 784.95) scale(1 0.98)"/><use xlink:href="#trestle" transform="translate(3833 791.75) scale(1 0.84)"/><use xlink:href="#trestle" transform="translate(3869 798.37) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3905 805.13) scale(1 0.76)"/><use xlink:href="#trestle" transform="translate(3941 812.39) scale(1 0.92)"/>
+    <use xlink:href="#trestle" transform="translate(17 583.44) scale(1 0.93)"/><use xlink:href="#trestle" transform="translate(53 589.23) scale(1 1)"/><use xlink:href="#trestle" transform="translate(89 595.27) scale(1 0.9)"/><use xlink:href="#trestle" transform="translate(125 600.08) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(161 603.67) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(197 606.66) scale(1 0.86)"/><use xlink:href="#trestle" transform="translate(233 609.52) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(269 611.86) scale(1 0.96)"/><use xlink:href="#trestle" transform="translate(305 613.4) scale(1 0.81)"/><use xlink:href="#trestle" transform="translate(341 614.48) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(377 615.33) scale(1 0.79)"/><use xlink:href="#trestle" transform="translate(413 616.29) scale(1 0.94)"/><use xlink:href="#trestle" transform="translate(449 617.55) scale(1 1)"/><use xlink:href="#trestle" transform="translate(485 619.16) scale(1 0.88)"/><use xlink:href="#trestle" transform="translate(521 621.47) scale(1 0.74)"/><use xlink:href="#trestle" transform="translate(557 625.08) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(593 630.73) scale(1 0.88)"/><use xlink:href="#trestle" transform="translate(629 638.6) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(665 648.24) scale(1 0.95)"/><use xlink:href="#trestle" transform="translate(701 659.12) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(737 670.65) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(773 682.37) scale(1 0.52)"/><use xlink:href="#trestle" transform="translate(809 694.67) scale(1 0.67)"/><use xlink:href="#trestle" transform="translate(845 705.86) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(881 712.44) scale(1 0.58)"/><use xlink:href="#trestle" transform="translate(2249 775.78) scale(1 0.9)"/><use xlink:href="#trestle" transform="translate(2285 780.87) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(2321 786.85) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(2861 782.79) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(2897 768.18) scale(1 0.71)"/><use xlink:href="#trestle" transform="translate(2933 753.56) scale(1 0.8)"/><use xlink:href="#trestle" transform="translate(2969 741.83) scale(1 0.96)"/><use xlink:href="#trestle" transform="translate(3005 732.25) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(3041 724.5) scale(1 0.87)"/><use xlink:href="#trestle" transform="translate(3077 718.96) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(3113 717.9) scale(1 0.74)"/><use xlink:href="#trestle" transform="translate(3149 721.65) scale(1 0.89)"/><use xlink:href="#trestle" transform="translate(3185 727.64) scale(1 1)"/><use xlink:href="#trestle" transform="translate(3221 735) scale(1 0.94)"/><use xlink:href="#trestle" transform="translate(3257 743.3) scale(1 0.78)"/><use xlink:href="#trestle" transform="translate(3293 753.63) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3329 765.48) scale(1 0.82)"/><use xlink:href="#trestle" transform="translate(3365 775.56) scale(1 0.97)"/><use xlink:href="#trestle" transform="translate(3401 781.38) scale(1 0.99)"/><use xlink:href="#trestle" transform="translate(3437 782.26) scale(1 0.85)"/><use xlink:href="#trestle" transform="translate(3473 778.96) scale(1 0.73)"/><use xlink:href="#trestle" transform="translate(3509 771.7) scale(1 0.75)"/><use xlink:href="#trestle" transform="translate(3545 763.65) scale(1 0.91)"/><use xlink:href="#trestle" transform="translate(3581 759.46) scale(1 1)"/><use xlink:href="#trestle" transform="translate(3617 758.63) scale(1 0.92)"/><use xlink:href="#trestle" transform="translate(3653 759.9) scale(1 0.77)"/><use xlink:href="#trestle" transform="translate(3689 762.91) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3725 768.82) scale(1 0.83)"/><use xlink:href="#trestle" transform="translate(3761 777.07) scale(1 0.98)"/><use xlink:href="#trestle" transform="translate(3797 784.95) scale(1 0.98)"/><use xlink:href="#trestle" transform="translate(3833 791.75) scale(1 0.84)"/><use xlink:href="#trestle" transform="translate(3869 798.37) scale(1 0.72)"/><use xlink:href="#trestle" transform="translate(3905 805.13) scale(1 0.76)"/><use xlink:href="#trestle" transform="translate(3941 812.39) scale(1 0.92)"/>
     <use xlink:href="#hill-route" stroke="#341c1c" stroke-width="9" transform="translate(0 3)"/>
     <use xlink:href="#hill-route" stroke="#99451e" stroke-width="5.5" transform="translate(0 3)"/>
     <use xlink:href="#hill-route" stroke="#ffb752" stroke-width="1.7" transform="translate(0 5)"/>
@@ -3316,11 +3359,11 @@ function railway(){
   <g clip-path="url(#railcut)">
    ${service}
    ${use('tunnel-shadow',924,712.25)}${use('tunnel-shadow',1346.25,729,1,-1)}
-   ${use('tunnel-shadow',1597.14,752)}${use('tunnel-shadow',1747,824.94,1,-1)}
+   ${use('tunnel-shadow',1597.14,752)}${use('tunnel-shadow',1850,775,1,-1)}
    <path class="track-touch" data-rail="" d="${track}" transform="translate(0 -10)" stroke="transparent" stroke-width="27" fill="none"/>
   </g>
-  ${[[62,618,.92],[175,630,.64],[1810,856,.74],[2275,808,.92],[2349,817,1.32],[2378,818,.87],[2798,829,1.13],[2815,813,.9],[2860,821,.73],[3210,772,1.03],[3251,775,.72],[3616,797,1.15],[3847,810,.61]].map(a=>use('spruce',...a)).join('')}
-  ${[[38,621,.73],[76,621,.96],[192,631,.67],[897,728,.45],[918,732,.39],[1341,747,.48],[1361,751,.46],[1394,764,.51],[1451,786,.49],[1518,795,.54],[1561,791,.62],[1588,776,.67],[1606,771,.51],[1760,841,.43],[1779,844,.53],[1825,864,.82],[2258,807,.73],[2319,815,1.1],[2354,819,1.23],[2384,818,.87],[2794,824,.94],[2825,819,1.23],[2884,791,.72],[3194,770,1.21],[3235,777,.84],[3639,792,.87],[3855,816,.86]].map(a=>use('tuft',...a)).join('')}
+  ${[[62,618,.92],[175,630,.64],[2275,808,.92],[2349,817,1.32],[2378,818,.87],[2798,829,1.13],[2815,813,.9],[2860,821,.73],[3210,772,1.03],[3251,775,.72],[3616,797,1.15],[3847,810,.61]].map(a=>use('spruce',...a)).join('')}
+  ${[[38,621,.73],[76,621,.96],[192,631,.67],[897,728,.45],[918,732,.39],[1341,747,.48],[1361,751,.46],[1394,764,.51],[1451,786,.49],[1518,795,.54],[1561,791,.62],[2258,807,.73],[2319,815,1.1],[2354,819,1.23],[2384,818,.87],[2794,824,.94],[2825,819,1.23],[2884,791,.72],[3194,770,1.21],[3235,777,.84],[3639,792,.87],[3855,816,.86]].map(a=>use('tuft',...a)).join('')}
  </g></svg>`
 }
 const stillMill=i=>i===4?windmill():"";
@@ -3808,6 +3851,16 @@ const walking=(()=>{
   start+=n
  }
 
+ // Trim only lawn cells behind the new cut. Leave the path across the valley open.
+ for(const [left,y1,right,y2] of [[1548,804,1656,806],[1656,806,1740,838],[1740,850,1770,850],[1770,839,1878,860],[2100,848,2226,802]]){
+  for(let x=left;x<right;x+=size){
+   const edge=y1+(y2-y1)*(x+size/2-left)/(right-left);
+   for(let y=756;y+size/2<edge;y+=size){
+    const k=(y-top)/size*width+x/size;
+    if(mask[k]===2)mask[k]=0
+   }
+  }
+ }
  // Keep the cottage wall solid and the front steps accessible.
  for(let y=1932;y<2040;y+=6)mask.fill(0,((y-top)/size)*width+395,((y-top)/size)*width+421);
  for(const [dx,dy] of homeStones){
@@ -4134,7 +4187,7 @@ function moveTo(point,{enter=0,introWalk=false,chair='',counter=false,follow=fal
 
 
 // The map always opens on the summer landscape, including saved copies.
-const scenery={"core":["../park/land/summer-core-1437ed83b42.bin",[99308,117723,105311,28760,97777,74461,45291,103045,91580]],"north":["../park/land/summer-north-ad9cbcad106.bin",[615,1321,1293,3782,3900]],"south":["../park/land/summer-south-c26ac0b0b28.bin",[46530,53682,36030,35157,41207]],"west":["../park/land/summer-west-d626c626cdb.bin",[104595,61774,84272]],"east":["../park/land/summer-east-6247f0b50c9.bin",[71016,35822,46682]],"small":["../park/land/summer-small-5e12e6fc262.bin",[53022,51745,54738,17789,49732,29963,25477,47841,48054]],"poster":"../park/land/summer-poster-a4ae83855c4.webp","compat":"../park/land/summer-compat-f891dd3aa1f.webp","cards":"../park/land/summer-cards-9883abedc4b.avif","tunnel":"../park/land/summer-tunnel-ecbb177d1f8.webp","ridge":"../park/land/summer-ridge-47aa2dde030.webp"};
+const scenery={"core":["../park/land/summer-core-1437ed83b42.bin",[99308,117723,105311,28760,97777,74461,45291,103045,91580]],"north":["../park/land/summer-north-ad9cbcad106.bin",[615,1321,1293,3782,3900]],"south":["../park/land/summer-south-c26ac0b0b28.bin",[46530,53682,36030,35157,41207]],"west":["../park/land/summer-west-d626c626cdb.bin",[104595,61774,84272]],"east":["../park/land/summer-east-6247f0b50c9.bin",[71016,35822,46682]],"small":["../park/land/summer-small-5e12e6fc262.bin",[53022,51745,54738,17789,49732,29963,25477,47841,48054]],"poster":"../park/land/summer-poster-a4ae83855c4.webp","compat":"../park/land/summer-compat-f891dd3aa1f.webp","cards":"../park/land/summer-cards-9883abedc4b.avif","tunnel":"../park/land/summer-tunnel-ecbb177d1f8.webp","ridge":"../park/pine-pass.webp"};
 const packedMap=document.documentElement.dataset.packed==='1';
 const cover=document.getElementById('land'),artRoot=document.documentElement;
 let layer=null,frameRequest=0,sleepTimer=0,compatible=false;
@@ -4340,6 +4393,7 @@ function openingView(){
  if(location.hash)return null;
  const small=matchMedia('(max-width:600px)').matches;
  switch(new URLSearchParams(location.search).get('view')){
+  case 'viaduct':return {x:1840,y:751,zoom:small?3.05:2.04};
   case 'railway':return {x:phoneMap()?1472:1340,y:736,zoom:small?1.75:1.26,rail:true};
   case 'orchard':return {x:worldW*.297,y:worldH*.711,zoom:initialScale};
   case 'lake':return {x:phoneMap()?2070:2010,y:1646,zoom:small?2.25:1.3,walker:{x:1101,y:1124}};
