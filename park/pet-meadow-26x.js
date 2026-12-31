@@ -315,16 +315,19 @@ function rivalPower(lv,round,training,wins=0){
  if(lv===court)return .98+.055*wins;
  return [.69,.93,1.08,1][lv]+.02*wins
 }
-function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null,plan=-1){
+function startBattle(team,enemy,lv,round,gear=[],training=false,wins=0,zone=null,plan=-1,risk=1){
  const rule=conditions(team,lv,training,wins);
  if(lv===towers&&!training&&wins&&zone)rule.zone=zone;
- const rivalScale=rivalPower(lv,round,training,wins);
+ const rivalScale=rivalPower(lv,round,training,wins)*risk;
  const sides=[team,enemy].map((line,s)=>{
   const sy=synergy(line);
   const units=line.map(u=>({...stats(u,sy,s?[]:gear,s?rivalScale:1),side:s,from:u.p,walkAt:-6,nextMove:Math.floor(Math.random()*4)+1,
     attackAt:5+Math.floor(Math.random()*6),hits:0,stun:0,slow:0,tally:{damage:0,taken:0,healing:0,cc:0}}));
   return {units,sy,max:units.reduce((a,u)=>a+u.max,0)}
  });
+ if(lv===trail&&!training&&wins>=3){
+  const fox=sides[0].units.find(u=>u.id===15);if(fox)fox.starlit=true
+ }
  const casts=[];
  for(const s of [0,1]){
   const list=sides[s].sy.combo.slice();
@@ -561,7 +564,10 @@ function stepBattle(b){
      break
     }
     case 'mist':control(v,20,u.tally,'slow');heal(same[0],power,u.tally);break;
-    case 'siphon':hurt(u,v,Math.round(u.atk*.85),'orb',true);heal(same[0],power,u.tally);break;
+    case 'siphon':
+     hurt(u,v,Math.round(u.atk*.85),'orb',true);heal(same[0],power,u.tally);
+     if(u.starlit&&same[1]){heal(same[1],Math.round(power/2),u.tally);effect('leaf',u.p,same[1].p,0,u.side)}
+     break;
     case 'heal':case 'mend':case 'tide':
      for(const z of same.slice(0,n)){
       if(kind==='mend'){z.stun=0;z.slow=0;z.hard=z.soft=null}
@@ -1415,6 +1421,7 @@ function paint(c,{units,b,focus,aim,final,lights=[],zone,frame=0,cut=null,progre
    box(x-7,y-10,14,5,'#763620');box(x-6,y-10,12,4,'#ffd15c');
    for(const d of [-5,0,5])box(x+d-1,y-13,3,4,'#ffed92')
   }
+  if(u.starlit)star(px-12,py-8,5,'#fffac0');
   if(u.boost&&!b)star(x+11,y+10,4,'#fff280');
   box(x-15,y-18,30,5,'#473432');box(x-14,y-17,28,3,'#774333');
   box(x-14,y-17,28*u.hp/u.max,3,u.side?'#ff6752':'#23e8a9');
@@ -2064,6 +2071,15 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
  .mq-combat #mq-log{display:none}
 }
 
+#cabinplay .mq-fork{text-align:center;font-size:14px}
+#cabinplay .mq-fork>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+#cabinplay .mq-fork button{border:1px solid #ba935e;background:var(--road);padding:8px;display:grid;grid-template-columns:28px 1fr;gap:3px 7px;align-items:center;text-align:left;color:#52371c;box-shadow:0 2px #a98257}
+#cabinplay .mq-fork svg{grid-row:span 2;width:27px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#cabinplay .mq-fork span{font-size:13px;font-weight:600}
+#cabinplay .mq-fork button:hover{border-color:#38836a;filter:brightness(.97)}
+#cabinplay .mq-diary{background:#ecf3db;padding:4px 8px;font-size:13px;line-height:1.4;color:#225b46;border-radius:7px;text-align:center}
+@media(max-width:530px){#cabinplay .mq-fork button{grid-template-columns:21px 1fr;padding:7px;gap:3px}#cabinplay .mq-fork span{grid-column:span 2;font-size:12px}#cabinplay .mq-fork svg{grid-row:1;width:19px}}
+
 .mq-recap{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
 .mq-recap .mq-result{justify-content:flex-start;gap:14px}
 .mq-recap .mq-result span{color:var(--brown)}
@@ -2520,15 +2536,101 @@ export function createSaves({root,t,board,load}){
  }
  return {save,reset,show,gear:()=>gear}
 }
-export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,result,delay,stopTimers}){
+export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,result,delay,stopTimers,stampTrip=()=>{}}){
  artwork();
  const $=q=>root.querySelector(q);
- const tr=s=>t(...s.split('|')), name=id=>tr(label[id]), icon=(id,sz='')=>`<img alt="" class="mq-pet ${sz}" src="${tiles[id]}">`;
+ const tr=s=>t(...s.split('|')), name=(id,foe=false)=>!foe&&id===15&&endless()&&wins>=3?t('Star fox','星尾狐'):tr(label[id]), icon=(id,sz='')=>`<img alt="" class="mq-pet ${sz}" src="${tiles[id]}">`;
  const duo=i=>`<span class="mq-duo">${icon(links[i][0])}${icon(links[i][1])}</span>`;
  const badge=(txt,bg='')=>`<span class="mq-tag" style="--tag:${bg||'#327658'}">${txt}</span>`;
  const button=(k,txt,cs='',off=false)=>`<button type="button" class="mq-btn ${cs}" data-act="${k}" ${off?'disabled':''}>${txt}</button>`;
  const coin=n=>`<span class="mq-money"><i></i>${n}</span>`;
  const endless=()=>!practice&&level===trail;
+ // A fork belongs to the settled round. Its two roads survive a reload.
+ // A chosen elite challenge lasts only until the next settlement.
+ let elite=level===trail&&resume?.elite===true;
+ const risk=()=>endless()&&elite?1.14:1;
+ function fork(){
+  const roads=[0,1,2];
+  if(gear.some(g=>!g||g.rank<3))roads.push(3);
+  if(hp<3)roads.push(4);
+  const left=randomItem(roads),right=randomItem(roads.filter(k=>k!==left));
+  return [left,right]
+ }
+ function forkPanel(){
+  const roads=report.roads;
+  if(!Array.isArray(roads)||roads.length!==2||!roads.every(k=>Number.isInteger(k)&&k>=0&&k<5))return '';
+  const posts=[
+   [t('Creek','溪边小路'),t('Find 2 gold','捡到 2 金币'),'#e0f3e4','M4 4q23 2 7 7T17 21m-9-5H2m17-9h4'],
+   [t('Elite pass','精英山隘'),t('Next foe +14% ATK & HP. Win for 6 gold and rare gear.','下场敌军攻、血 +14%，赢得 6 金币和稀有装备。'),'#ffdfcc','M3 20 10 6l4 7 3-4 5 11ZM10 5V1l5 2-5 1'],
+   [t('Fortune tree','许愿树'),t('Draw 1, 3 or 5 gold','随机获得 1、3 或 5 金币'),'#f2e4ff','M12 2 9 8l-6 2 5 5-1 7 5-4 6 4-2-7 6-5-7-2Z'],
+   [t('Forge','山谷铁匠铺'),t('Spend 4 gold to gain or level up gear','花 4 金币获得或升级一件装备'),'#ffedb9','M6 2h10l5 5-5 5-5-5L3 16l5 5 7-10'],
+   [t('Camp','篝火营地'),t('Recover one heart','恢复一颗爱心'),'#ffe1e3','M12 21C-9 7 7-3 12 7 17-3 33 7 12 21Z']
+  ];
+  return `<div class="mq-fork"><b>${t('Choose a path','选择下一段路')} · +${coin(report.pay.total)}</b>
+   <div>${roads.map(k=>{
+    const [name,tip,color,path]=posts[k];
+    return `<button data-act="way:${k}" style="--road:${color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><b>${name}</b><span>${tip}</span></button>`
+   }).join('')}</div></div>`
+ }
+ function diary(){
+  if(!endless()||!Array.isArray(report?.path))return "";
+  const [k,i]=report.path;let note="";
+  if((k===0||k===2)&&Number.isInteger(i))note=t(k===0?"Creek":"Fortune tree",k===0?"溪边小路":"许愿树")+" +"+i+t(" gold"," 金币");
+  if(k===3&&Number.isInteger(i)&&gear[i])note=t("Forge · ","铁匠铺 · ")+tr(gearNames[i])+" "+gearText(i)+t(" · Equip in Gear"," · 在装备栏穿戴");
+  if(k===4)note=t("Camp · +1 heart","营地 · 恢复一颗爱心");
+  return note?'<div class="mq-diary">'+note+'</div>':""
+ }
+ function takeRoad(k){
+  if(!endless()||phase!=='between'||!report?.roads?.includes(k))return;
+  const paid=report.pay.total;
+  if(k===3&&gold+paid<4)return;
+  elite=k===1;
+  if(k===0||k===2){
+   const n=k===0?2:randomItem([1,3,5]);
+   gold+=n;report.path=[k,n]
+  }else if(k===3){
+   const gift=loot();
+   if(gift>=0){
+    gold-=4;
+    report.path=[k,gift]
+   }
+  }else if(k===4){
+   hp=Math.min(3,hp+1);report.path=[k]
+  }
+  next()
+ }
+ function settleTrail(){
+  const boss=game.boss>=0;
+  if(won){
+   stampTrip(boss?'star':'friend');
+   if(elite){
+    const gift=loot();
+    report.pay.total+=6;
+    if(gift>=0){
+     gear[gift].rank=Math.max(2,gear[gift].rank);
+     report.rare=gift
+    }else report.pay.total+=3
+   }
+   if(boss&&wins===3){
+    reserve[15]=Math.max(3,reserve[15]);
+    const fox=has(15);if(fox)fox.copies=reserve[15]
+   }
+   report.roads=fork()
+  }
+  if(elite)report.elite=true;
+  elite=false
+ }
+ function trailNote(){
+  const lines=[];
+  if(report.elite&&report.won){
+   const k=report.rare;
+   lines.push(Number.isInteger(k)&&gear[k]?t('Elite · +6 gold · ','精英战 · 结算已含 6 金币奖励 · ')+tr(gearNames[k])+' '+gearText(k):t('Max gear · +9 gold','装备已满级 · 结算已含 9 金币奖励'))
+  }
+  if(report.won&&report.boss>=0)lines.push(t('Star fox joins your town!','星尾狐已抵达小镇！')+(wins===3?t(' Deploy ★★ Star fox to heal two allies.',' 可在选将中上阵至少两星的星尾狐，狐火能治疗两位伙伴。'):''));
+  else if(report.won&&wins===1)lines.push(t('Buddy unlocked in Town keepsakes.','可在小镇纪念册领取散步伙伴。'));
+  return lines.length?'<div class="mq-diary">'+lines.join('　')+'</div>':''
+ }
+
  const peak=()=>endless()?chief(wins):-1;
  let hand,plan;
  function dealPlan(){
@@ -2589,7 +2691,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   const next=rivals(level,round,practice?qty:short()?capacity:0,foes,wins);
   return trip&&!practice&&!short()&&Math.random()<.5?arrange(next,true):next
  }
- const opposingPower=()=>rivalPower(level,round,practice||short(),wins);
+ const opposingPower=()=>rivalPower(level,round,practice||short(),wins)*risk();
  const lampsBonus=n=>t('ATK +'+n*lampAtk+'% · Shield '+n*lampShield+'%','攻击 +'+n*lampAtk+'% · 护盾 '+n*lampShield+'%');
  function expand(){
   if(capacity===9)return '';
@@ -2632,6 +2734,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   }
   if(warmup())return t('Expand to '+required+' slots to challenge. Warm-ups cost no hearts.','扩至 '+required+' 个位置可挑战本关。筹备战赚金币，不扣爱心。');
   if(practice)return t('Set rival count or try star levels in Heroes. Progress stays unchanged.','可调对方人数。点「选将」试不同星级，不影响闯关。');
+  if(endless()&&elite)return t('Elite · Enemy ATK & HP +14%. ','精英战 · 敌方攻击和生命 +14%。')+(peak()>=0?tr(threats[peak()]):t('Win for 6 gold and rare gear.','赢得 6 金币和稀有装备。'));
   if(endless())return peak()>=0?tr(threats[peak()]):t('Defeat wave '+(wins+1)+'. Boss at wave '+(wins+3-wins%3)+'.','击败第 '+(wins+1)+' 波敌人。第 '+(wins+3-wins%3)+' 波将有首领出战。');
   if(level===0){
    const duo=active().combo[0],pair=duo&&links[duo.i];
@@ -2670,7 +2773,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   return `<div class="mq-banner"><b><i></i>${levelName()}</b><span>${t('Team','我方')} ${a}</span><em>VS</em><span>${t('Rival','对手')} ${d}</span></div>`
  }
  function arena(){
-  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="${phase==='fight'?896:980}"></canvas>${phase==='prep'&&!practice&&level===0?button('trail','<b>✦ '+t('Endless trek','无尽远征')+'</b><small>'+t('New save · Boss every 3 waves','独立新档 · 每三波挑战首领')+' ›</small>','mq-trek'):''}</div>`
+  return `<div class="mq-map">${header()}<canvas tabindex="0" role="application" aria-label="${t('12 by 12. Use arrow keys and Enter to move.','十二乘十二棋盘。可用方向键和回车键移动。')}" width="896" height="${phase==='fight'?896:980}"></canvas>${phase==='prep'&&!practice&&level===0?button('trail','<b>✦ '+t('Endless trek','无尽远征')+'</b><small>'+t('Pick a path · Boss every 3 waves','胜后选路 · 每三波挑战首领')+' ›</small>','mq-trek'):''}</div>`
  }
  function lineup(){
   const {combo,house,job}=active(),list=[];
@@ -2698,7 +2801,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   if(!pick)return lineup();
   const u=stats(pick,synergy(pick.side?foes:team),pick.side?[]:gear,pick.side?opposingPower():1);
   if(endless()&&pick.side&&pick.id===foes[0].id)crown([u],wins);
-  return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(houses[u.house])} · ${tr(skills[u.id])}<br>
+  return `<div class="mq-selected">${icon(u.id)}<span><b>${name(u.id,pick.side)} ${'★'.repeat(u.star)}</b> ${tr(jobs[u.job])} · ${tr(houses[u.house])} · ${tr(skills[u.id])}<br>
    ♥ ${u.hp}　${t('ATK','攻')} ${u.atk}　${t('Range','射程')} ${u.range} · ${t('In range ','射程内 ')}${(pick.side?team:foes).filter(v=>dist(pick.p,v.p)<=u.range).length}${t('',' 只')}</span>
    ${button('details',t('Info','详情'),'tiny')}${pick.side?'':button('bench',t('Bench','下阵'),'tiny',team.length===1)}${button('unpick','×','tiny')}</div>`
  }
@@ -2721,7 +2824,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    case 'snipe':return t('Finish · '+x,'狙击弱敌 '+x);
    case 'bind':return t('Freeze '+sec+'s · '+x,'群冻 '+sec+' 秒 · 伤 '+x);
    case 'chill':case 'frost':return t('Slow 2s · '+x,'群体减速 2 秒 · 伤 '+x);
-   case 'siphon':return t('Hit + heal ','伤敌并治疗 ')+x;
+   case 'siphon':return t('Heal ','治疗 ')+x+(endless()&&wins>=3?' + '+change(Math.round(power/2),up?Math.round(up.power/2):null):'');
    case 'mist':return t('Slow 2s + heal ','减速 2 秒 · 治疗 ')+x;
    case 'mend':return t('Cleanse '+n+' × '+x,'净化 '+n+' 人 · 治疗 '+x);
    default:return t('Heal '+n+' × '+x,'治疗 '+n+' 人各 '+x)
@@ -2778,7 +2881,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
     <div class="mq-row mq-cap"><strong>${t('Squad','阵容')} ${team.length}/${capacity}</strong>${expand()}
     ${button('reroll',t('Rival','换对手'),'tiny')}${button('heroes',t('Heroes','选将')+' ＋','tiny green')}</div>
     ${detail()}</div>
-   ${planCards()}
+   ${diary()}${planCards()}
    <div class="mq-shop">
     <div class="mq-row"><strong>${t('Training shop','萌宠训练铺')}</strong>
      ${report?button('report',t('Last battle','上场战报'),'tiny green'):''}
@@ -2794,7 +2897,10 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   if(phase==='prep'){
    const a=synergy(team),d=synergy(foes);
    units=[...team.map(u=>({...stats(u,a,gear),side:0,equipped:own(u.id)>=0})),...foes.map(u=>({...stats(u,d,[],opposingPower()),side:1}))]
-   if(endless())crown(units.filter(v=>v.side),wins);
+   if(endless()){
+    crown(units.filter(v=>v.side),wins);
+    if(wins>=3)for(const u of units)if(!u.side&&u.id===15)u.starlit=true
+   }
    if(plan<2&&!warmup())for(const u of units)if(!u.side)u.boost=affected(plan,u.p);
   }else units=game.all;
   camera=cameraForBattle();
@@ -2822,7 +2928,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    return
   }
   if(!practice&&phase!=='fight')files.save({level,trip,team,foes,gold,hp,wins,round,shop,locked,reserve,
-   gear,capacity,original,phase,report,prize,keepTeam,hand,plan,...(zone?{zone}:{}),cleared:phase==='over'&&won?cleared|(1<<level):cleared})
+   gear,capacity,original,phase,report,prize,keepTeam,hand,plan,...(elite?{elite}:{}),...(zone?{zone}:{}),cleared:phase==='over'&&won?cleared|(1<<level):cleared})
  }
  function render(){
   checkpoint();
@@ -2880,7 +2986,10 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    case 'cover':return n===1?t('Shield the weakest ally.','为生命比例最低的队友加盾。'):t('Shield self and the weakest allies.','保护自己和生命比例最低的队友。');
    case 'leap':return t('Jump beside the weakest enemy if a tile is free.','有空位时跳到生命比例最低的敌人身边重击。');
    case 'mend':return t('Heal the weakest allies and clear stun, freeze and slow.','治疗生命比例最低的队友，并解除眩晕、冰冻和减速。');
-   case 'mist':case 'siphon':return t('Attack your target and heal the weakest ally.','攻击当前目标，同时治疗生命比例最低的队友。');
+   case 'siphon':
+    if(endless()&&wins>=3)return t('Star fox attacks and heals the two weakest allies. The second receives half.','星尾狐攻击目标，并治疗生命比例最低的两只伙伴。第二只获得一半治疗量。');
+    return t('Attack and heal the weakest ally.','攻击目标，并治疗生命比例最低的伙伴。');
+   case 'mist':return t('Attack your target and heal the weakest ally.','攻击当前目标，同时治疗生命比例最低的队友。');
    case 'bind':return t('Hits the target and adjacent enemies.','命中目标及周围 1 格内的敌人。');
    case 'frost':case 'chill':return t('Slows attacks and movement within '+n+' tiles '+(kind==='chill'?'of self.':'of the target.'),(kind==='chill'?'自身':'目标')+'周围 '+n+' 格内的敌人攻击和走位变慢。');
    case 'scatter':case 'snipe':return t('Prioritize wounded enemies in range.','优先打击射程内生命比例最低的敌人。');
@@ -3073,7 +3182,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   const k=[attacker?.side,attacker?.id,attacker?.fired,!!pinned,strike?target.id:'',strike&&target.hp>0,timer,attacker?.control].join(',');
   if(k===watchKey)return;
   watchKey=k;
-  const chip=u=>`<span class="mq-who ${u.side?'red':''}">${icon(u.id)}<b><small>${u.side?t('Rival','对手'):t('Ally','我方')}</small>${name(u.id)}</b></span>`;
+  const chip=u=>`<span class="mq-who ${u.side?'red':''}">${icon(u.id)}<b><small>${u.side?t('Rival','对手'):t('Ally','我方')}</small>${name(u.id,u.side)}</b></span>`;
   const hint=pinned?t('Following · tap to release','追踪中 · 点此取消'):t('Tap a pet to follow its attacks','点棋盘上的英雄，追踪它的攻击');
   const status=disabled?(attacker.control==='ice'?t('Frozen ','冰冻 '):t('Stunned ','眩晕 '))+timer+t('s',' 秒'):attacker?t('Seeking a target','寻找目标'):t('Waiting for an attack…','等待出击…');
   $('#mq-watch').innerHTML=`<span class="mq-duel">${attacker?chip(attacker):''}${strike?
@@ -3130,7 +3239,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
   original=null;
   phase='fight';shopping=false;clearPick();tab='';paused=false;cut=null;frame=progress=closing=0;feed=[];
   camera=null;pinned=null;tracking=null;watched=null;watchKey='';
-  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins,zone,warmup()?-1:plan);
+  game=startBattle(team,foes,level,round,gear,practice||warmup(),wins,zone,warmup()?-1:plan,risk());
   render();update();last=performance.now();delay(play,30)
  }
  function play(){
@@ -3171,6 +3280,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    caught:game.rule.caught,
    pay:phase==='over'&&(!won||level===gate)?null:income(),lamps:game.rule.lights.length,lit:game.rule.count,
    teams:game.sides.map(s=>s.units.map(({id,star,tally})=>({id,star,...tally})))};
+  if(endless())settleTrail();
   recap()
  }
  function recap(){
@@ -3201,7 +3311,7 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    <div class="mq-teamline"><strong>${team} · ${rows.length}</strong><span>${title}</span></div>
    <table aria-label="${team} ${t('battle stats','战报')}">
     <thead><tr><th scope="col">${t('Hero','英雄')}</th>${head}</tr></thead>
-    <tbody>${sorted.map(u=>`<tr><th scope="row"><div>${icon(u.id)}<span>${name(u.id)}<small>${tr(jobs[hero[u.id].job])} <b>${'★'.repeat(u.star)}</b></small></span></div></th>${columns.map(k=>cell(u,k)).join('')}</tr>`).join('')}</tbody>
+    <tbody>${sorted.map(u=>`<tr><th scope="row"><div>${icon(u.id)}<span>${name(u.id,side)}<small>${tr(jobs[hero[u.id].job])} <b>${'★'.repeat(u.star)}</b></small></span></div></th>${columns.map(k=>cell(u,k)).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th scope="row">${t('Total','合计')}</th>${columns.map(k=>`<td>${value(k,sum[k])}</td>`).join('')}</tr></tfoot>
    </table>
   </section>`
@@ -3243,7 +3353,8 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    </div>
    <div class="mq-endmap" hidden></div>
    ${end&&won?rewards():endless()&&prize>=0&&report.won?'<div class="mq-loot">'+giftIcon(prize)+t('Boss drop · ','首领掉落 · ')+tr(gearNames[prize])+' '+gearText(prize)+'</div>':''}
-   ${past?button('back',back,'primary'):end?'':button('continue',practice?t('Back to practice','返回演练'):(report.warmup?t('Collect gold','领取金币'):t('Next round','下一回合'))+'　+'+coin(pay.total)+breakdown,'primary')}
+   ${endless()&&!past?trailNote():''}
+   ${!past&&endless()&&!end&&report.won&&forkPanel()||(past?button('back',back,'primary'):end?'':button('continue',practice?t('Back to practice','返回演练'):(report.warmup?t('Collect gold','领取金币'):t('Next round','下一回合'))+'　+'+coin(pay.total)+breakdown,'primary'))}
   </div>`;
   const keep=$('#mq-keep');
   if(keep){
@@ -3409,7 +3520,8 @@ export function mount({root,t,level,trip,resume,files,cleared,quiet,act,board,re
    }else if(action==='skip'){
     stopTimers();while(game.result==null)stepBattle(game);finish()
    }
-  }else if(action==='continue')next()
+  }else if(action.startsWith('way:'))takeRoad(Number(action.slice(4)));
+  else if(action==='continue'&&phase!=='over'&&!(endless()&&report?.roads&&forkPanel()))next()
  }
 
 }

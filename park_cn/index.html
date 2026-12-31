@@ -1473,6 +1473,47 @@ dialog .fresh h4{font-size:1.25rem}
 .terrain .p10 .badge{--ink2:#8b4935}
 .terrain[data-labels=pins] .p10 .badge>span{display:block}
 @media(max-width:680px){.terrain[data-labels=pins] .p10 .badge>span{display:none}}
+.journey-row{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:8px 0 15px}
+.journey-link,.story-nav{border-radius:10px;padding:8px 10px;font:700 14px/1.4 var(--ui);display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#e1f2dc;color:#235744;border:1px solid #afc99d}
+.journey-link{flex:1 0 auto}
+.journey-link:first-child{background:#ffe6ae;border-color:#daaf59;color:#783921}
+.journey-link:last-child{background:#e2f0f6;color:#244b68;border-color:#a8c3d1}
+.journey-link:hover,.story-nav:hover{filter:brightness(.96)}
+.journey-link .ico,.story-nav .ico{width:19px;height:19px}
+.story-nav{margin-left:auto;font-size:13px;padding:6px 10px;white-space:nowrap}
+#little-pal{position:absolute;width:63%;right:88%;bottom:1%;visibility:visible;pointer-events:none}
+.visitor.afloat #little-pal{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #terrain:not(.still) .walking #little-pal{animation:palhop .32s steps(4,end) infinite}
+ @keyframes palhop{50%{transform:translateY(-11%)}}
+}
+dialog.townlog{width:min(94vw,764px)}
+dialog.townlog .dcontent{padding:0}
+dialog:is(.townlog,.rewind) .dtop{padding:8px 15px;gap:8px}
+dialog:is(.townlog,.rewind) .dtop h2{font-size:clamp(16px,4vw,20px);gap:7px}
+dialog.rewind[open]{display:flex;flex-direction:column;max-width:99vw;width:min(99vw,1450px);max-height:98dvh;height:98dvh;overflow:hidden;border-radius:14px}
+dialog.rewind .dcontent{padding:0;min-height:0;flex:auto;display:flex}
+dialog.rewind iframe{display:block;width:100%;border:0;flex:1;min-width:0}
+dialog.rewind .dtop{padding:4px 16px;background:#174e41;color:#fff4cd}
+dialog.rewind .story-nav{background:transparent;color:inherit;border:0}
+dialog.rewind .xbtn{width:30px;height:30px}
+dialog.rewind h2{color:inherit}
+dialog.cottage .dtop .story-nav{color:#69391c;background:#fff6d6;border-color:#cca162}
+.library-case{position:absolute;z-index:4;transform:translate(-50%,-70%);padding:0;background:none;border:0;width:clamp(26px,2.15cqw,47px)}
+.library-case svg{display:block;width:100%;filter:drop-shadow(0 2px 1px #46270260)}
+.library-case:focus-visible{outline:3px solid #ffee8b}
+@media(max-width:530px){
+ dialog.rewind[open]{height:100dvh;width:100vw;max-width:100vw;max-height:100dvh;border:none;border-radius:0}
+ dialog.rewind .dtop{padding:max(4px,env(safe-area-inset-top)) 10px 4px}
+ dialog.townlog .dtop,dialog.cottage .dtop:has(.story-nav){padding:7px 9px;gap:6px}
+ .journey-link,.story-nav{padding:7px;font-size:12px;gap:3px}
+ .journey-link .ico{width:15px;height:15px}
+ dialog.cottage .dtop:has(.story-nav) h2{font-size:16px}
+ dialog.townlog .dtop h2>.ico,dialog.cottage .story-nav .ico{display:none}
+}
+@container (max-width:1660px){.library-case{transform:translate(-45%,calc(-70% - 34px))}}
+@container (max-width:740px){.library-case{display:none}}
+
 </style>
 </head>
 <body>
@@ -1841,7 +1882,7 @@ const huts=[
  [3334,1032,184,136,3401,1161,t('Pet Auto Chess','萌宠自走棋')],
  [615,1120,54,43,642,1140,t('Orchard Watch','果园保卫战')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=4';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=5';
 function hutIcon(i){
  const paths=[
  '<g transform="rotate(33 12 12)" stroke="#803415" stroke-width="1.4" stroke-linejoin="round"><path fill="#ed6650" d="M10 8l-8 5v3l8-2v4l-3 2v2l5-1 5 1v-2l-3-2v-4l8 2v-3l-8-5V5q-2-7-4 0Z"/><path fill="#fff1c7" d="M10 7q2-2 4 0v2h-4Z"/></g>',
@@ -1877,6 +1918,92 @@ function hutProgress(i){
  }catch{}
  return Array.from({length:i===1?8:i===6?6:5},(_,j)=>(mask|extra)&(1<<j)?(stars[j]==='3'||shine[j]==='3'?3:1):0)
 }
+// Small park-wide keepsakes. Game rules and illustrations load only on request.
+const storyKey='park.postcard.v1',fareKey='orchard.letters.1';
+const localValue=key=>{try{return localStorage.getItem(key)}catch{return null}};
+let fare=Number(localValue(fareKey))&15,pocket={},pocketSaved=true;
+function readPocket(){
+ try{
+  const p=JSON.parse(localValue(storyKey));
+  if(p&&typeof p==='object'&&!Array.isArray(p))pocket=p;
+  const priorWaves=Number(localValue('park.hut.petChess.best.v2.6'))||0;
+  if(priorWaves>0)pocket.friend=true;
+  if(priorWaves>=3)pocket.star=true
+ }catch{}
+}
+readPocket();
+const stampsOnTrain=()=>fare.toString(2).split('1').length-1;
+const friends=()=>pocket.friend||hutProgress(6).some(Boolean);
+const hasFruit=()=>pocket.apple||(Number(localValue('park.hut.watch.v1'))&31);
+const palNames=t(['Rabbit','Chick','Fox','Star fox'],['小兔','小鸡','狐狸','星尾狐']);
+function petPic(k){
+ const fox=k>1,bird=k===1;
+ const coat=['#fff7df','#ffd042','#f87d39','#8295db'][k];
+ const ears=k===0?'<path d="M5 7V2h3l1 5m2 0 1-5h3v6"/><path stroke="#fba6a0" d="M6.8 3v3m6.4-3v3"/>':fox?'<path d="M3 10V3l6 4m8 3V3l-6 4"/><path d="M5 6v2h2m8-2v2h-2" stroke="#a2514a"/>':'<path d="M8 6 7 3l3 1 1-2 2 4"/>';
+ return `<svg viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges"><ellipse fill="#3d2b2940" cx="10" cy="18" rx="8" ry="1.5"/><g stroke="#472d31" stroke-width="1.3" fill="${coat}" stroke-linejoin="round">${ears}<path d="M5 13v4h3v-1h4v1h3v-4M3 10l2-3 3-1h4l4 1 1 3v3l-3 2H6l-3-2Z"/></g><path fill="#fffbed" d="M5 12h3v-1h4v1h3l-2 2H7Z"/><path fill="#40262e" d="M6 9h1.5v2H6Zm6 0h1.5v2H12Z"/><path fill="${bird?'#f08c21':'#673631'}" d="M8.5 11h3l-1.5 2Z"/><path fill="#ff947f" d="M4 11h2v1H4zm10 0h2v1h-2z"/>${k===3?'<path fill="#ffeb88" d="m10 1 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/>':''}</svg>`
+}
+function following(){
+ const k=pocket.pet;
+ return Number.isInteger(k)&&k>=0&&k<4&&(k===3?pocket.star:friends())?petPic(k):''
+}
+function remember(update){
+ readPocket();Object.assign(pocket,update);
+ try{localStorage.setItem(storyKey,JSON.stringify(pocket));pocketSaved=true}catch{pocketSaved=false}
+ const pal=$('#little-pal');
+ if(pal&&('pet' in update||'friend' in update||'star' in update))pal.innerHTML=following()
+}
+function stampTrip(type){
+ if(type==='apple')remember({apple:true});
+ if(type==='friend'||type==='star')remember({friend:true,...(type==='star'?{star:true}:{})});
+ if(type==='read'||type==='coffee'){
+  readPocket();
+  remember({[type]:Math.min(99,(parseInt(pocket[type],10)||0)+1)})
+ }
+}
+function tripStrip(){
+ const link=(k,i,name)=>ctrl(k,ic(i)+name,'journey-link');
+ return '<div class="journey-row">'+link('train','steam',t('Orchard rewind','果园倒带')+' '+stampsOnTrain()+'/4')+link('detective','book',t('Detectives','侦探事务所'))+link('adventure','ticket',t('Keepsakes','小镇纪念册'))+'</div>'
+}
+function storyTop(content){
+ $('.dtop .xbtn').insertAdjacentHTML('beforebegin',content)
+}
+function rewind(){
+ showCard('rewind',[t('Orchard rewind','果园倒带'),'<iframe id="orchard-rewind" title="'+t('Who saved the apples?','谁救了这篮苹果？')+'"></iframe>']);
+ const frame=$('#orchard-rewind');
+ storyTop(ctrl('adventure',t('Keepsakes','小镇纪念册'),'story-nav'));
+ const receive=ev=>{
+  if(ev.source!==frame.contentWindow||!frame.isConnected||ev.data?.park!=='rewind')return;
+  const {action,bits}=ev.data;
+  if(action==='stamp'&&Number.isInteger(bits))fare|=bits&15;
+  if(action==='island'&&fare===15)openStory('island');
+  if(action==='exit')close()
+ };
+ window.addEventListener('message',receive);
+ frame.dataset.tickets=String(fare);frame.dataset.language=CN?'zh':'en';
+ if(noMotion())frame.dataset.calm='1';
+ if(window.parkRewind)frame.srcdoc=window.parkRewind;
+ else frame.src='../park/time-train.html?v=1'+(CN?'':'&lang=en');
+ unloadHut=()=>{window.removeEventListener('message',receive);frame.remove()}
+}
+async function openStory(page){
+ const name=page==='detective'?t('Causal detective agency','因果侦探事务所'):page==='island'&&fare===15?t('Stop 11 · Counterfactual Island','第十一站 · 反事实岛'):t('Town keepsakes','小镇纪念册');
+ showCard('townlog',[name,'<div id="journey">'+t('Opening…','正在翻开…')+'</div>']);
+ if(page!=='adventure')storyTop(ctrl('adventure',t('Keepsakes','纪念册'),'story-nav'));
+ const root=$('#journey');
+ try{
+  const api=window.parkStory||await import('../park/adventure.js?v=1');
+  if(!root.isConnected||!modal.open)return;
+  unloadHut=api.mount({root,page,t,ctrl,hikerBody,ic,petPic,palNames,fare,hasFruit:!!hasFruit(),friends:!!friends(),get:()=>pocket,save:remember,ok:()=>pocketSaved,quiet:noMotion()})
+ }catch(err){
+  if(root.isConnected)root.innerHTML=ctrl(page,t('Could not open. Retry','没能打开，点此重试'),'primary');
+  console.error(err)
+ }
+}
+window.addEventListener('storage',e=>{
+ if(e.key===fareKey)fare=Number(e.newValue)&15;
+ if(e.key===storyKey){pocket={};readPocket();const pal=$('#little-pal');if(pal)pal.innerHTML=following()}
+});
+
 function hutList(){
  const fields=huts.map((_,i)=>hutProgress(i)),done=fields.filter(a=>a.some(Boolean)).length;
  const tips=t(['Pick a die, race home','Clear with clues','Mine for crystals','Choose a lure','Deliver parcels','Dodge storms and rescue','Choose tactics · Endless trek','Defend five orchards'],['两骰选一，抢先抵达','读数字，连片翻开','找水晶，避黑雷','选鱼饵，稳住鱼线','沿途收集包裹','救小动物，躲雷云','选战术，挑战无尽远征','五座果园，守住果篮']);
@@ -1886,15 +2013,17 @@ function hutList(){
   const bar=a.map(x=>`<u class="${x===3?'master':x?'won':''}"></u>`).join('');
   return `<button data-do="hut.${i}" style="--tint:${tint[i]}">${hutIcon(i)}<span><b>${h[6]}</b><small>${tips[i]}</small><i>${bar}<em>${n}/${a.length}</em></i></span></button>`
  }).join('');
- showCard('hutlist',[hutNames,`<div class="huttrail">${done===8?t('All eight visited!','八座小屋全部点亮！'):t('Cottages lit · ','点亮小屋 ')+done+' / 8'}${ctrl('surprise',ic('spark')+t('Surprise me','随便玩一个'))}</div><div class="huttiles">${tiles}</div><p class="key">${t('Green marks a clear, gold marks three stars. Pet saves are separate.','通过一关点亮小屋。绿色通关，金色三星。自走棋独立存档。')}</p>`])
+ showCard('hutlist',[hutNames,`<div class="huttrail">${done===8?t('All eight visited!','八座小屋全部点亮！'):t('Cottages lit · ','点亮小屋 ')+done+' / 8'}${ctrl('surprise',ic('spark')+t('Surprise me','随便玩一个'))}</div>${tripStrip()}<div class="huttiles">${tiles}</div><p class="key">${t('Green marks a clear, gold marks three stars. Pet saves are separate.','通过一关点亮小屋。绿色通关，金色三星。自走棋独立存档。')}</p>`])
 }
 function enterHut(i){
  const next=dstate==='hutlist'&&i!==6&&i!==0&&i!==7?Math.max(0,hutProgress(i).indexOf(0)):0;
  if(!huts[i])return;
  showCard('cottage',[hutIcon(i)+huts[i][6],'<div id="cabinplay" role="group" aria-labelledby="dtitle">'+t('Opening…','正在开门…')+'</div>']);
  const root=$('#cabinplay');
+ if(i===6)storyTop(ctrl("adventure",t("Buddies","散步伙伴"),"story-nav"));
+ if(i===7)storyTop(ctrl('train',ic('steam')+t('Side story','倒带番外'),'story-nav'));
  const launch=()=>{
-  if(root.isConnected&&modal.open)unloadHut=window.cottageGames({i,root,t,hutIcon,ctrl,hikerBody,quiet:noMotion(),startLevel:next})
+  if(root.isConnected&&modal.open)unloadHut=window.cottageGames({i,root,t,hutIcon,ctrl,hikerBody,quiet:noMotion(),startLevel:next,stampTrip})
  };
  if(window.cottageGames)return launch();
  if(!gameCode)gameCode=new Promise((ok,fail)=>{
@@ -2179,7 +2308,7 @@ function timeline(){
  const es=getTime(),e=es[timeN];
  const start=Math.max(0,Math.min(timeN-2,es.length-5));
  const track=es.slice(start,start+5).map((a,i)=>`<button class="railstop ${start+i===timeN?'on':''}" data-do="stop.${start+i}" aria-pressed="${start+i===timeN}" title="${a.t}"><time>${a.y}</time><span></span><em>${a.t}</em></button>`).join('');
- return ones('time',timeGroup)+`<div class="linebar">${ctrl('prev',t('Earlier','前一站'),'paperbtn tiny')}${ctrl('clock',ic(playing?'steam':'play')+(playing?t('Pause','暂停'):t('Auto','自动游览')),'paperbtn tiny')}${ctrl('later',t('Later','后一站'),'paperbtn tiny')}</div>
+ return tripStrip()+ones('time',timeGroup)+`<div class="linebar">${ctrl('prev',t('Earlier','前一站'),'paperbtn tiny')}${ctrl('clock',ic(playing?'steam':'play')+(playing?t('Pause','暂停'):t('Auto','自动游览')),'paperbtn tiny')}${ctrl('later',t('Later','后一站'),'paperbtn tiny')}</div>
  <div class="rail" style="${deck(PARK[e.park].c)}">${track}</div>
  <div class="prose" style="${deck(PARK[e.park].c)}"><h3>${e.y} · ${e.t}</h3><h4>${e.q}</h4><p>${e.d}</p><div class="citation">${link(e.s+' ↗',e.u)}</div></div>${dlgfoot(e.park,ctrl('topic.'+e.park,ic('book')+t('Field notes','知识卡'),'paperbtn'))}`;
 }
@@ -2725,7 +2854,7 @@ function passport(){
  const stamps=PARK.slice(1).filter((_,j)=>progress(j+1)===3).length;
  return `<div class="passhead"><div class="guide-small"></div><div><h3>${wallet()}</h3>
  <p>${won.size} / ${questions.length} ${t('park challenges','景点挑战')} · ${stamps} / ${PARK.length-1} ${t('stamps','印章')}</p><progress value="${won.size}" max="${questions.length}"></progress></div></div>
- ${revLink('',revTitle+' · '+rvWon.size+' / '+rvTotal,'revlink passrev')} ${lucky()}<p class="minor">${t('Earn 10 coins for each new answer you get right. Every three wins raise your level. Solve all three at one stop to collect its star.','每题首次答对得 10 金币。累计每答对 3 题升一级，集齐一站的 3 题可盖一枚星章。')}</p><div class="stamplist">${PARK.slice(1).map((p,j)=>`<button style="${deck(p.c)}" data-do="visit.${j+1}"><i>${progress(j+1)===3?'★':j+1}</i><b>${p.label}</b><span>${progress(j+1)}/3</span></button>`).join('')}</div>
+ ${tripStrip()}${revLink('',revTitle+' · '+rvWon.size+' / '+rvTotal,'revlink passrev')} ${lucky()}<p class="minor">${t('Earn 10 coins for each new answer you get right. Every three wins raise your level. Solve all three at one stop to collect its star.','每题首次答对得 10 金币。累计每答对 3 题升一级，集齐一站的 3 题可盖一枚星章。')}</p><div class="stamplist">${PARK.slice(1).map((p,j)=>`<button style="${deck(p.c)}" data-do="visit.${j+1}"><i>${progress(j+1)===3?'★':j+1}</i><b>${p.label}</b><span>${progress(j+1)}/3</span></button>`).join('')}</div>
  <p class="note">${persistent?t('Progress stays in this browser on this device. Clearing site data clears it too.','进度只保存在这台设备的当前浏览器中。清除网站数据也会清除进度。'):t('Storage is blocked. Progress lasts for this visit only.','浏览器未开放存储，这次进度仅在当前页面有效。')}</p>`;
 }
 function ask(k){
@@ -2782,7 +2911,7 @@ function show(k,reset=true){
  else if(k==='time')result=[t('Time train','时光列车'),timeline()];
  else if(k==='counts')result=[t('Research questions','研究问题'),countView()];
  else if(k==='passport')result=[t('My passport','我的护照'),passport()];
- else if(k==='menu')result=[t('Visitor centre','游客服务'),`${!loc&&!rv?viewSwitches():''}<div class="service">${revLink()}${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.5',ic('route')+PARK[5].name)}${ctrl('visit.9',ic('pin')+PARK[9].name)}${ctrl('visit.8',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research questions','研究问题'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
+ else if(k==='menu')result=[t('Visitor centre','游客服务'),`${!loc&&!rv?viewSwitches():''}<div class="service">${revLink()}${ctrl("adventure",ic("ticket")+t("Town keepsakes","小镇纪念册"))}${ctrl('tour',ic('sign')+t('Choose a trail','游园路线'))}${ctrl('passport',ic('ticket')+t('My passport and coins','我的护照与金币'))}${ctrl('read',ic('book')+t('Field notes','知识卡'))}${ctrl('time',ic('steam')+t('Time train','时光列车'))}${ctrl('visit.5',ic('route')+PARK[5].name)}${ctrl('visit.9',ic('pin')+PARK[9].name)}${ctrl('visit.8',ic('compass')+t('Attribution Observatory','归因天文台'))}${ctrl('counts',ic('spark')+t('Research questions','研究问题'))}${ctrl('save',ic('save')+t('Save for offline play','保存离线 HTML'))}${ctrl('refs',ic('book')+t('Sources and help','来源与操作'))}</div>`];
  else if(k==='paper'){
  result=labDetails()
 
@@ -3115,12 +3244,12 @@ function frameCafe(tour){
 function sitDown(chair,snack=false){
  const land=$('#terrain'),button=$('#coffeeTable');
  if(!land||!button)return;
- land.dataset.rest=chair;
+ land.dataset.rest=chair;stampTrip('coffee');
  if(snack)land.classList.add('with-bun');
  button.setAttribute('aria-pressed','true');
  button.title=t('Stand up','起身');
  button.setAttribute('aria-label',button.title);
- const message=snack?t('A bite of bread, a sip of coffee.','坐下来，吃口面包，喝口咖啡。'):t('Enjoying a coffee.','坐下喝咖啡了。');
+ const message=pocket.coffee>1?t('Welcome back! Your usual coffee.','欢迎回来，还是你喜欢的那杯。'):snack?t('A bite of bread, a sip of coffee.','坐下来，吃口面包，喝口咖啡。'):t('Enjoying a coffee.','坐下喝咖啡了。');
  $('#msg').textContent=message+t(' Tap the lawn or press Escape to stand up.','点草坪或按 Esc 起身。')
 }
 function standUp(){
@@ -3267,7 +3396,7 @@ function readingGarden(){
  ['readingBench','roseBench'].map(id=>{
   const {label,x,y}=gardenSeats[id];
   return `<button type="button" class="garden-seat library-seat" id="${id}" data-do="${id}" aria-pressed="false" aria-label="${label}" style="${area(x-48,y-32,96,54)}"><svg aria-hidden="true" viewBox="0 0 96 54" fill="none"><g transform="translate(48 32)">${libraryReader()}</g></svg></button>`
- }).join('')+pianoSeat(area)
+ }).join('')+pianoSeat(area)+`<button class="library-case" data-do="detective" aria-label="${t('Causal detective agency','因果侦探事务所')}" style="${position(321-marginX,846+297-marginY)}"><svg viewBox="0 0 42 46" aria-hidden="true" stroke="#67361d" stroke-width="2.4" stroke-linejoin="round"><path fill="#c48637" d="M18 31h6v13h-6Z"/><rect width="36" height="32" x="3" y="3" fill="#dd9f50" rx="6"/><rect width="29" height="25" x="6.5" y="6" fill="#fff2be" stroke="#fff4d9" rx="4"/><path d="m23 21 7 7" stroke-width="5" stroke-linecap="round"/><circle cx="18" cy="16" r="7.3" fill="#83dcd1"/><path stroke="white" d="M14 16q0-4 4-4"/></svg></button>`
 }
 function pianoSeat(area){
  const p=gardenSeats.piano,[x,y,w,h]=pianoLayout.hit;
@@ -3384,6 +3513,7 @@ function gardenPose(id,bread=false){
  if(!land||!seat)return;
  if(id==='appleBench'){seat.style.setProperty('--fruit-wait',(2.3+Math.random()*1.5)+'s');seat.style.setProperty('--fruit-cycle',(17+Math.random()*6)+'s')}
  land.dataset.outing=id;
+ if(id==='readingBench'||id==='roseBench')stampTrip('read');
  if(bread)land.classList.add('with-bun');
  const action=t('Stand up','起身');
  if(seat.hasAttribute('title'))seat.title=action;
@@ -3422,7 +3552,7 @@ function visitor(){
    </g>
    <g class="carried" transform="translate(15 18) rotate(-12) scale(.48)">${roll()}</g>
   </g>
- </g>${bow}</svg></div><i id="landing" aria-hidden="true" hidden></i>`
+ </g>${bow}</svg><span id="little-pal">${following()}</span></div><i id="landing" aria-hidden="true" hidden></i>`
 }
 
 // Visible forks are shared by adjoining paths, so a new tap can reroute a walk.
@@ -4388,15 +4518,15 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=6','../park/orchard-watch.js?v=2'].map(url=>fetch(url)));
-  if(!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame,storyGame,trainGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=7','../park/orchard-watch.js?v=2','../park/adventure.js?v=1','../park/time-train.html?v=1'].map(url=>fetch(url)));
+  if(!storyGame.ok||!trainGame.ok||!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
    return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
   };
   const [bank,land,portal,ridge,music]=await Promise.all([questions.text(),asURL(map),asURL(tunnel),asURL(hill),asURL(pianoSound)]);
   const embed=async(res,key,api)=>'\n;window.'+key+'=(()=>{\n'+(await res.text()).replace(/^export function /gm,'function ')+'\nreturn {'+api+'}})();\n';
-  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount');
+  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount')+await embed(storyGame,'parkStory','mount')+'\n;window.parkRewind='+JSON.stringify(await trainGame.text()).replace(/</g,'\\u003c')+';\n';
   mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
  }catch{showCard('save',[t('Offline copy','离线版'),t('Connect and try again to save the park, games and exercises.','请联网后重新保存地图、游戏和题库。')]);return}
  }
@@ -4420,6 +4550,8 @@ function handle(raw,ev){
  const [op,v]=raw.split('.'),n=Number(v);
  if(trip&&op!=='back'&&op!=='full'){cancelAnimationFrame(trip);trip=null;go(0,true)}
  switch(op){
+ case 'train':rewind();break;
+ case 'detective':case 'island':case 'adventure':openStory(op);break;
  case 'hut':enterHut(n);break;
  case 'hutlist':hutList();break;
  case 'surprise':{
@@ -4542,6 +4674,7 @@ document.addEventListener('visibilitychange',()=>document.body.classList.toggle(
  if(!loc&&!rv){
   const key=entry.get('game'),hut=['flight','mines','gold','fish','drive','plane','pets','fruit'].indexOf(key==='pairs'?'flight':key);
   if(key==='games')hutList();
+  else if(['train','detective','island','adventure'].includes(key))handle(key);
   else if(hut>=0||key==='golf')enterHut(hut<0?6:hut);
   else if(entry.get('view')==='fruit'&&entry.get('play')==='1')enterHut(7);
  }

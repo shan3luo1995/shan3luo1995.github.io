@@ -1,5 +1,5 @@
 // Eight little one-screen games. Loaded the first time a cottage door is opened.
-window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0}){
+window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0,stampTrip=()=>{}}){
  const $=q=>root.querySelector(q), $$=q=>[...root.querySelectorAll(q)];
  const idx=n=>Array.from({length:n},(_,k)=>k),rand=n=>Math.floor(Math.random()*n);
  function shuffle(a){for(let k=a.length-1;k>0;k--){let j=rand(k+1);[a[j],a[k]]=[a[k],a[j]]}return a}
@@ -52,6 +52,8 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
  function result(s,win=true,pack,grade=1){
   ended=true;stop();
   if(win){
+   if(i===7&&!classic)stampTrip('apple');
+   if(i===6)stampTrip('friend');
    cleared|=1<<level;
    if(i!==6)medals=idx(levelCount).map(k=>Math.max(best(k),k===level?grade:0)).join('');
    try{
@@ -70,6 +72,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
    $('#gmedal').innerHTML=`<b>${t('This round','本局')} ${rating(grade)}</b><span>${grade===3?t('Three stars!','三星达成！'):t('Best here · ','本关最佳 ')+rating(best(level))}</span>`
   }
   $('#glegend').innerHTML=(win?star:'')+s;
+  if(win&&i===7&&!classic)$('#glegend').insertAdjacentHTML('beforeend',ctrl('adventure',t('Golden apple','金苹果'),'story-nav'));
   $('#glegend').className=win?'good':'oops';
   $('#gagain').classList.add('gmain');
   $('#gagain').textContent=entry?t('Retry stage','重试本关'):t('Play again','再玩一次');
@@ -1171,7 +1174,7 @@ function petChess(trip,resume){
      }});
      if(files.show(true))return
     }
-    onAction=api.mount({root,t,level:view,trip,resume,files,cleared,quiet,act,board,result,delay,stopTimers:()=>{
+    onAction=api.mount({root,t,level:view,trip,resume,files,cleared,quiet,act,board,result,delay,stampTrip,stopTimers:()=>{
       queue.forEach(clearTimeout);queue.clear()
     }});
     if(!ended)$('#gagain').textContent=trip?t('Retry stage','重试本关'):t('New save','新开档');
@@ -1179,7 +1182,7 @@ function petChess(trip,resume){
   }
   if(meadow||window.savedMeadow)return ready(meadow||window.savedMeadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=6').then(api=>{meadow=api;ready(api)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=7').then(api=>{meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
