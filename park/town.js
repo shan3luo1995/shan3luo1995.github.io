@@ -161,25 +161,25 @@ const volumes=(x,y,n)=>times(n,i=>{
  const h=10+(i*5+Math.floor(i/4))%6,c=['#a83834','#efa744','#489589','#824354','#f7d79d','#327281','#588148'][(i*3+y*y)%7],a=x+i*6;
  return box(a,y-h,5,h,c)+box(a,y-h+2,5,1,'#ffe483')+box(a+1,y-4,3,1,'#ffe483')
 });
-const cushion=(x,y,c)=>tile(x,y,20,18,c,5)+box(x+4,y+3,12,2,'#fff0a1')+box(x+8,y+8,4,3,'#77312b');
-const art={
- shelf:wood(-41,-82,82,82)+wood(-45,-87,90,8)+times(4,i=>{
-  const y=-77+i*19;
-  return tile(-36,y,72,18,'#532526')+volumes(-32,y+16,11)+box(-36,y+18,72,1,'#ffbf73')
- })+g(-23,-86,.64,flowerPot),
- hearth:tile(-39,-61,78,60,'#ba6342',2)+times(6,i=>times(4,j=>box(-36+18*j,-57+i*9,16,7,(i+j)%3?'#d88352':'#f2aa61')))+tile(-26,-44,52,43,'#58262b',10)+tile(-21,-39,42,37,'#2c1a23',8)+wood(-44,-68,88,10)+wood(-45,-8,90,9)+
-  '<g class="t-flame">'+oval(0,-16,17,6,'#ee3e19')+path('#ff7324','M-14-14l2-13 6 4 3-13 5 7 4 11 5-9 4 9-4 7h-22Z')+path('#ffde4c','M-6-19l6-9 9 14-5 4h-8Z')+oval(0,-15,4,5,'#ffffac')+'</g>'+wood(-18,-12,36,6)+g(26,-68,.8,flowerPot)+g(-21,-69,.8,lamp),
- couch:wood(-35,-12,8,13)+wood(27,-12,8,13)+tile(-39,-50,78,42,'#348578',10)+tile(-35,-46,34,25,'#59aa87',8)+tile(1,-46,34,25,'#59aa87',8)+tile(-37,-26,74,21,'#287065',5)+box(-32,-24,64,7,'#88c69c',3)+cushion(-31,-37,'#f2b33b')+cushion(11,-37,'#f07751')+tile(-45,-31,13,25,'#499780',4)+tile(32,-31,13,25,'#499780',4),
- desk:wood(-34,-26,9,27)+wood(25,-26,9,27)+wood(-32,-29,64,16)+wood(-41,-34,82,11)+tile(8,-23,24,10,'#b16430')+box(18,-19,6,2,'#ffd989')+g(-26,-34,1,lamp)+tile(-9,-39,31,8,'#82392c')+box(-7,-40,12,6,'#fff5ba')+box(7,-40,12,6,'#fffad3')+box(-4,-38,6,1,'#c88753')+box(9,-38,7,1,'#c88753')+tile(-11,-19,22,19,'#814d26',2)+tile(-13,-22,26,9,'#b54e3c',3),
- flowers:g(-6,-2,1.55,flowerPot)+g(17,0,.8,flowerPot),
- piano:tile(-40,-68,80,65,'#69332b',6)+tile(-42,-67,84,8,'#c26832')+tile(-35,-55,70,26,'#86432b')+tile(-14,-51,28,17,'#ffda91')+box(-1,-49,2,14,'#905444')+times(3,i=>box(-10,-47+i*4,8,1,'#83412d')+box(2,-47+i*4,8,1,'#83412d'))+tile(-42,-35,84,16,'#482323')+times(16,i=>box(-39+5*i,-33,4,11,'#fff2d0')+([2,6].includes(i%7)?'':box(-37+5*i,-33,4,6,'#231a28')))+tile(-40,-24,8,24,'#784635')+tile(32,-24,8,24,'#784635')+tile(-20,-14,6,16,'#83442b')+tile(14,-14,6,16,'#83442b')+tile(-23,-18,46,10,'#9f3735',4),
- radio:wood(-30,-31,60,31)+tile(-25,-24,50,16,'#87402a',2)+box(-5,-18,10,3,'#f7cb55')+oval(0,-35,22,5,'#231626')+oval(0,-35,8,3,'#e8583a')+path('#602b14','M17-36V-55L-9-74v33l20-10v15Z')+path('#e99718','M15-38V-54L-9-70v27l22-10v15Z')+oval(-11,-57,12,19,'#70321e')+oval(-11,-57,9,16,'#faba43')+oval(-10,-56,5,8,'#9f4523'),
- tree:g(0,-1,1.5,vase())+box(-3,-53,6,31,'#643a20')+foliage(-4,-42)+foliage(11,-36)+foliage(-9,-28)+blossom(-14,-34,'#fff4cd')+blossom(9,-46,'#ff9388'),
- easel:wood(-4,-72,8,66)+g(-17,0,1,'<g transform="rotate(14)">'+wood(-3,-45,7,46)+'</g>')+g(17,0,1,'<g transform="rotate(-14)">'+wood(-3,-45,7,46)+'</g>')+tile(-29,-63,58,46,'#ffe2a5')+box(-25,-59,50,38,'#88cce8')+oval(11,-51,5,5,'#fff698')+path('#44745e','M-25-31l14-20 16 18 7-6 13 8v10h-50Z')+path('#a5bf45','M-25-31l25 6 25-5v9h-50Z')+wood(-33,-19,66,8),
- swing:wood(-37,-80,7,80)+wood(30,-80,7,80)+wood(-41,-82,82,8)+box(-21,-75,3,59,'#603016')+box(18,-75,3,59,'#603016')+wood(-25,-20,50,9)+times(4,i=>g(-33+22*i,-76,.78,foliage(0,0)+blossom(3,-5,i%2?'#fff1da':'#ff7c80'))),
- tea:wood(-25,-20,7,21)+wood(18,-20,7,21)+tile(-32,-31,64,16,'#b3693c',5)+tile(-34,-36,68,14,'#ffda83',7)+tile(6,-40,12,10,'#fff3cd',4)+tile(-18,-46,18,16,'#fef2b6',5)+box(-14,-49,11,4,'#883425')+box(-23,-42,6,4,'#fff4cb')+times(2,i=>g(i?35:-35,0,.84,wood(-9,-14,18,14)+tile(-13,-21,26,9,'#518151',4))),
- basket:wood(-25,-26,50,26)+times(3,i=>box(-23,-19+i*6,46,2,'#804122'))+times(8,i=>g(-19+(i%4)*12,i<4?-33:-26,.97,oval(0,0,7,7,'#692223')+oval(0,0,6,6,i%3?'#ee4324':'#efa124')+box(-2,-4,4,2,'#ffedac')+box(1,-8,5,3,'#44733c')))
+// The illustration is shared by the room, its inventory and the collection.
+// Each entry gives the source rectangle, then the display size at the floor.
+const sprites={
+ shelf:[25,2,262,308,77,91],hearth:[317,10,296,297,86,85],
+ couch:[621,48,319,254,81,62],desk:[944,18,303,290,66,61],
+ flowers:[32,316,253,305,46,54],piano:[315,333,300,291,88,84],
+ radio:[678,315,244,305,54,67],tree:[961,313,259,308,51,60],
+ easel:[43,626,228,295,54,71],swing:[312,627,305,291,93,89],
+ tea:[625,640,315,278,70,59],basket:[957,632,272,278,44,45],
+ bed:[7,925,300,322,94,100],scope:[340,926,249,321,49,63],
+ vanity:[626,924,290,323,75,83],chair:[945,927,291,320,57,61]
 };
+const art=Object.fromEntries(Object.entries(sprites).map(([id,[x,y,a,b,w,h]])=>[id,
+ `<svg x="${-w/2}" y="${-h}" width="${w}" height="${h}" viewBox="${x} ${y} ${a} ${b}" preserveAspectRatio="xMidYMax meet" overflow="hidden"><use href="#cottage-decor"/></svg>`
+]));
+function furnitureSheet(indoor){
+ const src=document.documentElement.dataset.furniture||'../park/furniture-3f.webp';
+ return `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><image id="cottage-decor" href="${src}" width="1254" height="1254"/><radialGradient id="room-gold"><stop stop-color="#fff6ab" stop-opacity=".72"/><stop offset=".36" stop-color="#ffc645" stop-opacity=".32"/><stop offset="1" stop-color="#ff9128" stop-opacity="0"/></radialGradient>${indoor?'<image id="house-floors" href="'+(document.documentElement.dataset.rooms||'../park/rooms-3f.webp')+'" width="1024" height="1536" preserveAspectRatio="none"/>':''}</defs></svg>`
+}
 function skyWindow(phase,sky,w,h){
  const dark=phase==='night',c={day:'#86d5f0',dawn:'#ffd3a5',night:'#243c6b',dusk:'#ee9974'}[phase];
  return box(0,0,w,h,c)+oval(w*.65,h*.36,h*.14,h*.14,dark?'#fff2c8':'#fff8ad')+
@@ -189,7 +189,7 @@ function skyWindow(phase,sky,w,h){
   box(0,h*.86,w,h*.14,dark?'#27616b':'#57a8bb')+
   (sky==='clear'?'':times(30,i=>g(3+(i*27)%(w-7),5+(i*17)%(h-10),1,sky==='snow'?oval(0,0,1.8,1.8,'#fff'):path('#daefff','M0 0l-2 5h1l2-5Z'))))
 }
-function cabin(phase,sky,outdoor){
+function cabin(phase,sky,outdoor,floor){
  const night=phase==='night',dusk=phase==='dusk',shade=night?'#10123877':dusk?'#97172822':'none';
  if(outdoor){
   const cherry=(x,y,k)=>g(x,y,k,oval(0,0,41,6,'#2b401c66')+
@@ -210,20 +210,26 @@ function cabin(phase,sky,outdoor){
    times(2,i=>g(i?412:15,190,1.2,wood(-4,-44,8,45)+wood(-8,-6,16,7)+tile(-9,-53,18,20,'#ffdf7c')+box(-4,-51,6,15,'#fff5ac')+path('#533429','M-13-52l13-12 13 12Z')))+
    times(23,i=>g(i*20,219,1+(i%4)*.13,foliage(0,0)+blossom(0,-9,['#ffe9cd','#ff93ae','#fce995'][i%3])))+box(0,0,432,214,shade)
  }
- const window=g(165,19,1,wood(-6,-5,114,78)+tile(-2,-2,106,72,'#fff6b2')+skyWindow(phase,sky,102,68)+wood(48,-3,6,74)+wood(-3,26,108,5)+wood(-12,67,125,8));
- const curtain=path('#6f2c2b','M-4-3h41Q22 34 7 42l10 29H-7Z')+path('#b5403c','M-2-1h35Q22 27 4 41l10 28H-5Z')+path('#f48054','M5 0h9L2 41l6 28H1L0 41Z')+box(-6,39,16,5,'#ffbc46');
- return box(0,0,432,214,'#edbf7e')+times(28,i=>box(i*16,0,3,110,'#e6ae63')+times(4,j=>path('#ffda8e',`M${i*16+10} ${13+j*26}l3 4-3 4-3-4Z`)))+
-  box(0,75,432,35,'#864625')+times(22,i=>box(i*20,76,17,34,'#af6233'))+wood(-2,73,436,7)+wood(-2,105,436,7)+
-  times(6,i=>box(0,112+i*18,432,18,'#8f472c')+times(6,j=>{
-   let x=(j-1)*105+(i%2)*46,y=112+i*18;
-   return box(x,y,103,16,['#db914e','#d3864c','#e6a45e'][(j+i)%3])+box(x+2,y,101,2,'#f4bb70')+box(x+11,y+8,26,2,'#a8643544')+box(x+72,y+5,25,1,'#a8643566')
-  }))+wood(-2,-2,436,14)+times(4,i=>wood([0,122,298,421][i],3,12,109))+
-  window+g(165,19,1,curtain)+g(267,19,1,'<g transform="scale(-1 1)">'+curtain+'</g>')+wood(145,11,142,8)+
-  g(173,87,.78,flowerPot)+g(253,87,.58,flowerPot)+
-  times(2,i=>g(i?297:135,13,1,box(-1,0,3,22,'#4e3023')+oval(0,26,22,21,'#fff29757')+tile(-7,17,15,20,'#ffcb55',3)+box(-3,21,7,12,'#fff6a2')+box(-10,16,21,4,'#603024')+box(-8,34,17,4,'#603024')))+
-  times(2,i=>g(i?403:26,9,1,box(-1,0,3,22,'#734221')+g(0,31,.7,flowerPot)))+
-  oval(216,164,109,39,'#713036')+oval(216,162,107,38,'#bd493b')+oval(216,162,99,34,'#ffc763')+oval(216,162,95,32,'#973833')+oval(216,162,83,26,'#d36344')+
-  times(24,i=>g(216+Math.sin(i*.2618)*89,162+Math.cos(i*.2618)*29,1,path('#ffe594','M-4 0l4-2 4 2-4 2Z')))+box(0,0,432,214,night?'#30113447':dusk?'#8e26291a':'none')
+ // Each floor has a different window. Clip the local sky to the glass.
+ const glass=[
+  'M151 96V56a14 14 0 0 1 28 0V96ZM187 99V56a29 29 0 0 1 58 0V99ZM253 96V56a14 14 0 0 1 28 0V96Z',
+  'M166 103V49a50 50 0 0 1 100 0V103Z',
+  'M162 60a54 50 0 1 0 108 0a54 50 0 1 0-108 0Z'
+ ][floor];
+ const glow='url(#room-gold)',light=night||dusk,dim=night?'#15133054':dusk?'#9d381521':phase==='dawn'?'#fa9e6c19':'none';
+ const sill= floor===0?100:floor===1?106:114;
+ const [lx,ly]=[[96,56],[119,58],[139,71]][floor];
+ const glints=times(14,i=>g(170+i*37%92,12+i*47%66,i%3?.38:.76,path('#fff7bd','M0-4L1-1 4 0 1 1 0 4-1 1-4 0-1-1Z')));
+ const flurry=sky==='clear'?'':times(36,i=>g(149+i*37%131,8+i*43%99,.8,sky==='snow'?oval(0,0,1.6,1.6,'#fff'):path('#e6f8ffbd','M0 0l-1 5h1l1-5Z')));
+ return `<defs><clipPath id="cottage-pane-${floor}"><path d="${glass}"/></clipPath>
+ </defs>
+ <svg width="432" height="214" viewBox="1 ${floor*512+2} 1022 508" preserveAspectRatio="none" overflow="hidden">
+ <use href="#house-floors"/></svg>
+ ${box(0,0,432,214,dim)}
+ <g clip-path="url(#cottage-pane-${floor})">${floor<2&&light?box(142,0,150,112,night?'#121c53b0':'#ee723253'):''}
+ ${night&&floor<2&&sky==='clear'?glints:''}${flurry?'<g class="snowglass">'+flurry+'</g>':''}</g>
+ ${[lx,432-lx].map(x=>oval(x,ly,light?25:14,light?30:16,glow)).join('')}
+ ${floor===2?'':oval(216,sill+47,83,18,'#ffe79d12')}`
 }
 
 const roomCSS=`
@@ -235,12 +241,27 @@ const roomCSS=`
 #town-pane .stage button.placehere:is(:hover,:focus-visible){border-color:#fff3c0;background:#ffe9a532}
 #town-pane .stage button.swap{border-color:#fff8da;box-shadow:0 0 0 2px #174d44;background:#ffffcd38}
 #town-pane .stage button.chosen{border:2px solid #fff9b1;background:#ffee4633;box-shadow:0 0 0 2px #c8762a}
-#town-pane .t-flame{animation:firelit .9s steps(3) infinite alternate;transform-origin:center bottom;transform-box:fill-box}
-@keyframes firelit{to{transform:scale(.93,.74)}}
-#town-pane .stage.quiet .t-flame,body.away #town-pane .t-flame{animation:none}
-#town-pane .wardrobe{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:6px}
+#town-pane .floors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border:1px solid #e1cc9b;padding:3px;border-radius:12px;background:#f9edce;gap:3px}
+#town-pane .floors button{display:flex;align-items:center;justify-content:center;gap:6px;background:none;border-color:transparent;min-width:0;padding:5px 2px;color:#76522d}
+#town-pane .floors b{font:700 12px/1.5 var(--ui);border:1px solid #c4934d91;border-radius:5px;padding:0 5px;color:#8d5921}
+#town-pane .floors button[aria-pressed=true]{color:#fffbe9;background:var(--room);border-color:#52362255;border-radius:9px}
+#town-pane .floors button[aria-pressed=true] b{color:#ffe6aa;border-color:#fbc87a99}
+#town-pane .t-flame{animation:firelit 1.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes firelit{to{opacity:.46}}
+@keyframes driftglass{to{transform:translate(-3px,9px)}}
+#town-pane .snowglass{animation:driftglass 1.7s ease-in-out infinite alternate}
+#town-pane .quiet :is(.t-flame,.snowglass),body.away #town-pane :is(.t-flame,.snowglass){animation:none}
+#town-pane .wardrobe{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));gap:6px}
+#town-pane .furnish:not([aria-pressed=true]):has(small[data-set]){background:#fff1d1;border-color:#d4ab66}
+#town-pane .furnish:not([aria-pressed=true]) small[data-set]{color:#82501d}
+@media(max-width:680px){
+ #town-pane .floors button{font-size:12px;gap:4px;line-height:1.12;min-height:35px}
+ #town-pane .floors b{font-size:11px;padding:0 3px}
+ #town-pane .seg button{padding-inline:8px}
+}
+@media(max-width:360px){#town-pane .floors button{flex-direction:column;gap:2px}}
 #town-pane button.furnish{display:block;white-space:normal;min-width:0;font-size:13px;line-height:1.3;padding:4px 2px 6px;overflow-wrap:anywhere}
-#town-pane .furnish svg{display:block;height:43px;width:100%;margin:0 auto 4px}
+#town-pane .furnish>svg{display:block;height:43px;width:100%;margin:0 auto 4px}
 #town-pane .furnish small{white-space:normal;display:block;font-size:12px;font-weight:500;color:inherit}
 #town-pane .furnish[aria-pressed=true]{background:#d6eee0;color:#104837;outline:1px solid #174835}
 #town-pane .h-hint{min-height:37px;margin:0 0 9px;justify-content:space-between}
@@ -250,47 +271,87 @@ const roomCSS=`
 #town-pane .display button.waiting{background:#f7f2df;border-color:#dfd4b9}
 #town-pane .display .waiting svg{filter:grayscale(.85);opacity:.58}
 #town-pane .display small{display:block;margin-top:4px}
-#town-pane .display svg{width:38px;min-width:32px;height:38px;flex-shrink:0;color:#b05523}
+#town-pane .display button>svg{width:38px;min-width:32px;height:38px;flex-shrink:0;color:#b05523}
 #town-pane .budget{margin:12px 0;background:#fff0cc;padding:10px 14px;border-radius:10px}
 #town-pane .budget summary{cursor:pointer;font-weight:bold}
 #town-pane .budget div{margin-top:7px;border-top:1px solid #d4ae6c;padding-top:7px;line-height:1.8}
 #town-pane .tabs{display:flex;justify-content:space-between;align-items:center;gap:5px}
 @media(max-width:630px){
  #town-pane .wardrobe{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
- #town-pane .furnish svg{height:32px}
+ #town-pane .furnish>svg{height:32px}
  #town-pane .furnish small{font-size:10px}
  #town-pane button.furnish{font-size:12px}
  #town-pane .display{grid-template-columns:repeat(2,1fr);gap:6px}
  #town-pane .display button{padding:8px;font-size:13px;gap:6px;white-space:normal;overflow-wrap:anywhere}
- #town-pane .display svg{width:30px}
+ #town-pane .display button>svg{width:30px}
  #town-pane .tabs .seg{width:auto;flex:1}
  #town-pane .tabs button{font-size:13px;padding:7px}
  #town-pane .tpill{font-size:12px;padding:6px}
 }
 @media(max-width:356px){#town-pane .wardrobe{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:750px) and (max-height:800px){dialog.home{width:min(740px,94vw)}#town-pane .stage{max-width:71dvh;margin-inline:auto}#town-pane .tpad{padding-block:10px}}
+#town-pane .dollhouse{isolation:isolate;display:flex;margin-top:12px;gap:10px;align-items:center;overflow:hidden;border:3px solid #58301f;border-radius:14px;background:radial-gradient(ellipse at 84% 34%,#54867566,transparent 42%),linear-gradient(130deg,#352321,#194e49 58%,#113b39);box-shadow:inset 0 0 0 2px #d8a85e}
+#town-pane .stack{width:clamp(44%,62dvh - 145px,64%);flex:none;border-right:4px solid #633922;background:#693718}
+#town-pane button.cutaway{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:#452218;aspect-ratio:2.018;line-height:1}
+#town-pane button.cutaway+button{border-top:3px solid #603221}
+#town-pane .cutaway svg{display:block}
+#town-pane .cutaway>svg{width:100%;height:100%}
+#town-pane .cutaway span{position:absolute;top:6px;left:6px;background:#301b19eb;color:#ffefca;border:1px solid #ffd780a8;border-radius:6px;padding:5px 7px;font-size:12px;transition:background .15s}
+#town-pane .cutaway b{color:#ffda80;margin-right:3px}
+#town-pane .cutaway:is(:hover,:focus-visible){z-index:1;outline:2px solid #ffe496;outline-offset:-2px}
+#town-pane .cutaway:is(:hover,:focus-visible) span{background:#155a4d;color:white}
+#town-pane .welcome{flex:1;display:grid;justify-items:center;gap:18px;padding:15px 10px 15px 0;color:#fff1c8;text-align:center}
+#town-pane .welcome img{width:min(90%,26dvh);height:auto;filter:drop-shadow(0 5px 4px #10152280)}
+#town-pane .welcome span{font:700 clamp(14px,1.2vw,17px) var(--serif);letter-spacing:.04em}
+#town-pane .welcome div{display:grid;gap:9px;width:min(90%,218px)}
+#town-pane .welcome button{display:flex;gap:12px;align-items:center;text-align:left;background:#fff3d2;color:#57381d;box-shadow:0 2px #84502a;border-radius:9px;padding:8px 10px;font-size:15px}
+#town-pane .welcome b{color:white;background:var(--room);padding:3px 7px;border-radius:6px;font-size:13px}
+#town-pane .welcome i{font:700 19px/1 var(--ui);margin-left:auto}
+#town-pane .wardrobe button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:0}
+#town-pane .furnish small{margin-top:auto}
+@media(max-width:695px){
+ #town-pane .dollhouse{display:block;margin-top:10px}
+ #town-pane .stack{width:100%;border:0}
+ #town-pane .welcome{padding:8px}
+ #town-pane .welcome span{font-size:13px}
+ #town-pane .welcome div,#town-pane .welcome img{display:none}
+ #town-pane .tabs .seg{gap:3px;flex-wrap:nowrap}
+ #town-pane .tabs .seg button{padding-inline:4px;font-size:12px}
+ #town-pane .tabs .tpill{font-size:12px;padding:6px}
+ #town-pane .cutaway span{font-size:11px;padding:4px 6px}
+}
+@media(max-width:365px){#town-pane .tabs .seg button{font-size:11px;padding-inline:2px}#town-pane .tabs .tpill{font-size:11px;padding-inline:3px}}
 `;
 function cottage(env,put,button,action){
  const {root,t,ic,ctrl,petPic,hikerBody,skyState,rewards,quiet}=env;
  const dialog=root.closest('dialog');
- const layout=[[62,120],[369,120],[62,193],[369,193],[216,160]];
+ // Slots 0 and 1 are the original downstairs and garden save rows.
+ const levels=[0,2,3],floorNames=t(['Lounge','Music study','Star loft'],['会客厅','琴书室','星光阁楼']);
+ const first=Number(new URLSearchParams(location.search).get('floor'));
+ let floor=first===2||first===3?first-1:0;
+ const room=()=>tab===1?1:levels[floor];
  const pos=t(['Back left','Back right','Front left','Front right','Centre'],['左后','右后','左前','右前','中间']);
- const names=t(['Room','Yard','Collection'],['屋里','小院','收藏']);
+ const names=t(['Decorate','Yard','Shelf','House'],['布置','小院','收藏','全屋']),tones=['#9c4536','#195d52','#434b7c'];
+ // Availability mask: lounge 1, garden 2, study 4, loft 8.
  const cats={
-  shelf:[t('Books','藏书架'),0,1],hearth:[t('Hearth','壁炉'),0,1],couch:[t('Sofa','沙发'),0,1],desk:[t('Desk','书桌'),0,1],
-  flowers:[t('Roses','蔷薇花盆'),0,3],piano:[t('Piano','钢琴'),30,1],radio:[t('Gramophone','留声机'),15,1],tree:[t('Citrus','金橘树'),15,3],
-  easel:[t('Easel','画架'),20,3],swing:[t('Swing','秋千'),25,2],tea:[t('Tea','茶桌'),0,2],basket:[t('Apples','苹果篮'),10,2]
+  shelf:[t('Books','藏书架'),0,13],hearth:[t('Hearth','壁炉'),0,5],couch:[t('Sofa','沙发'),0,13],desk:[t('Desk','书桌'),0,13],
+  flowers:[t('Roses','蔷薇花盆'),0,15],piano:[t('Piano','钢琴'),30,5],radio:[t('Phono','留声机'),15,13],tree:[t('Citrus','金橘树'),15,11],
+  easel:[t('Easel','画架'),20,7],swing:[t('Swing','秋千'),25,2],tea:[t('Tea','茶桌'),0,3],basket:[t('Apples','苹果篮'),10,2],
+  bed:[t('Bed','星月床'),0,8],scope:[t('Scope','望远镜'),0,12],vanity:[t('Vanity','梳妆台'),0,8],chair:[t('Chair','读书椅'),0,12]
  };
- const large=['shelf','hearth','swing','piano','radio','easel'],fits=(id,n)=>!large.includes(id)||n<2;
- const defaultPlaces=[['shelf','hearth','couch','flowers','desk'],[null,'flowers',null,null,'tea']];
- const owned=(state,id)=>!cats[id][1]||state.bought.includes(id);
+ const large=['shelf','hearth','swing','piano','radio','easel','bed','vanity'],fits=(id,n)=>!large.includes(id)||n<2;
+ const defaultPlaces=[
+  ['shelf','hearth','couch','flowers','tea'],[null,'flowers',null,null,'tea'],
+  ['flowers','piano','chair','couch','desk'],['bed','vanity','flowers','chair','scope']
+ ];
+ const owned=(state,id,i=room())=>!cats[id][1]||state.bought.includes(id)||(i===2&&id==='piano');
  const inventory=i=>Object.keys(cats).filter(id=>cats[id][2]&(1<<i));
  function check(data){
   const valid=data&&typeof data==='object',h={display:Number.isInteger(data?.display)&&data.display>=0&&data.display<=8?data.display:null,bought:Object.keys(cats).filter(k=>cats[k][1]&&Array.isArray(data?.bought)&&data.bought.includes(k))};
   h.places=defaultPlaces.map((row,i)=>{
    const a=valid?data.places?.[i]:null;
    if(!Array.isArray(a)||a.length!==5)return row.slice();
-   return a.map((id,k)=>inventory(i).includes(id)&&owned(h,id)&&fits(id,k)&&a.indexOf(id)===k?id:null)
+   return a.map((id,k)=>inventory(i).includes(id)&&owned(h,id,i)&&fits(id,k)&&a.indexOf(id)===k?id:null)
   });return h
  }
  let ok=true;
@@ -299,7 +360,7 @@ function cottage(env,put,button,action){
   try{const stored=localStorage.getItem(homeKey);return check(stored?JSON.parse(stored):tempHouse)}
   catch{ok=false;return check(tempHouse)}
  }
- let house=read(),tab=0,pick='',mode='',notice='',r=rewards();
+ let house=read(),tab=levels[first-1]!==undefined?0:3,pick='',mode='',notice='',r=rewards();
  const total=()=>30+r.coins+5*(r.wins+r.stamps+r.cases);
  const spent=()=>house.bought.reduce((a,id)=>a+cats[id][1],0);
  const money=()=>Math.max(0,total()-spent());
@@ -312,8 +373,9 @@ function cottage(env,put,button,action){
  function update(){
   r=rewards();
   const {phase,sky}=skyState(),yard=tab===1;
-  const head=`<div class="tabs"><div class="seg">${names.map((n,i)=>button('tab.'+i,n,i===tab)).join('')}</div>
+  const head=furnitureSheet(!yard&&tab!==2)+`<div class="tabs"><div class="seg">${[3,0,1,2].map(i=>button('tab.'+i,names[i],i===tab)).join('')}</div>
   ${button('budget',t('Budget ','布置金 ')+money(),null,'class="tpill"')}</div>`;
+  const floors=tab!==0?'':`<div class="floors" role="group" aria-label="${t('Floors','楼层')}">${floorNames.map((name,i)=>button('floor.'+i,'<b>'+(1+i)+'F</b>'+name,floor===i,'style="--room:'+tones[i]+'"')).join('')}</div>`;
   const budget=`<details class="budget"><summary>${t('How to earn decorating coins','怎样赚布置金？')}</summary>
    <div>${t('Moving-in gift','入住礼物')} +30　${t('First correct answers','答题奖励')} +${r.coins}　${t('Levels','游戏过关')} +${r.wins*5}　${t('Tickets','车票')} +${r.stamps*5}　${t('Cases','破案')} +${r.cases*5}　${t('Spent','已购入')} −${spent()}<br>
    ${t('Earn 10 per new quiz or practice answer and 5 per new level, ticket or case. Decorating leaves passport and auto chess coins untouched.','每道闯关题或复习题首次答对得 10 金，每个新关卡、车票或案件得 5 金。购买家具只用布置金，不扣护照和自走棋金币。')}</div></details>`;
@@ -335,34 +397,58 @@ function cottage(env,put,button,action){
    const cards=set.map(([has,name,how,to,pic,symbol],i)=>`<button ${has?'data-town="display.'+i+'"':i===1||i===2?'data-town="earn.'+i+'"':'data-do="'+to+'"'} class="${has?'':'waiting'}">${pic?`<svg viewBox="-46 -76 92 84" aria-hidden="true">${pic}</svg>`:symbol==='pet'||symbol==='star'?petPic(symbol==='star'?3:0):ic(symbol)}<span>${name}<small>${has?(show===i?t('On the sill','窗台展示中'):t('Display','摆上窗台')):how}</small></span></button>`).join('');
    put(head+warning+`<div style="margin-top:15px"><b>${t('Town souvenirs','我的小镇纪念品')}　${set.filter(a=>a[0]).length} / ${set.length}</b></div><div class="display">${cards}</div><div class="trow">${ctrl("adventure",t("Town keepsakes","小镇纪念册"))}<small>${t("Choose a souvenir to display it on your windowsill.","选一件已收藏的纪念品，放在小屋窗台上。")}</small></div>${foot}`);return
   }
-  const row=house.places[tab],from=row.indexOf(pick);
-  let souvenir='';
-  if(!yard&&show>=0){
-   const pic=set[show][4]||(show===6||show===7?petPic(show===6?0:3).replace('<svg ','<svg x="-10" y="-20" width="20" height="20" '):volumes(-11,0,4));
-   souvenir=g(216,86,[.33,.48,.34,.46,1,.31,1.25,1.25,.46][show],pic)
-  }
-  const hero=g(140,138,1.72,oval(11,25,9,2,'#49251955')+tile(6,20,6,6,'#a35833')+tile(12,20,6,6,'#a35833')+hikerBody());
+  const layout=yard?[[62,120],[369,120],[62,193],[369,193],[216,160]]:[[56,144],[376,144],[78,201],[354,201],[216,173]];
+  const row=house.places[room()],from=row.indexOf(pick);
+  const hero=g(139,141,1.68,oval(11,25,9,2,'#49251955')+tile(6,20,6,6,'#a35833')+tile(12,20,6,6,'#a35833')+hikerBody());
   const pal=r.pet===3&&r.star?3:r.buddy&&[1,2].includes(r.pet)?r.pet:0;
-  const nest=oval(275,179,25,8,'#6f3620')+oval(275,177,23,7,'#f1b866')+oval(275,177,18,5,'#b05635')+
-   (r.buddy||r.star?petPic(pal).replace('<svg ','<svg x="257" y="144" width="36" height="36" '):g(275,170,.72,cushion(-10,-9,'#da7939')));
-  const piece=n=>row[n]?g(...layout[n],1,oval(0,0,46,6,'#48182349')+art[row[n]]):'';
+  const friend=r.buddy||r.star?oval(275,180,15,4,'#3c140e55')+petPic(pal).replace('<svg ','<svg x="257" y="145" width="36" height="36" '):'';
+  const renderFloor=f=>{
+   const furniture=house.places[yard?1:levels[f]];
+   let souvenir='';
+   if(!yard&&show>=0){
+    const pic=set[show][4]||(show===6||show===7?petPic(show===6?0:3).replace('<svg ','<svg x="-10" y="-20" width="20" height="20" '):volumes(-11,0,4));
+    souvenir=g(216,[100,106,114][f],[.33,.48,.34,.46,1,.31,1.25,1.25,.46][show],pic)
+   }
+   const piece=n=>{
+    const id=furniture[n];if(!id)return '';
+    const w=sprites[id][4];
+    const light=id==='hearth'?'<ellipse class="t-flame" cy="-17" rx="25" ry="22" fill="url(#room-gold)"/>':'';
+    return g(...layout[n],1,oval(0,-1,w*.48,4,'#320f1554')+oval(0,-1,w*.35,3,'#2209144a')+art[id]+light)
+   };
+   return `<svg viewBox="0 0 432 214" preserveAspectRatio="none" aria-hidden="true">
+    ${cabin(phase,sky,yard,f)}${souvenir}
+    ${piece(0)+piece(1)+piece(4)+piece(2)+piece(3)}
+    ${f===floor?'<g shape-rendering="crispEdges">'+hero+friend+'</g>':''}</svg>`
+  };
+  if(tab===3){
+   const order=[2,1,0],front=document.documentElement.dataset.cottage||'../park/cottage-3f.webp';
+   const stack=order.map(i=>button('floor.'+i,renderFloor(i)+'<span><b>'+(i+1)+'F</b> '+floorNames[i]+'</span>',null,'class="cutaway"')).join('');
+   const enter=order.map(i=>button('floor.'+i,'<b>'+(i+1)+'F</b> '+floorNames[i]+'<i aria-hidden="true">›</i>',null,'style="--room:'+tones[i]+'"')).join('');
+   put(head+warning+`<div class="dollhouse${quiet?' quiet':''}">
+    <div class="stack">${stack}</div><div class="welcome">
+     <img alt="" width="244" height="244" src="${front}">
+     <span>${t('Choose a floor to decorate','点任一层，进屋布置')}</span>
+     <div>${enter}</div>
+    </div></div>`+budget);
+   return
+  }
   const slots=layout.map(([x,y],i)=>{
    const id=row[i],can=mode==='move'&&i!==from&&fits(pick,i)&&(!id||from<0||fits(id,from)),label=pos[i]+(id?' · '+cats[id][0]:'');
-   const height=i<2?92:63;
+   const height=i<2?98:62;
    return button('space.'+i,can?'<i>+</i>':'',null,`class="placehere ${can?'swap':pick&&from===i?'chosen':id?'':'empty'}" ${!id&&!can?'disabled':''} aria-label="${label}" style="left:${x/4.32}%;top:${y/2.14}%;width:23.5%;height:${height/2.14}%"`)
   }).join('');
-  const scene=`<div class="stage${quiet?' quiet':''}"><svg viewBox="0 0 432 214" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">${cabin(phase,sky,yard)}${souvenir}${piece(0)+piece(1)+piece(4)+piece(2)+piece(3)+hero+nest}</svg>${slots}</div>`;
-  const items=inventory(tab).map(id=>{
-   const [name,price]=cats[id],tiny=['tree','flowers','basket','tea','couch'].includes(id);
-   const caption=owned(house,id)?row.includes(id)?t('In place','已摆放'):t('Place','可摆放'):cost(price);
-   return button('item.'+id,`<svg viewBox="-50 ${tiny?-67:-112} 100 ${tiny?72:117}" aria-hidden="true" shape-rendering="crispEdges">${art[id]}</svg>${name}<small>${caption}</small>`,pick===id,'class="furnish"')
+  const scene=`<div class="stage${quiet?' quiet':''}">${renderFloor(floor)}${slots}</div>`;
+  const items=inventory(room()).map(id=>{
+   const [name,price]=cats[id],inUse=row.includes(id),[,,,,w,h]=sprites[id];
+   const caption=owned(house,id)?inUse?t('In place','已摆放'):t('Place','可摆放'):cost(price);
+   return button('item.'+id,`<svg viewBox="${-w/2-3} ${-h-3} ${w+6} ${h+6}" aria-hidden="true">${art[id]}</svg>${name}<small${inUse?' data-set':''}>${caption}</small>`,pick===id,'class="furnish"')
   }).join('');
-  let hint=notice||t('Choose furniture to place or move it.','选家具布置，也可以直接点场景里的物件。'),buttons='';
+  let hint=notice||t(floor===1&&!yard?'A piano comes with this floor. Select furniture to move it.':'Select a piece to move it or put it away.',floor===1&&!yard?'二楼自带钢琴。点家具就能换位置或收起来。':'点家具就能换位置或收起来，每层的布置会单独保存。'),buttons='';
   if(pick){
    const [name,price]=cats[pick];
    if(mode==='buy'){
     const enough=money()>=price;
-    hint=name+' · '+(enough?t('Balance after purchase ','买完还剩 ')+cost(money()-price):t('Still need ','还差 ')+cost(price-money()));
+    hint=name+(pick==='piano'?t(' for 1F · ','（一楼用） · '):' · ')+(enough?t('Balance after purchase ','买完还剩 ')+cost(money()-price):t('Still need ','还差 ')+cost(price-money()));
     buttons=enough?button('buy',t('Buy for ','花 ')+cost(price)+t('',' 购入'),null,'class="do-it"'):button('budget',t('Earn coins','怎样赚？'))
    }else{
     hint=name+' · '+(from>=0?t('Select + to swap.','点 ＋ 换位置。'):t('Select + to place. Replaced items are kept.','点 ＋ 摆放，原物件会收好。'));
@@ -370,15 +456,16 @@ function cottage(env,put,button,action){
    }
    buttons+=button('cancel',t('Cancel','取消'))
   }
-  put(head+warning+scene+`<div class="h-hint trow"><small aria-live="polite">${hint}</small><div class="trow">${buttons}</div></div><div class="wardrobe">${items}</div>${foot}`)
+  put(head+warning+floors+scene+`<div class="h-hint trow"><small aria-live="polite">${hint}</small><div class="trow">${buttons}</div></div><div class="wardrobe">${items}</div>${foot}`)
  }
  action((k,v)=>{
+  if(k==='floor'){floor=+v;tab=0;reset();dialog.scrollTop=0}
   if(k==='tab'){tab=+v;reset();dialog.scrollTop=0}
   if(k==='budget'){
    const el=root.querySelector('details');el.open=true;dialog.scrollTop=dialog.scrollHeight;return
   }
   if(k==='display'){
-   house=read();house.display=+v;persist();tab=0;dialog.scrollTop=0;reset(t('Now on your windowsill.','已经摆上窗台了。'))
+   house=read();house.display=+v;persist();tab=0;floor=0;dialog.scrollTop=0;reset(t('Now on your windowsill.','已经摆上窗台了。'))
   }
   if(k==='earn'){
    const chair=v==='1'?'readingBench':'left';
@@ -399,7 +486,7 @@ function cottage(env,put,button,action){
   }
   if(k==='space'||k==='store'){
    house=read();
-   const row=house.places[tab],from=row.indexOf(pick);
+   const row=house.places[room()],from=row.indexOf(pick);
    if(k==='store'&&from>=0){row[from]=null;persist();reset(t('Stored. Place it again for free.','已收好，随时可以免费摆回来。'))}
    if(k==='space'){
     const n=+v,id=row[n];
