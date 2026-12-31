@@ -15,7 +15,7 @@ export function mount({root,page,t,ctrl,hikerBody,ic,petPic,palNames,fare,hasFru
 #journey h3{color:#174f40;font:800 clamp(20px,3.6vw,25px)/1.38 var(--serif);margin:0}
 #journey small,.j-cases span{color:#73532f;display:inline-flex;align-items:center;font:700 14px/1.5 var(--ui);gap:6px}
 #journey .ico{width:20px;height:20px}
-#journey button{font:700 15px/1.45 var(--ui);padding:9px 13px;background:#fff7dd;display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:11px;border:1px solid #cdaf71;box-shadow:0 2px #e4ce99;color:#5b421e}
+#journey button{white-space:normal;min-width:0;overflow-wrap:anywhere;font:700 15px/1.45 var(--ui);padding:9px 13px;background:#fff7dd;display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:11px;border:1px solid #cdaf71;box-shadow:0 2px #e4ce99;color:#5b421e}
 #journey button:enabled:hover{filter:brightness(.97);border-color:#518151}
 #journey button:disabled{filter:grayscale(.8);opacity:.6;cursor:default}
 #journey button.j-main,#journey button[aria-pressed=true]{background:#176452;border-color:#1c5044;box-shadow:0 2px #0e473b;color:#fffce6}

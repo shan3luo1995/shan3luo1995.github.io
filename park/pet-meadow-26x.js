@@ -2072,10 +2072,10 @@ dialog.cottage.mq-combat .dcontent{padding:8px 10px}
 }
 
 #cabinplay .mq-fork{text-align:center;font-size:14px}
-#cabinplay .mq-fork>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
-#cabinplay .mq-fork button{border:1px solid #ba935e;background:var(--road);padding:8px;display:grid;grid-template-columns:28px 1fr;gap:3px 7px;align-items:center;text-align:left;color:#52371c;box-shadow:0 2px #a98257}
+#cabinplay .mq-fork>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+#cabinplay .mq-fork button{white-space:normal;overflow-wrap:anywhere;min-width:0;border:1px solid #ba935e;background:var(--road);padding:8px;display:grid;grid-template-columns:28px 1fr;gap:3px 7px;align-items:center;text-align:left;color:#52371c;box-shadow:0 2px #a98257}
 #cabinplay .mq-fork svg{grid-row:span 2;width:27px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-#cabinplay .mq-fork span{font-size:13px;font-weight:600}
+#cabinplay .mq-fork span{white-space:normal;min-width:0;font-size:13px;font-weight:600}
 #cabinplay .mq-fork button:hover{border-color:#38836a;filter:brightness(.97)}
 #cabinplay .mq-diary{background:#ecf3db;padding:4px 8px;font-size:13px;line-height:1.4;color:#225b46;border-radius:7px;text-align:center}
 @media(max-width:530px){#cabinplay .mq-fork button{grid-template-columns:21px 1fr;padding:7px;gap:3px}#cabinplay .mq-fork span{grid-column:span 2;font-size:12px}#cabinplay .mq-fork svg{grid-row:1;width:19px}}
