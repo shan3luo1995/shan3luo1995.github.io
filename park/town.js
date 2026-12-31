@@ -144,7 +144,7 @@ function storageWarning(t){
  return '<div class="h-err">'+t('Storage is unavailable. These changes may be lost on reload.','浏览器暂时无法保存，刷新后可能丢失本次更改。')+'</div>'
 }
 
-// Small, reusable drawings in a shared 432 x 214 coordinate system.
+// Shared drawings. Indoors uses a 540 × 324 grid, the garden keeps its original coordinates.
 const times=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
 const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`;
 const tile=(x,y,w,h,c,r=0)=>box(x,y,w,h,'#452527',r)+box(x+2,y+2,w-4,h-4,c,Math.max(0,r-2));
@@ -164,21 +164,21 @@ const volumes=(x,y,n)=>times(n,i=>{
 // The illustration is shared by the room, its inventory and the collection.
 // Each entry gives the source rectangle, then the display size at the floor.
 const sprites={
- shelf:[25,2,262,308,77,91],hearth:[317,10,296,297,86,85],
- couch:[621,48,319,254,81,62],desk:[944,18,303,290,66,61],
- flowers:[32,316,253,305,46,54],piano:[315,333,300,291,88,84],
- radio:[678,315,244,305,54,67],tree:[961,313,259,308,51,60],
- easel:[43,626,228,295,54,71],swing:[312,627,305,291,93,89],
- tea:[625,640,315,278,70,59],basket:[957,632,272,278,44,45],
- bed:[7,925,300,322,94,100],scope:[340,926,249,321,49,63],
- vanity:[626,924,290,323,75,83],chair:[945,927,291,320,57,61]
+ shelf:[44,10,258,310,64,72],hearth:[337,23,276,296,60,64],
+ couch:[630,77,306,235,74,55],desk:[950,34,281,281,60,57],
+ flowers:[30,332,260,285,34,37],piano:[320,337,298,282,89,83],
+ radio:[678,323,217,296,40,54],tree:[962,328,266,296,46,53],
+ easel:[64,629,199,292,45,63],swing:[314,629,310,292,90,85],
+ tea:[638,634,281,284,55,52],basket:[968,641,243,270,40,38],
+ bed:[31,934,268,307,88,99],scope:[356,935,244,304,53,64],
+ vanity:[657,931,245,309,57,71],chair:[957,933,261,304,51,58]
 };
 const art=Object.fromEntries(Object.entries(sprites).map(([id,[x,y,a,b,w,h]])=>[id,
  `<svg x="${-w/2}" y="${-h}" width="${w}" height="${h}" viewBox="${x} ${y} ${a} ${b}" preserveAspectRatio="xMidYMax meet" overflow="hidden"><use href="#cottage-decor"/></svg>`
 ]));
 function furnitureSheet(indoor){
- const src=document.documentElement.dataset.furniture||'../park/furniture-3f.webp';
- return `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><image id="cottage-decor" href="${src}" width="1254" height="1254"/><radialGradient id="room-gold"><stop stop-color="#fff6ab" stop-opacity=".72"/><stop offset=".36" stop-color="#ffc645" stop-opacity=".32"/><stop offset="1" stop-color="#ff9128" stop-opacity="0"/></radialGradient>${indoor?'<image id="house-floors" href="'+(document.documentElement.dataset.rooms||'../park/rooms-3f.webp')+'" width="1024" height="1536" preserveAspectRatio="none"/>':''}</defs></svg>`
+ const src=document.documentElement.dataset.furniture||'../park/lake-furniture.webp';
+ return `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><image id="cottage-decor" href="${src}" width="1254" height="1254"/><radialGradient id="room-gold"><stop stop-color="#fff6ab" stop-opacity=".72"/><stop offset=".36" stop-color="#ffc645" stop-opacity=".32"/><stop offset="1" stop-color="#ff9128" stop-opacity="0"/></radialGradient>${indoor?'<image id="house-floors" href="'+(document.documentElement.dataset.rooms||'../park/lake-rooms.webp')+'" width="540" height="972" preserveAspectRatio="none"/>':''}</defs></svg>`
 }
 function skyWindow(phase,sky,w,h){
  const dark=phase==='night',c={day:'#86d5f0',dawn:'#ffd3a5',night:'#243c6b',dusk:'#ee9974'}[phase];
@@ -210,32 +210,41 @@ function cabin(phase,sky,outdoor,floor){
    times(2,i=>g(i?412:15,190,1.2,wood(-4,-44,8,45)+wood(-8,-6,16,7)+tile(-9,-53,18,20,'#ffdf7c')+box(-4,-51,6,15,'#fff5ac')+path('#533429','M-13-52l13-12 13 12Z')))+
    times(23,i=>g(i*20,219,1+(i%4)*.13,foliage(0,0)+blossom(0,-9,['#ffe9cd','#ff93ae','#fce995'][i%3])))+box(0,0,432,214,shade)
  }
- // Each floor has a different window. Clip the local sky to the glass.
+ // One shared background sheet. Keep the weather behind the frames and curtains.
  const glass=[
-  'M151 96V56a14 14 0 0 1 28 0V96ZM187 99V56a29 29 0 0 1 58 0V99ZM253 96V56a14 14 0 0 1 28 0V96Z',
-  'M166 103V49a50 50 0 0 1 100 0V103Z',
-  'M162 60a54 50 0 1 0 108 0a54 50 0 1 0-108 0Z'
+  'M260 62V32a15 15 0 0 1 30 0V62Z M102 99V77h58v22Z M425 89V50H470V89Z',
+  'M327 103V56a10 10 0 0 1 21 0v47Z M367 103V42a15 15 0 0 1 30 0v61Z M414 103V56a10 10 0 0 1 21 0v47Z',
+  'M351 75a43 43 0 1 0 86 0a43 43 0 1 0-86 0Z M156 76V54h19v22Z'
  ][floor];
- const glow='url(#room-gold)',light=night||dusk,dim=night?'#15133054':dusk?'#9d381521':phase==='dawn'?'#fa9e6c19':'none';
- const sill= floor===0?100:floor===1?106:114;
- const [lx,ly]=[[96,56],[119,58],[139,71]][floor];
- const glints=times(14,i=>g(170+i*37%92,12+i*47%66,i%3?.38:.76,path('#fff7bd','M0-4L1-1 4 0 1 1 0 4-1 1-4 0-1-1Z')));
- const flurry=sky==='clear'?'':times(36,i=>g(149+i*37%131,8+i*43%99,.8,sky==='snow'?oval(0,0,1.6,1.6,'#fff'):path('#e6f8ffbd','M0 0l-1 5h1l1-5Z')));
- return `<defs><clipPath id="cottage-pane-${floor}"><path d="${glass}"/></clipPath>
- </defs>
- <svg width="432" height="214" viewBox="1 ${floor*512+2} 1022 508" preserveAspectRatio="none" overflow="hidden">
- <use href="#house-floors"/></svg>
- ${box(0,0,432,214,dim)}
- <g clip-path="url(#cottage-pane-${floor})">${floor<2&&light?box(142,0,150,112,night?'#121c53b0':'#ee723253'):''}
- ${night&&floor<2&&sky==='clear'?glints:''}${flurry?'<g class="snowglass">'+flurry+'</g>':''}</g>
- ${[lx,432-lx].map(x=>oval(x,ly,light?25:14,light?30:16,glow)).join('')}
- ${floor===2?'':oval(216,sill+47,83,18,'#ffe79d12')}`
+ const lamps=[
+  [[24,81],[224,54],[326,53],[344,102],[520,125],[504,187]],
+  [[91,82],[185,82],[300,75],[463,75]],
+  [[22,139],[122,60],[199,60],[245,100],[302,94],[481,87]]
+ ][floor];
+ const glow='url(#room-gold)',light=night||dusk;
+ const tint=night?'#121c53a6':dusk?'#ee72324c':phase==='dawn'?'#ffcf9740':'none';
+ const star=(x,y,k)=>g(x,y,k,path('#fff7bd','M0-4L1-1 4 0 1 1 0 4-1 1-4 0-1-1Z'));
+ const stars=floor===2?star(370,61,.83)+star(417,75,.65)+star(395,40,.96):night?times(25,i=>star(112+i*67%355,25+i*47%76,i%3?.42:.74)):'';
+ const flurry=sky==='clear'?'':times(105,i=>g(97+i*71%376,10+i*31%107,.82,sky==='snow'?oval(0,0,1.6,1.6,'#fff'):path('#e6f8ffbd','M0 0l-1 5h1l1-5Z')));
+ const pond=floor===0?`<g fill="none" stroke="#fff2bb" stroke-width=".9">
+  <ellipse class="ripple" cx="425" cy="215" rx="12" ry="4"/>
+  <ellipse class="ripple" style="animation-delay:-2.5s" cx="477" cy="206" rx="8" ry="3"/>
+ </g><g class="glimmer">${star(441,208,.85)+star(464,215,.52)+star(421,204,.6)}</g>`:'';
+ return `<defs><clipPath id="cottage-pane-${floor}"><path d="${glass}"/></clipPath></defs>
+ <svg width="540" height="324" viewBox="0 ${floor*324} 540 324" preserveAspectRatio="none" overflow="hidden">
+  <use href="#house-floors" opacity="${night?.74:dusk?.9:1}"/>
+ </svg>
+ <g clip-path="url(#cottage-pane-${floor})">${floor!==2?box(90,0,400,113,tint):''}
+ ${flurry?'<g class="snowglass">'+flurry+'</g>':'<g class="glimmer">'+stars+'</g>'}</g>
+ ${lamps.map(([x,y])=>oval(x,y,light?28:11,light?32:12,glow)).join('')}${pond}`
 }
 
+
 const roomCSS=`
-#town-pane .stage{position:relative;margin:10px 0;isolation:isolate;overflow:hidden;border-radius:12px;background:#582f19;border:3px solid #64351e;aspect-ratio:2.02}
+#town-pane .stage{position:relative;margin:10px 0;isolation:isolate;overflow:hidden;border-radius:12px;background:#000;border:3px solid #64351e;aspect-ratio:5/3}
+#town-pane .stage.yard{aspect-ratio:2.02;background:#582f19}
 #town-pane .stage>svg{height:100%;width:100%;display:block}
-#town-pane button.placehere{position:absolute;border:2px dashed transparent;background:none;border-radius:9px;padding:0;transform:translate(-50%,-92%);display:flex;justify-content:center;align-items:center;font-size:18px;color:#fff;text-shadow:0 1px 4px #222}
+#town-pane button.placehere{position:absolute;min-height:0;min-width:0;border:2px dashed transparent;background:none;border-radius:9px;padding:0;transform:translate(-50%,-92%);display:flex;justify-content:center;align-items:center;font-size:18px;color:#fff;text-shadow:0 1px 4px #222}
 #town-pane .placehere i{background:#155b4d;border-radius:50%;width:25px;line-height:25px;font-style:normal}
 #town-pane .placehere.empty{pointer-events:none}
 #town-pane .stage button.placehere:is(:hover,:focus-visible){border-color:#fff3c0;background:#ffe9a532}
@@ -250,7 +259,10 @@ const roomCSS=`
 @keyframes firelit{to{opacity:.46}}
 @keyframes driftglass{to{transform:translate(-3px,9px)}}
 #town-pane .snowglass{animation:driftglass 1.7s ease-in-out infinite alternate}
-#town-pane .quiet :is(.t-flame,.snowglass),body.away #town-pane :is(.t-flame,.snowglass){animation:none}
+@keyframes pondRing{0%,68%,100%{opacity:0}0%{transform:scale(.32)}15%{opacity:.82}68%,100%{transform:scale(1.6)}}
+#town-pane .ripple{opacity:0;transform-origin:center;transform-box:fill-box;animation:pondRing 4.8s ease-out infinite}
+#town-pane .glimmer{animation:firelit 2.2s ease-in-out infinite alternate}
+#town-pane .quiet :is(.t-flame,.snowglass,.ripple,.glimmer),body.away #town-pane :is(.t-flame,.snowglass,.ripple,.glimmer){animation:none}
 #town-pane .wardrobe{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));gap:6px}
 #town-pane .furnish:not([aria-pressed=true]):has(small[data-set]){background:#fff1d1;border-color:#d4ab66}
 #town-pane .furnish:not([aria-pressed=true]) small[data-set]{color:#82501d}
@@ -291,12 +303,12 @@ const roomCSS=`
 @media(max-width:356px){#town-pane .wardrobe{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:750px) and (max-height:800px){dialog.home{width:min(740px,94vw)}#town-pane .stage{max-width:71dvh;margin-inline:auto}#town-pane .tpad{padding-block:10px}}
 #town-pane .dollhouse{isolation:isolate;display:flex;margin-top:12px;gap:10px;align-items:center;overflow:hidden;border:3px solid #58301f;border-radius:14px;background:radial-gradient(ellipse at 84% 34%,#54867566,transparent 42%),linear-gradient(130deg,#352321,#194e49 58%,#113b39);box-shadow:inset 0 0 0 2px #d8a85e}
-#town-pane .stack{width:clamp(44%,62dvh - 145px,64%);flex:none;border-right:4px solid #633922;background:#693718}
-#town-pane button.cutaway{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:#452218;aspect-ratio:2.018;line-height:1}
-#town-pane button.cutaway+button{border-top:3px solid #603221}
+#town-pane .stack{width:clamp(39%,52dvh - 114px,59%);flex:none;border-right:3px solid #84512a;background:#000}
+#town-pane button.cutaway{display:block;position:relative;width:100%;padding:0;border:0;border-radius:0;background:#000;aspect-ratio:5/3;line-height:1}
+#town-pane button.cutaway+button{border-top:2px solid #603221}
 #town-pane .cutaway svg{display:block}
 #town-pane .cutaway>svg{width:100%;height:100%}
-#town-pane .cutaway span{position:absolute;top:6px;left:6px;background:#301b19eb;color:#ffefca;border:1px solid #ffd780a8;border-radius:6px;padding:5px 7px;font-size:12px;transition:background .15s}
+#town-pane .cutaway span{position:absolute;bottom:5px;left:5px;background:#301b19eb;color:#ffefca;border:1px solid #ffd780a8;border-radius:6px;padding:5px 7px;font-size:12px;transition:background .15s}
 #town-pane .cutaway b{color:#ffda80;margin-right:3px}
 #town-pane .cutaway:is(:hover,:focus-visible){z-index:1;outline:2px solid #ffe496;outline-offset:-2px}
 #town-pane .cutaway:is(:hover,:focus-visible) span{background:#155a4d;color:white}
@@ -330,7 +342,15 @@ function cottage(env,put,button,action){
  const first=Number(new URLSearchParams(location.search).get('floor'));
  let floor=first===2||first===3?first-1:0;
  const room=()=>tab===1?1:levels[floor];
- const pos=t(['Back left','Back right','Front left','Front right','Centre'],['左后','右后','左前','右前','中间']);
+ const pos=t([
+  ['Kitchen','Nook','Lounge','Garden door','Leaf rug'],
+  ['Back left','Back right','Front left','Front right','Centre'],
+  ['Library','Music alcove','Reading nook','Piano side','Ink rug'],
+  ['Moon rug','Window seat','Closet','Balcony','Star window']
+ ],[
+  ['厨房旁','窗座旁','休息角','花房旁','绿叶地毯'],['左后','右后','左前','右前','中间'],
+  ['藏书区','音乐角','阅读角','琴凳旁','蓝地毯'],['月牙地毯','窗座旁','衣橱旁','露台','星窗下']
+ ]);
  const names=t(['Decorate','Yard','Shelf','House'],['布置','小院','收藏','全屋']),tones=['#9c4536','#195d52','#434b7c'];
  // Availability mask: lounge 1, garden 2, study 4, loft 8.
  const cats={
@@ -397,47 +417,58 @@ function cottage(env,put,button,action){
    const cards=set.map(([has,name,how,to,pic,symbol],i)=>`<button ${has?'data-town="display.'+i+'"':i===1||i===2?'data-town="earn.'+i+'"':'data-do="'+to+'"'} class="${has?'':'waiting'}">${pic?`<svg viewBox="-46 -76 92 84" aria-hidden="true">${pic}</svg>`:symbol==='pet'||symbol==='star'?petPic(symbol==='star'?3:0):ic(symbol)}<span>${name}<small>${has?(show===i?t('On the sill','窗台展示中'):t('Display','摆上窗台')):how}</small></span></button>`).join('');
    put(head+warning+`<div style="margin-top:15px"><b>${t('Town souvenirs','我的小镇纪念品')}　${set.filter(a=>a[0]).length} / ${set.length}</b></div><div class="display">${cards}</div><div class="trow">${ctrl("adventure",t("Town keepsakes","小镇纪念册"))}<small>${t("Choose a souvenir to display it on your windowsill.","选一件已收藏的纪念品，放在小屋窗台上。")}</small></div>${foot}`);return
   }
-  const layout=yard?[[62,120],[369,120],[62,193],[369,193],[216,160]]:[[56,144],[376,144],[78,201],[354,201],[216,173]];
+  // Coordinates are feet on the floor. The overview and the interactive targets share these anchors.
+  const layouts=[
+   [[59,179],[295,163],[61,240],[309,228],[130,236]],
+   [[51,176],[389,188],[179,203],[313,221],[115,198]],
+   [[151,196],[310,198],[82,217],[430,255],[401,189]]
+  ];
+  const W=yard?432:540,H=yard?214:324;
+  const layout=yard?[[62,120],[369,120],[62,193],[369,193],[216,160]]:layouts[floor];
   const row=house.places[room()],from=row.indexOf(pick);
-  const hero=g(139,141,1.68,oval(11,25,9,2,'#49251955')+tile(6,20,6,6,'#a35833')+tile(12,20,6,6,'#a35833')+hikerBody());
   const pal=r.pet===3&&r.star?3:r.buddy&&[1,2].includes(r.pet)?r.pet:0;
-  const friend=r.buddy||r.star?oval(275,180,15,4,'#3c140e55')+petPic(pal).replace('<svg ','<svg x="257" y="145" width="36" height="36" '):'';
   const renderFloor=f=>{
-   const furniture=house.places[yard?1:levels[f]];
+   const furniture=house.places[yard?1:levels[f]],points=yard?layout:layouts[f];
+   const [x,y]=yard?[157,183]:[[212,209],[238,204],[243,203]][f];
+   const k=yard?1.68:1.49,dx=yard?118:30,dy=yard?-3:1;
+   const hero=g(x-11*k,y-25*k,k,oval(11,25,9,2,'#49251955')+tile(6,20,6,6,'#a35833')+tile(12,20,6,6,'#a35833')+hikerBody());
+   const friend=r.buddy||r.star?g(x+dx,y+dy,yard?1:.76,oval(0,0,15,4,'#3c140e55')+petPic(pal).replace('<svg ','<svg x="-18" y="-35" width="36" height="36" ')):'';
    let souvenir='';
    if(!yard&&show>=0){
     const pic=set[show][4]||(show===6||show===7?petPic(show===6?0:3).replace('<svg ','<svg x="-10" y="-20" width="20" height="20" '):volumes(-11,0,4));
-    souvenir=g(216,[100,106,114][f],[.33,.48,.34,.46,1,.31,1.25,1.25,.46][show],pic)
+    souvenir=g(...[[274,86],[380,109],[387,126]][f],[.33,.48,.34,.46,1,.31,1.25,1.25,.46][show],pic)
    }
    const piece=n=>{
     const id=furniture[n];if(!id)return '';
     const w=sprites[id][4];
     const light=id==='hearth'?'<ellipse class="t-flame" cy="-17" rx="25" ry="22" fill="url(#room-gold)"/>':'';
-    return g(...layout[n],1,oval(0,-1,w*.48,4,'#320f1554')+oval(0,-1,w*.35,3,'#2209144a')+art[id]+light)
+    return g(...points[n],1,oval(0,-1,w*.48,4,'#320f1554')+oval(0,-1,w*.35,3,'#2209144a')+art[id]+light)
    };
-   return `<svg viewBox="0 0 432 214" preserveAspectRatio="none" aria-hidden="true">
+   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     ${cabin(phase,sky,yard,f)}${souvenir}
-    ${piece(0)+piece(1)+piece(4)+piece(2)+piece(3)}
+    ${[0,1,2,3,4].sort((i,j)=>points[i][1]-points[j][1]).map(piece).join('')}
     ${f===floor?'<g shape-rendering="crispEdges">'+hero+friend+'</g>':''}</svg>`
   };
+
   if(tab===3){
-   const order=[2,1,0],front=document.documentElement.dataset.cottage||'../park/cottage-3f.webp';
+   const order=[2,1,0],front=document.documentElement.dataset.cottage||'../park/lake-cottage.webp';
    const stack=order.map(i=>button('floor.'+i,renderFloor(i)+'<span><b>'+(i+1)+'F</b> '+floorNames[i]+'</span>',null,'class="cutaway"')).join('');
    const enter=order.map(i=>button('floor.'+i,'<b>'+(i+1)+'F</b> '+floorNames[i]+'<i aria-hidden="true">›</i>',null,'style="--room:'+tones[i]+'"')).join('');
    put(head+warning+`<div class="dollhouse${quiet?' quiet':''}">
     <div class="stack">${stack}</div><div class="welcome">
-     <img alt="" width="244" height="244" src="${front}">
+     <img alt="" width="262" height="255" src="${front}">
      <span>${t('Choose a floor to decorate','点任一层，进屋布置')}</span>
      <div>${enter}</div>
     </div></div>`+budget);
    return
   }
   const slots=layout.map(([x,y],i)=>{
-   const id=row[i],can=mode==='move'&&i!==from&&fits(pick,i)&&(!id||from<0||fits(id,from)),label=pos[i]+(id?' · '+cats[id][0]:'');
-   const height=i<2?98:62;
-   return button('space.'+i,can?'<i>+</i>':'',null,`class="placehere ${can?'swap':pick&&from===i?'chosen':id?'':'empty'}" ${!id&&!can?'disabled':''} aria-label="${label}" style="left:${x/4.32}%;top:${y/2.14}%;width:23.5%;height:${height/2.14}%"`)
+   const id=row[i],can=mode==='move'&&i!==from&&fits(pick,i)&&(!id||from<0||fits(id,from)),label=pos[room()][i]+(id?' · '+cats[id][0]:'');
+   const [w,h]=id?sprites[id].slice(4):[0,0];
+   const width=yard?100:Math.max(61,w+4),height=yard?(i<2?98:62):Math.max(54,h+6);
+   return button('space.'+i,can?'<i>+</i>':'',null,`class="placehere ${can?'swap':pick&&from===i?'chosen':id?'':'empty'}" ${!id&&!can?'disabled':''} aria-label="${label}" style="left:${100*x/W}%;top:${100*y/H}%;width:${100*width/W}%;height:${100*height/H}%"`)
   }).join('');
-  const scene=`<div class="stage${quiet?' quiet':''}">${renderFloor(floor)}${slots}</div>`;
+  const scene=`<div class="stage${yard?' yard':''}${quiet?' quiet':''}">${renderFloor(floor)}${slots}</div>`;
   const items=inventory(room()).map(id=>{
    const [name,price]=cats[id],inUse=row.includes(id),[,,,,w,h]=sprites[id];
    const caption=owned(house,id)?inUse?t('In place','已摆放'):t('Place','可摆放'):cost(price);
