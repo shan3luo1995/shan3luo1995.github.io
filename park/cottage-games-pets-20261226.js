@@ -1183,7 +1183,7 @@ function petChess(trip,resume){
   }
   if(meadow||window.savedMeadow)return ready(meadow||window.savedMeadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=9').then(api=>{meadow=api;ready(api)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=10').then(api=>{meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
