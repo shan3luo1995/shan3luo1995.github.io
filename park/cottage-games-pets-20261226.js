@@ -9,10 +9,10 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
  const star='<svg class="hutpic" viewBox="0 0 24 24" aria-hidden="true" stroke="#633514" stroke-width="1.45" stroke-linejoin="round"><path fill="#ffd639" d="M12 1l3.5 7 7.5 1-5.6 5.4 1.5 7.6-6.9-3.6L5 22l1.5-7.6L1 9l7.5-1Z"/></svg>';
  let level=startLevel,cleared=0;
  const levelCount=i===1?8:i===6?6:5;
- let classic=false,record,medalKey,medals;
+ let patrol=i===0,classic=false,record,medalKey,medals;
  function ledger(){
  cleared=0;medals='';
- const fresh=!classic&&(i===0||i===7)?i?'watch':'rally':'';
+ const fresh=patrol?'patrol':!classic&&(i===0||i===7)?i?'watch':'rally':'';
  record=fresh?'park.hut.'+fresh+'.v1':i===0?'park.hut.flight.v1':i===6?'park.hut.petChess.v2':i===5?'park.hut.rescue.v1':i===7?'park.hut.harvest.v1':i===4?'park.hut.parkDrive.v1':'park.hut.v2.'+i;
  medalKey='park.hut.stars.'+(fresh||i||'flight');
  try{
@@ -191,7 +191,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   <div class="gline"><div id="glegend" role="status">${line}</div><strong id="gscore">${count}</strong></div>
   <div class="gbasin game${i}">${html}</div>${bar?'<div class="gbar">'+bar+'</div>':''}
   ${i===6?'':'<div id="gmedal"></div>'}
-  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}${i===0||i===7?act('classic',i===7?classic?t('Defense','果园保卫战'):t('Links','果园连线'):classic?t('Sprint','双骰竞速'):t('Classic','经典飞行棋'),'gvariant'):''}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
+  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}${patrol?act('oldflight',t('Board games','飞行棋'),'gvariant'):i===0||i===7?(i===0?act('sky',t('Sky Patrol','萌宠空战'),'gvariant'):'')+act('classic',i===7?classic?t('Defense','果园保卫战'):t('Links','果园连线'):classic?t('Sprint','双骰竞速'):t('Classic','经典飞行棋'),'gvariant'):''}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
  }
  function mark(){
   for(const b of $$('[data-level]')){
@@ -205,7 +205,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   stop();ended=false;cols=0;flag=null;nextTrip=null;entry=trip;
   if(i===0||i===7){
    const title=root.closest('dialog')?.querySelector('#dtitle')?.lastChild;
-   if(title?.nodeType===3)title.textContent=i===0?classic?t('Orchard Air Race','经典飞行棋'):t('Sky Rally','双骰飞行棋'):classic?t('Orchard Links','果园连线'):t('Orchard Watch','果园保卫战')
+   if(title?.nodeType===3)title.textContent=patrol?t('Pet Sky Patrol','萌宠空战'):i===0?classic?t('Orchard Air Race','经典飞行棋'):t('Sky Rally','双骰飞行棋'):classic?t('Orchard Links','果园连线'):t('Orchard Watch','果园保卫战')
   }
   if(i===6&&files)cleared=resume?.cleared??(trip?cleared:0);
   onAction=()=>{};
@@ -215,6 +215,12 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   const b=e.target.closest('button,.game0 [data-act]');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
+  if(patrol&&ended&&b.dataset.act?.startsWith('grow:')){onAction(b.dataset.act);return}
+  if(i===0&&['oldflight','sky','hangar'].includes(b.dataset.act)){
+   patrol=b.dataset.act!=='oldflight';classic=false;
+   if(b.dataset.act!=='hangar')level=0;
+   ledger();if(!patrol)restoreAir();start();return
+  }
   if((i===0||i===7)&&b.dataset.act==='classic'){
    classic=!classic;level=0;ledger();if(i===0)restoreAir();start();return
   }
@@ -404,8 +410,22 @@ function restoreAir(){
  }
 }catch{}
 }
-if(i===0)restoreAir();
+const getPals=()=>window.meadowPals||import('./meadow-pals.js?v=1');
+function skyGame(trip){
+ let live=true,client;
+ detach=()=>{live=false;client?.dispose()};
+ root.textContent=t('Warming the engines…','正在准备起飞…');
+ Promise.all([window.cloudPatrol||import('./cloud-patrol.js?v=1'),getPals()]).then(([api,lib])=>{
+  if(!live||!root.isConnected)return;
+  client=api.mount({root,t,level,trip,quiet,act,board,pals:lib.collection(),result,score,hint,goalNote,remember:party=>{entry=party}});
+  onAction=client.action;mark()
+ }).catch(err=>{
+  if(!live)return;
+  console.error(err);root.innerHTML=act('again',t('Retry','点此重试'))
+ })
+}
 function airRace(trip,resume,restart){
+ if(patrol)return skyGame(trip);
  let live=true;detach=()=>{live=false};
  const ready=api=>{
   if(!live||!root.isConnected)return;
@@ -1181,9 +1201,9 @@ function petChess(trip,resume){
     if(!ended)$('#gagain').textContent=trip?t('Retry stage','重试本关'):t('New save','新开档');
     mark()
   }
-  if(meadow||window.savedMeadow)return ready(meadow||window.savedMeadow);
+  if(meadow)return ready(meadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=10').then(api=>{meadow=api;ready(api)}).catch(err=>{
+  Promise.all([window.savedMeadow||import('./pet-meadow-26x.js?stages=6&trip=11'),getPals()]).then(([api,lib])=>{api.usePals(lib.collection());meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))

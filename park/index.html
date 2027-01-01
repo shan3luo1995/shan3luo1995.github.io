@@ -1940,7 +1940,7 @@ function nav(){if(rv)return revNav();
 }
 // Cottage bounds and the little sign beside each door, in landscape coordinates.
 const huts=[
- [416,665,282,134,447,866,t('Sky Rally','双骰飞行棋')],
+ [416,665,282,134,447,866,t('Pet Sky Patrol','萌宠空战')],
  [717,888,165,126,775,1001,t('Minesweeper','花田扫雷')],
  [925,969,166,133,993,1091,t('Dig for Gold','挖金子')],
  [2849,840,145,128,2869,959,t('Brook Fishing','溪边钓鱼')],
@@ -1949,7 +1949,7 @@ const huts=[
  [3334,1032,184,136,3401,1161,t('Pet Auto Chess','萌宠自走棋')],
  [615,1120,54,43,642,1140,t('Orchard Watch','果园保卫战')]
 ];
-const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=8';
+const hutNames=t('Cottage games','小屋游戏'),hutFile='../park/cottage-games-pets-20261226.js?arcade=9';
 function hutIcon(i){
  const paths=[
  '<g transform="rotate(33 12 12)" stroke="#803415" stroke-width="1.4" stroke-linejoin="round"><path fill="#ed6650" d="M10 8l-8 5v3l8-2v4l-3 2v2l5-1 5 1v-2l-3-2v-4l8 2v-3l-8-5V5q-2-7-4 0Z"/><path fill="#fff1c7" d="M10 7q2-2 4 0v2h-4Z"/></g>',
@@ -1971,8 +1971,9 @@ function quitHut(){if(unloadHut){unloadHut();unloadHut=null}}
 modal.addEventListener('close',()=>{if(!modal.open)quitHut()});
 function hutProgress(i){
  const key=i===0?'flight.v1':i===6?'petChess.v2':i===5?'rescue.v1':i===7?'harvest.v1':i===4?'parkDrive.v1':'v2.'+i;
- let extra=0,shine='';
+ let sky=0,badges='',extra=0,shine='';
  if(i===0||i===7)try{
+  if(!i){sky=Number(localStorage.getItem('park.hut.patrol.v1'));badges=localStorage.getItem('park.hut.stars.patrol')||''}
   const mode=i?'watch':'rally';
   extra=Number(localStorage.getItem('park.hut.'+mode+'.v1'));
   shine=localStorage.getItem('park.hut.stars.'+mode)||''
@@ -1983,7 +1984,7 @@ function hutProgress(i){
   if(i===6){const old=Number(localStorage.getItem('park.hut.petChess.v1'));mask|=(old&15)|((old&16)<<1)}
   else stars=localStorage.getItem('park.hut.stars.'+(i||'flight'))||''
  }catch{}
- return Array.from({length:i===1?8:i===6?6:5},(_,j)=>(mask|extra)&(1<<j)?(stars[j]==='3'||shine[j]==='3'?3:1):0)
+ return Array.from({length:i===1?8:i===6?6:5},(_,j)=>(mask|extra|sky)&(1<<j)?(badges[j]==='3'||stars[j]==='3'||shine[j]==='3'?3:1):0)
 }
 // Small park-wide keepsakes. Game rules and illustrations load only on request.
 const storyKey='park.postcard.v1',fareKey='orchard.letters.1';
@@ -4826,15 +4827,15 @@ async function save(){
  let pageAsset=null,practice=null,mouthAsset=null,hillAsset=null,pianoAsset=null,houseAsset=null,decorAsset=null,roomsAsset=null,archAsset=null;
  if(!packedMap){
  try{
-  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame,storyGame,trainGame,townGame,facade,decor,rooms,arch]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=10','../park/orchard-watch.js?v=2','../park/adventure.js?v=2','../park/time-train.html?v=1','../park/town.js?v=3','../park/lake-cottage.webp','../park/lake-furniture.webp','../park/lake-rooms.webp','../park/rail-arch.webp'].map(url=>fetch(url)));
-  if(!arch.ok||!facade.ok||!decor.ok||!rooms.ok||!townGame.ok||!storyGame.ok||!trainGame.ok||!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
+  const [questions,map,tunnel,hill,houses,pianoSound,airGame,meadowGame,watchGame,storyGame,trainGame,townGame,facade,decor,rooms,arch,palsGame,patrolGame]=await Promise.all(['../park/practice-17e900128.js?units=9',scenery.compat,scenery.tunnel,scenery.ridge,hutFile,pianoAudioFile,'../park/orchard-air-27.js?board=3','../park/pet-meadow-26x.js?stages=6&trip=11','../park/orchard-watch.js?v=2','../park/adventure.js?v=2','../park/time-train.html?v=1','../park/town.js?v=3','../park/lake-cottage.webp','../park/lake-furniture.webp','../park/lake-rooms.webp','../park/rail-arch.webp','../park/meadow-pals.js?v=1','../park/cloud-patrol.js?v=1'].map(url=>fetch(url)));
+  if(!palsGame.ok||!patrolGame.ok||!arch.ok||!facade.ok||!decor.ok||!rooms.ok||!townGame.ok||!storyGame.ok||!trainGame.ok||!airGame.ok||!watchGame.ok||!meadowGame.ok||!houses.ok||!questions.ok||!map.ok||!tunnel.ok||!hill.ok||!pianoSound.ok)throw new Error('assets');
   const asURL=async res=>{
    const blob=await res.blob();
    return new Promise((ok,fail)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=fail;r.readAsDataURL(blob)})
   };
   const [bank,land,portal,ridge,music]=await Promise.all([questions.text(),asURL(map),asURL(tunnel),asURL(hill),asURL(pianoSound)]);
   const embed=async(res,key,api)=>'\n;window.'+key+'=(()=>{\n'+(await res.text()).replace(/^export function /gm,'function ')+'\nreturn {'+api+'}})();\n';
-  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(meadowGame,'savedMeadow','createSaves,mount')+await embed(watchGame,'orchardWatch','mount')+await embed(storyGame,'parkStory','mount')+await embed(townGame,'parkTown','mount')+'\n;window.parkRewind='+JSON.stringify(await trainGame.text()).replace(/</g,'\\u003c')+';\n';
+  practice=bank+'\n;'+await houses.text()+await embed(airGame,'orchardAir','mount')+await embed(palsGame,'meadowPals','collection')+await embed(patrolGame,'cloudPatrol','mount')+await embed(meadowGame,'savedMeadow','usePals,createSaves,mount')+await embed(watchGame,'orchardWatch','mount')+await embed(storyGame,'parkStory','mount')+await embed(townGame,'parkTown','mount')+'\n;window.parkRewind='+JSON.stringify(await trainGame.text()).replace(/</g,'\\u003c')+';\n';
   [houseAsset,decorAsset,roomsAsset,archAsset]=await Promise.all([asURL(facade),asURL(decor),asURL(rooms),asURL(arch)]);
   mouthAsset=portal;hillAsset=ridge;pianoAsset=music;pageAsset=':root{--land:url("'+land+'")}';
  }catch{showCard('save',[t('Offline copy','离线版'),t('Connect and try again to save the park, games and exercises.','请联网后重新保存地图、游戏和题库。')]);return}
