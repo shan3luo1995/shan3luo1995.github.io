@@ -191,7 +191,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   <div class="gline"><div id="glegend" role="status">${line}</div><strong id="gscore">${count}</strong></div>
   <div class="gbasin game${i}">${html}</div>${bar?'<div class="gbar">'+bar+'</div>':''}
   ${i===6?'':'<div id="gmedal"></div>'}
-  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}${patrol?act('oldflight',t('Board games','飞行棋'),'gvariant'):i===0||i===7?(i===0?act('sky',t('Sky Patrol','萌宠空战'),'gvariant'):'')+act('classic',i===7?classic?t('Defense','果园保卫战'):t('Links','果园连线'):classic?t('Sprint','双骰竞速'):t('Classic','经典飞行棋'),'gvariant'):''}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
+  <div class="gfoot">${ctrl('hutlist',t('Other cottages','其他小屋'),'gother')}${patrol?act('oldflight',t('Board games','飞行棋'),'gvariant'):i===0||i===7?(i===0?act('sky',t('Starbound Pals','萌宠十二星域'),'gvariant'):'')+act('classic',i===7?classic?t('Defense','果园保卫战'):t('Links','果园连线'):classic?t('Sprint','双骰竞速'):t('Classic','经典飞行棋'),'gvariant'):''}<button type="button" id="gagain" data-act="again">${t('Restart','重新开始')}</button></div>`;
  }
  function mark(){
   for(const b of $$('[data-level]')){
@@ -205,7 +205,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   stop();ended=false;cols=0;flag=null;nextTrip=null;entry=trip;
   if(i===0||i===7){
    const title=root.closest('dialog')?.querySelector('#dtitle')?.lastChild;
-   if(title?.nodeType===3)title.textContent=patrol?t('Pet Sky Patrol','萌宠空战'):i===0?classic?t('Orchard Air Race','经典飞行棋'):t('Sky Rally','双骰飞行棋'):classic?t('Orchard Links','果园连线'):t('Orchard Watch','果园保卫战')
+   if(title?.nodeType===3)title.textContent=patrol?t('Starbound Pals','萌宠十二星域'):i===0?classic?t('Orchard Air Race','经典飞行棋'):t('Sky Rally','双骰飞行棋'):classic?t('Orchard Links','果园连线'):t('Orchard Watch','果园保卫战')
   }
   if(i===6&&files)cleared=resume?.cleared??(trip?cleared:0);
   onAction=()=>{};
@@ -215,7 +215,7 @@ window.cottageGames=function({i,root,t,hutIcon,ctrl,hikerBody,quiet,startLevel=0
   const b=e.target.closest('button,.game0 [data-act]');
   if(!b||b.dataset.do)return;
   e.stopPropagation();
-  if(patrol&&ended&&b.dataset.act?.startsWith('grow:')){onAction(b.dataset.act);return}
+  if(patrol&&b.dataset.act!=='oldflight'&&b.dataset.act!=='again'){onAction(b.dataset.act);return}
   if(i===0&&['oldflight','sky','hangar'].includes(b.dataset.act)){
    patrol=b.dataset.act!=='oldflight';classic=false;
    if(b.dataset.act!=='hangar')level=0;
@@ -415,9 +415,9 @@ function skyGame(trip){
  let live=true,client;
  detach=()=>{live=false;client?.dispose()};
  root.textContent=t('Warming the engines…','正在准备起飞…');
- Promise.all([window.cloudPatrol||import('./cloud-patrol.js?v=1'),getPals()]).then(([api,lib])=>{
+ Promise.all([window.cloudPatrol||import('./cloud-patrol.js?v=2'),getPals()]).then(([api,lib])=>{
   if(!live||!root.isConnected)return;
-  client=api.mount({root,t,level,trip,quiet,act,board,pals:lib.collection(),result,score,hint,goalNote,remember:party=>{entry=party}});
+  client=api.mount({root,t,quiet,act,ctrl,pals:lib.collection()});
   onAction=client.action;mark()
  }).catch(err=>{
   if(!live)return;
