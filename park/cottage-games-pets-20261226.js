@@ -1168,13 +1168,14 @@ function petChess(trip,resume){
   detach=()=>{live=false};
   function ready(api){
     if(!live||!root.isConnected||view!==level)return;
+    const demo=!files&&new URLSearchParams(location.search).get('demo')==='wild';
     if(!files){
      files=api.createSaves({root,t,board,load:(state,stage=0)=>{
       level=state?.level??stage;start(state?.trip,state)
      }});
-     if(files.show(true))return
+     if(!demo&&files.show(true))return
     }
-    onAction=api.mount({root,t,level:view,trip,resume,files,cleared,quiet,act,board,result,delay,stampTrip,stopTimers:()=>{
+    onAction=api.mount({root,t,level:view,demo,trip,resume,files,cleared,quiet,act,board,result,delay,stampTrip,stopTimers:()=>{
       queue.forEach(clearTimeout);queue.clear()
     }});
     if(!ended)$('#gagain').textContent=trip?t('Retry stage','重试本关'):t('New save','新开档');
@@ -1182,7 +1183,7 @@ function petChess(trip,resume){
   }
   if(meadow||window.savedMeadow)return ready(meadow||window.savedMeadow);
   root.textContent=t('Opening the meadow…','正在进入草地…');
-  import('./pet-meadow-26x.js?stages=6&trip=8').then(api=>{meadow=api;ready(api)}).catch(err=>{
+  import('./pet-meadow-26x.js?stages=6&trip=9').then(api=>{meadow=api;ready(api)}).catch(err=>{
     if(!live)return;
     console.error(err);
     root.innerHTML=act('again',t('Could not open. Retry','暂时没打开，点此重试'))
